@@ -86,8 +86,16 @@ are internal for now, and a game that mounts the Map pins an exact version.
 The inspect card is two stable modules. `windows/inspectCard` draws the
 card bodies for a room, a shaft and a refused build from the facts the
 game's simulation reports (`InspectUnit`, `InspectTransport`), the
-catalog and the hour. The game words its own problem lines and passes
-them in. `windows/inspectPanel` shows a body in the game's `#inspector`
+catalog and the hour. Its problem lines come from three more stable
+modules: `windows/problemLines` words a room's problem facts (its access,
+a long walk, a far lobby, the main gripe, why it won't lease, a notice
+and the amenity helping it, `RoomProblemFacts`) in order, with an optional
+Help link after each line the game's manual answers;
+`windows/serviceLines` words a room's service facts (`ServiceFacts`: a
+hotel room, housekeeping, parking, a venue's trade) and a recycling
+center's bins; and `windows/problemCopy` holds the words themselves. The
+simulation decides every fact, and the catalog's rules say whether a line
+adds its fix. `windows/inspectPanel` shows a body in the game's `#inspector`
 element and pins it beside its facility (`InspectPanel`), and decides
 which card a pick shows, keeping a card the player closed from popping
 back up under the pointer (`InspectController`).
