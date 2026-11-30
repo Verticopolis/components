@@ -196,6 +196,28 @@ describe("problemParts", () => {
   });
 });
 
+describe("the lobby line's color", () => {
+  /** The lobby line's color, or "" for plain. */
+  function color(lobby: RoomProblemFacts["lobby"]): string {
+    const line = problemParts(room({ lobby }), null, MODERN).lines[0];
+    return renderToFragment(line).querySelector("div")?.style.color ?? "";
+  }
+  const capped = {
+    distance: 9,
+    sinking: false,
+    slotFloor: null,
+    onSlot: false,
+    needsSupport: false,
+    clearFirst: false,
+  };
+
+  it("is bad when satisfaction sinks or a sky lobby slot would lift the room, and plain when it is only capped", () => {
+    expect(color({ ...capped, sinking: true })).toBe("var(--bad)");
+    expect(color({ ...capped, slotFloor: 15 })).toBe("var(--bad)");
+    expect(color(capped)).toBe("");
+  });
+});
+
 describe("joinProblemParts", () => {
   it("puts lines read later between the halves, and hands the kept lines over as they are", () => {
     const kept = problemParts(room({ access: "reachable", gripe: gripe("rent") }), SERVICE, MODERN);

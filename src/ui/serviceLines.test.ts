@@ -387,4 +387,9 @@ describe("the recycling card lines", () => {
     expect(text(recyclingLines(card(9000, 2500, 1, true), true))).toContain("demand met");
     expect(text(recyclingLines(card(100, 2500, 0.1, false), true))).toContain("Over capacity");
   });
+
+  it("round the fill to the nearest percent", () => {
+    expect(text(recyclingLines(card(2500, 2500, 0.426, true), true))).toContain("</div>43");
+    expect(text(recyclingLines(card(2500, 2500, 0.424, true), true))).toContain("</div>42");
+  });
 });

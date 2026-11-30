@@ -134,4 +134,16 @@ describe("Classic names the cause only", () => {
       "Far from the nearest lobby. Satisfaction is capped here, so it never tops out.",
     );
   });
+
+  it("names a move-out reason in its own words, and one it has no words for by its key", () => {
+    const notice = { minutesLeft: 600, satisfaction: 0.1, keepAt: 0.4, advises: true };
+    expect(noticeCopy({ ...notice, reason: "rent" })[0]).toBe(
+      "Giving notice: rent set too high. Leaves in under 10 hour(s).",
+    );
+    expect(noticeCopy({ ...notice, reason: "flood" })[0]).toBe("Giving notice: flood. Leaves in under 10 hour(s).");
+    // An inherited member is not a reason's words.
+    expect(noticeCopy({ ...notice, reason: "constructor" })[0]).toBe(
+      "Giving notice: constructor. Leaves in under 10 hour(s).",
+    );
+  });
 });
