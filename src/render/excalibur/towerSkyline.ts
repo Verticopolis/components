@@ -1,10 +1,12 @@
 /**
  * Draws the city behind the lot (`skylineCity.ts`). Every solid piece shares
- * one 2x2 raster per depth, stretched by actor scale (nearest sampling keeps
- * a solid fill exact), and every window grid is one actor with a small
- * repeating texture, so the whole city costs a few tiny bitmaps however tall
- * it is. The lit windows and beacons fade with the street lamps
- * (`lampAlpha`), set by one clock actor only when the value changes.
+ * one 2x2 raster per depth, stretched to its size (nearest sampling keeps a
+ * solid fill exact), and every window grid is a sprite of a small repeating
+ * texture, so the whole city costs a few tiny bitmaps however tall it is.
+ * The pieces are drawn by a few dozen layer actors, one per plane and
+ * stretch of city (`SkylineLayer`), instead of one actor each. The lit
+ * windows and beacons fade with the street lamps (`lampAlpha`), set by one
+ * clock actor only when the value changes.
  */
 import * as ex from "excalibur";
 import type { TowerEngine } from "./TowerEngine";
@@ -22,6 +24,7 @@ import {
   type SkylineDepth,
 } from "../skylineCity";
 import { lampAlpha } from "./towerSceneryDraw";
+import { SkylineLayer } from "./skylineLayer";
 
 const BODY_Z: Record<SkylineDepth, number> = { 0: Z.skylineFar - 1, 1: Z.skylineFar, 2: Z.skylineNear };
 /** Windows sit just in front of their own band's bodies. */
@@ -76,31 +79,53 @@ function windowTexture(depth: SkylineDepth, variant: number, lit: boolean): ex.I
   });
 }
 
+/** How wide a stretch of city one layer actor covers, in pixels: wide enough
+ *  that the whole city is a few dozen actors, narrow enough that the stretches
+ *  off screen are culled. */
+const STRETCH = 128 * TILE;
+
+/** A layer's pieces before it is placed: world positions and drawn sizes. */
+interface Stretch {
+  z: number;
+  nightly: boolean;
+  pieces: { graphic: ex.Graphic; x: number; y: number; sx: number; sy: number; w: number; h: number }[];
+}
+
 /** Build the city for `seed`; returns its actors. */
 export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
   const actors: ex.Actor[] = [];
-  const fills = SKYLINE_CITY_FILLS.map(solid);
-  const city = skylineCity(seed);
   const add = (a: ex.Actor): ex.Actor => {
     engine.engine.add(a);
     actors.push(a);
     return a;
   };
+  const stretches = new Map<string, Stretch>();
+  /** Puts `graphic` at world (x, y), drawn w by h after its (sx, sy) stretch,
+   *  into the layer for its plane and stretch of city. */
+  const put = (
+    z: number,
+    nightly: boolean,
+    graphic: ex.Graphic,
+    x: number,
+    y: number,
+    sx: number,
+    sy: number,
+    w: number,
+    h: number,
+  ): void => {
+    const key = `${z}/${nightly}/${Math.floor(x / STRETCH)}`;
+    let s = stretches.get(key);
+    if (!s) stretches.set(key, (s = { z, nightly, pieces: [] }));
+    s.pieces.push({ graphic, x, y, sx, sy, w, h });
+  };
+
+  const fills = SKYLINE_CITY_FILLS.map(solid);
+  const city = skylineCity(seed);
   for (const p of city.pieces) {
+    const w = p.w * TILE;
     const h = p.hFloors * FLOOR;
-    const a = add(
-      new ex.Actor({
-        pos: ex.vec(p.tile * TILE, -(p.base * FLOOR) - h),
-        width: 2,
-        height: 2,
-        anchor: ex.vec(0, 0),
-        z: BODY_Z[p.depth],
-        scale: ex.vec((p.w * TILE) / 2, h / 2),
-      }),
-    );
-    a.graphics.use(fills[p.depth]);
+    put(BODY_Z[p.depth], false, fills[p.depth], p.tile * TILE, -(p.base * FLOOR) - h, w / 2, h / 2, w, h);
   }
-  const nightly: ex.Actor[] = [];
   const textures = new Map<string, ex.ImageSource>();
   const texture = (depth: SkylineDepth, variant: number, lit: boolean): ex.ImageSource => {
     const key = `${depth}/${variant}/${lit}`;
@@ -117,34 +142,41 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
     const variant = Math.abs(Math.round(p.tile)) % WINDOW_VARIANTS;
     const w = Math.round(g.w * TILE);
     const h = Math.round(g.hFloors * FLOOR);
-    const pos = ex.vec(Math.round(g.tile * TILE), -Math.round((g.base + g.hFloors) * FLOOR));
+    const x = Math.round(g.tile * TILE);
+    const y = -Math.round((g.base + g.hFloors) * FLOOR);
     for (const lit of p.depth === 2 ? [false, true] : [true]) {
-      const a = add(new ex.Actor({ pos, anchor: ex.vec(0, 0), z: BODY_Z[p.depth] + WINDOW_LIFT + (lit ? 0.1 : 0) }));
       // A source view bigger than the small texture repeats it on the GPU
       // (the texture wraps), with no per-grid bitmap.
       const sourceView = { x: 0, y: 0, width: w, height: h };
-      const destSize = { width: w, height: h };
-      a.graphics.use(new ex.Sprite({ image: texture(p.depth, variant, lit), sourceView, destSize }));
-      if (lit) nightly.push(a);
+      const sprite = new ex.Sprite({
+        image: texture(p.depth, variant, lit),
+        sourceView,
+        destSize: { width: w, height: h },
+      });
+      put(BODY_Z[p.depth] + WINDOW_LIFT + (lit ? 0.1 : 0), lit, sprite, x, y, 1, 1, w, h);
     }
   }
   const beacon = solid("rgb(255, 70, 60)");
   for (const b of city.beacons) {
-    const a = add(
-      new ex.Actor({
-        pos: ex.vec(Math.round(b.tile * TILE) - 1, -Math.round(b.floors * FLOOR) - 2),
-        width: 2,
-        height: 2,
-        anchor: ex.vec(0, 0),
-        z: BODY_Z[b.depth] + WINDOW_LIFT,
-        scale: ex.vec(b.depth === 2 ? 1.5 : 1, b.depth === 2 ? 1.5 : 1),
-      }),
-    );
-    a.graphics.use(beacon);
-    nightly.push(a);
+    const scale = b.depth === 2 ? 1.5 : 1;
+    const x = Math.round(b.tile * TILE) - 1;
+    const y = -Math.round(b.floors * FLOOR) - 2;
+    put(BODY_Z[b.depth] + WINDOW_LIFT, true, beacon, x, y, scale, scale, 2 * scale, 2 * scale);
+  }
+
+  const nightly: ex.Actor[] = [];
+  for (const s of stretches.values()) {
+    const left = Math.floor(Math.min(...s.pieces.map((p) => p.x)));
+    const top = Math.floor(Math.min(...s.pieces.map((p) => p.y)));
+    const right = Math.ceil(Math.max(...s.pieces.map((p) => p.x + p.w)));
+    const bottom = Math.ceil(Math.max(...s.pieces.map((p) => p.y + p.h)));
+    const pieces = s.pieces.map((p) => ({ graphic: p.graphic, x: p.x - left, y: p.y - top, sx: p.sx, sy: p.sy }));
+    const a = add(new ex.Actor({ pos: ex.vec(left, top), anchor: ex.vec(0, 0), z: s.z }));
+    a.graphics.use(new SkylineLayer(pieces, right - left, bottom - top));
+    if (s.nightly) nightly.push(a);
   }
   if (nightly.length) {
-    // One actor follows the clock and sets the night pieces' opacity.
+    // One actor follows the clock and sets the night layers' opacity.
     const clock = add(new ex.Actor({ pos: ex.vec(0, 0) }));
     let last = -1;
     clock.on("preupdate", () => {

@@ -3,9 +3,10 @@ import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import * as ex from "excalibur";
 import { catalogFor } from "../../tests/catalogFixture";
 import { apronRange, plantSpots, plantVisible, ROUNDABOUT_START } from "../sceneryLayout";
-import { skylineCity, windowGrid } from "../skylineCity";
 import { TILE } from "../scale";
 import { STRIP_MAX_SEG, syncScenery } from "./towerScenery";
+import { buildSkyline } from "./towerSkyline";
+import { SkylineLayer } from "./skylineLayer";
 import type { TowerEngine } from "./TowerEngine";
 
 /**
@@ -37,13 +38,12 @@ const ROAD_SEGMENTS = Math.ceil(((ROUNDABOUT_START + LOT_WIDTH) * TILE) / STRIP_
 const GROUND_SEGMENTS = Math.ceil((LOT_WIDTH * TILE) / STRIP_MAX_SEG);
 const STATIC_ACTORS = FIXED_ACTORS + ROAD_SEGMENTS + GROUND_SEGMENTS;
 
-/** The skyline's actors for a seed: a piece per body or roof, a day and a
- *  night window grid on the near band and a night one on the far band, a
- *  beacon per mast or spire, and the clock that fades the night pieces. */
+/** The skyline's actors for a seed: its layer actors and the clock, counted
+ *  from the skyline itself (towerSkyline.test.ts covers what they hold). */
 function skylineActors(seed: number): number {
-  const city = skylineCity(seed);
-  const grids = city.pieces.filter((p) => windowGrid(p)).map((p) => (p.depth === 2 ? 2 : 1) as number);
-  return city.pieces.length + grids.reduce((a, b) => a + b, 0) + city.beacons.length + 1;
+  const engine = { add: () => undefined };
+  const eng = { engine, sim: { clock: { minuteOfDay: 600 } } } as unknown as TowerEngine;
+  return buildSkyline(eng, seed).length;
 }
 
 // happy-dom canvases have no 2d context, which excalibur's Raster requires at
@@ -180,13 +180,15 @@ describe("towerScenery", () => {
     const sim = newSeededGame(SEED);
     const { eng, added } = fakeEngine(sim);
     syncScenery(eng);
-    const canvases = [
-      ...new Set(added.map((a) => a.graphics.current).filter((g): g is ex.Canvas => g instanceof ex.Canvas)),
-    ];
+    const graphics = added
+      .map((a) => a.graphics.current)
+      .flatMap((g) => (g instanceof SkylineLayer ? g.pieces.map((p) => p.graphic) : [g]));
+    const canvases = [...new Set(graphics.filter((g): g is ex.Canvas => g instanceof ex.Canvas))];
     // Every static is a canvas actor, plus a canvas per plant, plus exactly
-    // FOUR shared skyline fills: one tiny raster per depth (three) and one
-    // for every beacon (the texture-memory contract), so unique canvases stay
-    // flat no matter how many buildings the seed lays. Both plant kinds exist
+    // FOUR shared skyline fills inside the skyline's layers: one tiny raster
+    // per depth (three) and one for every beacon (the texture-memory
+    // contract), so unique canvases stay flat no matter how many buildings
+    // the seed lays. Both plant kinds exist
     // for this seed, so drawTree and drawBush both run.
     expect(canvases.length).toBe(STATIC_ACTORS + plantSpots(SEED).length + 4);
     expect(plantSpots(SEED).map((s) => s.kind)).toContain("tree");

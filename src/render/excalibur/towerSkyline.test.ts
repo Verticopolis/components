@@ -2,13 +2,14 @@ import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import * as ex from "excalibur";
 import { skylineCity, windowGrid } from "../skylineCity";
 import { buildSkyline } from "./towerSkyline";
+import { SkylineLayer, type LayerPiece } from "./skylineLayer";
 import type { TowerEngine } from "./TowerEngine";
 
 /**
- * The skyline against a stub engine: how many actors it adds (one per solid
- * piece, the window grids, the beacons and the clock that fades them),
- * and that the night pieces follow the street lamps. Pixels stay the visual
- * tier's job.
+ * The skyline against a stub engine: every piece drawn once, by a few layer
+ * actors (one per plane and stretch of city, and the clock that fades the
+ * night ones), and the night layers following the street lamps. Pixels stay
+ * the visual tier's job.
  */
 
 const SEED = 4400;
@@ -53,38 +54,65 @@ const tick = (actors: ex.Actor[]): void => {
   actors[actors.length - 1].events.emit("preupdate", {} as never);
 };
 
+/** The layer actors (every actor but the clock) and their pieces. */
+const layers = (actors: ex.Actor[]): ex.Actor[] => actors.slice(0, -1);
+const piecesOf = (a: ex.Actor): readonly LayerPiece[] => (a.graphics.current as SkylineLayer).pieces;
+const allPieces = (actors: ex.Actor[]): LayerPiece[] => layers(actors).flatMap(piecesOf);
+/** The layers the street lamps hide by day. */
+function nightLayers(actors: ex.Actor[], clock: { minuteOfDay: number }): ex.Actor[] {
+  clock.minuteOfDay = 12 * 60;
+  tick(actors);
+  return layers(actors).filter((a) => !a.graphics.isVisible);
+}
+
 describe("towerSkyline", () => {
-  it("adds a piece per body or roof, day and night grids, a beacon per mast or spire, and a clock", () => {
+  it("draws every body, roof, window grid and beacon once, from a few layer actors and a clock", () => {
     const city = skylineCity(SEED);
     const grids = city.pieces.filter((p) => windowGrid(p));
     const near = grids.filter((p) => p.depth === 2).length;
     const far = grids.length - near;
     expect(near).toBeGreaterThan(0);
     expect(far).toBeGreaterThan(0);
-    const { eng, added } = fakeEngine(600);
     expect(city.beacons.length).toBeGreaterThan(0);
+    const { eng, added } = fakeEngine(600);
     const actors = buildSkyline(eng, SEED);
     expect(actors).toEqual(added);
-    expect(actors.length).toBe(city.pieces.length + 2 * near + far + city.beacons.length + 1);
+    const drawn = city.pieces.length + 2 * near + far + city.beacons.length;
+    expect(allPieces(actors).length).toBe(drawn);
+    // A handful of actors, however many pieces the city has.
+    expect(actors.length).toBeLessThan(drawn / 5);
+  });
+
+  it("keeps every piece inside its layer's bounds, so a layer off screen is culled whole", () => {
+    const { eng } = fakeEngine(600);
+    for (const a of layers(buildSkyline(eng, SEED))) {
+      const layer = a.graphics.current as SkylineLayer;
+      expect(Number.isInteger(a.pos.x) && Number.isInteger(a.pos.y)).toBe(true);
+      for (const p of layer.pieces) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.x + p.graphic.width * p.sx).toBeLessThanOrEqual(layer.width + 1e-9);
+        expect(p.y + p.graphic.height * p.sy).toBeLessThanOrEqual(layer.height + 1e-9);
+      }
+    }
   });
 
   it("has every window texture ready before the first draw", async () => {
-    const city = skylineCity(SEED);
     const { eng } = fakeEngine(600);
-    const actors = buildSkyline(eng, SEED);
-    const grids = actors.slice(city.pieces.length, actors.length - 1 - city.beacons.length);
-    expect(grids.length).toBeGreaterThan(0);
-    const ready = new Set<ex.Actor>();
-    for (const a of grids) void (a.graphics.current as ex.Sprite).image.ready.then(() => ready.add(a));
+    const sprites = allPieces(buildSkyline(eng, SEED))
+      .map((p) => p.graphic)
+      .filter((g): g is ex.Sprite => g instanceof ex.Sprite);
+    expect(sprites.length).toBeGreaterThan(0);
+    const ready = new Set<ex.Sprite>();
+    for (const s of sprites) void s.image.ready.then(() => ready.add(s));
     // Two microtask turns and no more: no decode, timer or frame in between.
     await Promise.resolve();
     await Promise.resolve();
-    expect(ready.size).toBe(grids.length);
-    for (const a of grids) {
-      const image = (a.graphics.current as ex.Sprite).image;
-      expect(image.width).toBeGreaterThan(0);
-      expect(image.width).toBe(image.image.width);
-      expect(image.height).toBe(image.image.height);
+    expect(ready.size).toBe(sprites.length);
+    for (const s of sprites) {
+      expect(s.image.width).toBeGreaterThan(0);
+      expect(s.image.width).toBe(s.image.image.width);
+      expect(s.image.height).toBe(s.image.image.height);
     }
   });
 
@@ -92,45 +120,43 @@ describe("towerSkyline", () => {
     const city = skylineCity(SEED);
     const canvas2d = Object.create(ex.ExcaliburGraphicsContext2DCanvas.prototype) as unknown;
     const { eng } = fakeEngine(600, canvas2d);
-    expect(buildSkyline(eng, SEED).length).toBe(city.pieces.length + city.beacons.length + 1);
+    const pieces = allPieces(buildSkyline(eng, SEED));
+    expect(pieces.length).toBe(city.pieces.length + city.beacons.length);
+    expect(pieces.some((p) => p.graphic instanceof ex.Sprite)).toBe(false);
   });
 
   it("shows the lit windows and beacons only while the street lamps are on", () => {
+    const city = skylineCity(SEED);
+    const grids = city.pieces.filter((p) => windowGrid(p)).length;
     const { eng, clock } = fakeEngine(12 * 60);
     const actors = buildSkyline(eng, SEED);
-    const city = skylineCity(SEED);
-    // Lit grids sit 0.35 above their band's plane (day grids and beacons 0.25).
-    const lift = (a: ex.Actor): number => +(a.z - Math.floor(a.z)).toFixed(6);
-    const lit = actors.slice(city.pieces.length, -1).filter((a) => lift(a) === 0.35);
-    const beacons = actors.slice(actors.length - 1 - city.beacons.length, -1);
-    expect(lit.length).toBeGreaterThan(0);
-    const fading = [...lit, ...beacons];
-    tick(actors);
-    for (const n of fading) expect(n.graphics.isVisible).toBe(false);
+    const night = nightLayers(actors, clock);
+    // Every grid has one lit sprite, and every beacon fades with them.
+    expect(night.flatMap(piecesOf).length).toBe(grids + city.beacons.length);
+    // Lit grids sit 0.35 above their band's plane, beacons 0.25.
+    for (const a of night) expect([0.25, 0.35]).toContain(+(a.z - Math.floor(a.z)).toFixed(6));
     clock.minuteOfDay = 22 * 60;
     tick(actors);
-    for (const n of fading) expect(n.graphics.isVisible).toBe(true);
+    for (const a of layers(actors)) expect(a.graphics.isVisible).toBe(true);
     // A tick at the same lamp level writes nothing.
-    for (const n of fading) n.graphics.isVisible = false;
+    for (const a of night) a.graphics.isVisible = false;
     tick(actors);
-    for (const n of fading) expect(n.graphics.isVisible).toBe(false);
+    for (const a of night) expect(a.graphics.isVisible).toBe(false);
   });
 
-  it("fades the lit windows and beacons with the street lamps", () => {
+  it("fades the night layers with the street lamps, and never the buildings", () => {
     const { eng, clock } = fakeEngine(12 * 60);
     const actors = buildSkyline(eng, SEED);
-    const city = skylineCity(SEED);
-    const bodies = actors.slice(0, city.pieces.length);
-    const beacons = actors.slice(actors.length - 1 - city.beacons.length, actors.length - 1);
-    tick(actors);
-    for (const b of beacons) expect(b.graphics.opacity).toBe(0);
+    const night = nightLayers(actors, clock);
+    const day = layers(actors).filter((a) => !night.includes(a));
+    expect(day.length).toBeGreaterThan(0);
+    for (const a of night) expect(a.graphics.opacity).toBe(0);
     clock.minuteOfDay = 22 * 60;
     tick(actors);
-    for (const b of beacons) expect(b.graphics.opacity).toBe(1);
+    for (const a of night) expect(a.graphics.opacity).toBe(1);
     clock.minuteOfDay = 19 * 60;
     tick(actors);
-    for (const b of beacons) expect(b.graphics.opacity).toBeCloseTo(0.5);
-    // The buildings themselves never fade.
-    for (const b of bodies) expect(b.graphics.opacity).toBe(1);
+    for (const a of night) expect(a.graphics.opacity).toBeCloseTo(0.5);
+    for (const a of day) expect(a.graphics.opacity).toBe(1);
   });
 });
