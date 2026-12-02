@@ -21,6 +21,19 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 2.13.0 (2026-12-02)
+
+- **minor**: The city behind the lot is fuller: a faint haze band far behind the two
+  bands of old, setbacks, spires and masts on the roofs with red beacons at
+  night, and rows of windows on the near and far bands that light up as the
+  street lamps come on. `render/skylineCity` lays it from the founding seed
+  and `render/excalibur/towerSkyline` draws it, still with only shared 2x2
+  fills and small repeating window textures.
+- **patch**: `styles.css`: the boot cover's progress bar (`.boot-bar`) and loading line
+  (`.boot-loading`) stay below the wordmark and its tagline on a short
+  screen, such as a phone held sideways, where the bar used to cover the
+  tagline. Taller screens keep the bar where it was.
+
 ## 2.12.0 (2026-11-30)
 
 - **minor**: `windows/problemLines` words a room card's problem lines from the facts
