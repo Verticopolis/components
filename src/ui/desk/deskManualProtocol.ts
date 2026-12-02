@@ -39,6 +39,18 @@ export type ManualCommand =
   | { readonly type: typeof MANUAL_COMMAND_TYPE; readonly command: "print" | "find" }
   | { readonly type: typeof MANUAL_COMMAND_TYPE; readonly command: "look"; readonly look: ManualLook };
 
+/** A `.` or `..` segment of a path, spelled out or escaped (`%2e`). */
+const DOT_SEGMENT = /\/(?:\.|%2e){1,2}(?=\/|$)/i;
+
+/** Whether `path`'s own part (before any query or hash) stays under the
+ *  manual's base however the game joins it to its own: a browser reads a
+ *  backslash as a slash and drops tabs and line breaks before it reads the
+ *  rest, and a dot segment climbs out. */
+const underBase = (path: string): boolean => {
+  const own = path.split(/[?#]/, 1)[0];
+  return !/[\\\t\n\r]/.test(own) && !DOT_SEGMENT.test(own);
+};
+
 const isLook = (look: unknown): look is ManualLook => MANUAL_LOOKS.includes(look as ManualLook);
 
 /** The command in a message from the game, else null. The caller has already
@@ -54,12 +66,13 @@ export function readManualCommand(data: unknown): ManualCommand | null {
 
 /** The data of a message from the manual when it is a page message, else
  *  null. The caller has already checked who sent it. A path must stay on the
- *  manual's own host, a title is cut to 200 characters, and a look the
- *  window does not know reads as "auto". */
+ *  manual's own host and under its base (no backslash, tab or line break,
+ *  and no `.` or `..` segment, spelled out or escaped), a title is cut to 200 characters, and a
+ *  look the window does not know reads as "auto". */
 export function readPageMessage(data: unknown): ManualPageMessage | null {
   if (!data || typeof data !== "object") return null;
   const { type, path, title, look } = data as Record<string, unknown>;
   if (type !== MANUAL_PAGE_TYPE || typeof path !== "string" || typeof title !== "string") return null;
-  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  if (!path.startsWith("/") || path.startsWith("//") || !underBase(path)) return null;
   return { type, path, title: title.slice(0, 200), look: isLook(look) ? look : "auto" };
 }

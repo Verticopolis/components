@@ -109,7 +109,7 @@ describe("ManualWindow", () => {
     win.show("/help/");
     message(frameWin, page("/rooms/hotels/"));
     button(win.frame.root, "Open in Browser").click();
-    expect(open).toHaveBeenCalledWith("/help/rooms/hotels/", "_blank", "noopener");
+    expect(open).toHaveBeenCalledWith("/help/rooms/hotels/", "_blank", "noopener,noreferrer");
     open.mockRestore();
   });
 
@@ -126,6 +126,19 @@ describe("ManualWindow", () => {
     expect(frameWin.location.replace).toHaveBeenLastCalledWith("about:blank");
     expect(win.current()).toBeNull();
     expect(win.frame.root.querySelector(".desk-title-text")!.textContent).toBe(MANUAL_TITLE);
+  });
+
+  it("shuts a menu left open when the desk closes the window, so the game hears its next press", () => {
+    const { win } = placed();
+    win.show("/help/");
+    const file = win.frame.root.querySelector<HTMLButtonElement>(".mb-title")!;
+    file.click();
+    expect(file.getAttribute("aria-expanded")).toBe("true");
+    win.close();
+    expect(file.getAttribute("aria-expanded")).toBe("false");
+    const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
   });
 
   it("ignores what the page it just emptied says after a close", () => {
@@ -237,7 +250,7 @@ describe("ManualWindow's browser address", () => {
     win.show("/help/");
     message(frameWin, page("/rooms/hotels/"));
     button(win.frame.root, "Open in Browser").click();
-    expect(open).toHaveBeenCalledWith("https://manual.example/rooms/hotels/", "_blank", "noopener");
+    expect(open).toHaveBeenCalledWith("https://manual.example/rooms/hotels/", "_blank", "noopener,noreferrer");
     menuItem(win.frame.root, "copy_link").click();
     expect(writeText).toHaveBeenCalledWith("https://manual.example/rooms/hotels/");
     // The frame itself still moves on the manual's own pages.

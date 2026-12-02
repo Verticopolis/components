@@ -16,8 +16,24 @@ describe("readPageMessage", () => {
       { type: MANUAL_PAGE_TYPE, path: 3, title: "" },
       { type: MANUAL_PAGE_TYPE, path: "https://elsewhere.example/", title: "" },
       { type: MANUAL_PAGE_TYPE, path: "//elsewhere.example/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/\\elsewhere.example/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/rooms\\..\\secret", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/\t/elsewhere.example/x", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/.\t./secret/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/rooms/\n/secret/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/rooms/\r", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/../secret/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/rooms/./hotels/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/rooms/..", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/%2E%2e/secret/", title: "" },
+      { type: MANUAL_PAGE_TYPE, path: "/rooms/.%2e/secret/", title: "" },
     ])
       expect(readPageMessage(bad)).toBeNull();
+  });
+
+  it("keeps dots that are not whole segments, and dots after the path's own part", () => {
+    for (const path of ["/rooms/hotels.html", "/.well/", "/rooms/...", "/rooms/?back=../", "/rooms/#../top"])
+      expect(readPageMessage({ type: MANUAL_PAGE_TYPE, path, title: "" })!.path).toBe(path);
   });
 
   it("reads a missing or unknown look as the device's own", () => {

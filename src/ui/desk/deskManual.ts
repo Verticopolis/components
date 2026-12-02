@@ -154,6 +154,8 @@ export class ManualWindow {
   }
 
   private shut(): void {
+    // An open menu would otherwise keep catching the game's next press.
+    this.frame.menus.close(false, "outside");
     this.frame.root.hidden = true;
     this.frame.page.contentWindow?.location.replace("about:blank");
     this.pages = [];
@@ -197,7 +199,7 @@ export class ManualWindow {
   }
 
   private openInBrowser(): void {
-    this.doc.defaultView?.open(this.browserHref(), "_blank", "noopener");
+    this.doc.defaultView?.open(this.browserHref(), "_blank", "noopener,noreferrer");
   }
 
   /** Ask the page in the frame to do `command`; only the manual's origin
