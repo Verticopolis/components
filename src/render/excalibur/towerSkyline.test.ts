@@ -21,7 +21,11 @@ beforeAll(() => {
     if (tag !== "canvas") return real(tag);
     const absorb = <T extends object>(t: T): T =>
       new Proxy(t, {
-        get: (o, p) => (p in o ? (o as Record<string | symbol, unknown>)[p] : () => undefined),
+        get: (o, p) => {
+          if (p in o) return (o as Record<string | symbol, unknown>)[p];
+          // Not a thenable: a promise resolved with the canvas must settle.
+          return p === "then" ? undefined : () => undefined;
+        },
         set: (o, p, v) => (((o as Record<string | symbol, unknown>)[p] = v), true),
       });
     const ctx = absorb({});
@@ -62,6 +66,26 @@ describe("towerSkyline", () => {
     const actors = buildSkyline(eng, SEED);
     expect(actors).toEqual(added);
     expect(actors.length).toBe(city.pieces.length + 2 * near + far + city.beacons.length + 1);
+  });
+
+  it("has every window texture ready before the first draw", async () => {
+    const city = skylineCity(SEED);
+    const { eng } = fakeEngine(600);
+    const actors = buildSkyline(eng, SEED);
+    const grids = actors.slice(city.pieces.length, actors.length - 1 - city.beacons.length);
+    expect(grids.length).toBeGreaterThan(0);
+    const ready = new Set<ex.Actor>();
+    for (const a of grids) void (a.graphics.current as ex.Sprite).image.ready.then(() => ready.add(a));
+    // Two microtask turns and no more: no decode, timer or frame in between.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(ready.size).toBe(grids.length);
+    for (const a of grids) {
+      const image = (a.graphics.current as ex.Sprite).image;
+      expect(image.width).toBeGreaterThan(0);
+      expect(image.width).toBe(image.image.width);
+      expect(image.height).toBe(image.image.height);
+    }
   });
 
   it("draws no windows on the Canvas 2D fallback, which cannot repeat them", () => {
