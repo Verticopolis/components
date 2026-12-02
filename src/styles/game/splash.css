@@ -112,10 +112,11 @@
     pointer-events: none;
   }
   /* The 1994 progress bar. It eases toward most of the way while the simulation
-   loads; bootCover.ts fills the rest as the game starts. It sits a little
-   under the middle, and never higher than just below the brand (at most
-   98px tall, from 30% down), so on a short screen such as a phone held
-   sideways it stays clear of the tagline. */
+   loads; the game's boot code fills the rest, by setting --boot-done, as
+   the game starts. It sits a little under the middle, and never higher
+   than just below the brand (at most 98px tall, from 30% down), so on a
+   short screen such as a phone held sideways it stays clear of the
+   tagline. */
   .boot-bar {
     position: absolute;
     left: 50%;
