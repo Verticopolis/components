@@ -94,6 +94,48 @@ describe("ManualWindow", () => {
     expect(button(win.frame.root, "Forward").disabled).toBe(true);
   });
 
+  it("keeps the pages when the page being left speaks again during Back", () => {
+    const { win, frameWin } = placed();
+    win.show("/help/");
+    for (const path of ["/a/", "/b/", "/c/"]) message(frameWin, page(path));
+    button(win.frame.root, "Back").click();
+    message(frameWin, page("/c/"));
+    message(frameWin, page("/b/"));
+    expect(win.current()).toBe("/b/");
+    expect(button(win.frame.root, "Forward").disabled).toBe(false);
+    button(win.frame.root, "Forward").click();
+    expect(frameWin.location.replace).toHaveBeenLastCalledWith("/help/c/");
+  });
+
+  it("goes back two pages on two quick presses, whatever the page passed says", () => {
+    const { win, frameWin } = placed();
+    win.show("/help/");
+    for (const path of ["/a/", "/b/", "/c/"]) message(frameWin, page(path));
+    button(win.frame.root, "Back").click();
+    button(win.frame.root, "Back").click();
+    expect(frameWin.location.replace).toHaveBeenLastCalledWith("/help/a/");
+    expect(button(win.frame.root, "Back").disabled).toBe(true);
+    message(frameWin, page("/b/"));
+    message(frameWin, page("/a/"));
+    expect(win.current()).toBe("/a/");
+    button(win.frame.root, "Forward").click();
+    message(frameWin, page("/b/"));
+    button(win.frame.root, "Forward").click();
+    expect(frameWin.location.replace).toHaveBeenLastCalledWith("/help/c/");
+  });
+
+  it("counts a page off the trip as a new visit, even during Back", () => {
+    const { win, frameWin } = placed();
+    win.show("/help/");
+    for (const path of ["/a/", "/b/", "/c/"]) message(frameWin, page(path));
+    button(win.frame.root, "Back").click();
+    message(frameWin, page("/elsewhere/"));
+    expect(win.current()).toBe("/elsewhere/");
+    expect(button(win.frame.root, "Forward").disabled).toBe(true);
+    button(win.frame.root, "Back").click();
+    expect(frameWin.location.replace).toHaveBeenLastCalledWith("/help/c/");
+  });
+
   it("hears only its own frame, from the manual's origin, saying a page", () => {
     const { win, frameWin } = placed();
     win.show("/help/");

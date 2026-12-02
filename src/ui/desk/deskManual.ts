@@ -54,6 +54,9 @@ export class ManualWindow {
   /** The pages shown, oldest first, and which one shows now. */
   private pages: string[] = [];
   private at = -1;
+  /** The page Back or Forward is loading, until it says it shows; null when
+   *  neither is under way. */
+  private going: number | null = null;
   private readonly manualOrigin: string;
   /** Run once when the window next closes, by the player or the desk. */
   private closing: (() => void)[] = [];
@@ -160,6 +163,7 @@ export class ManualWindow {
     this.frame.page.contentWindow?.location.replace("about:blank");
     this.pages = [];
     this.at = -1;
+    this.going = null;
     this.frame.setNav({ back: false, forward: false });
     this.frame.setTitle(MANUAL_TITLE);
     const run = this.closing;
@@ -174,10 +178,7 @@ export class ManualWindow {
     if (!page) return;
     this.setLook(page.look);
     this.frame.setTitle(page.title === MANUAL_TITLE ? MANUAL_TITLE : `${page.title} - ${MANUAL_TITLE}`);
-    if (this.pages[this.at] !== page.path) {
-      this.pages = [...this.pages.slice(0, this.at + 1), page.path];
-      this.at = this.pages.length - 1;
-    }
+    this.record(page.path);
     this.syncNav();
   };
 
@@ -185,10 +186,32 @@ export class ManualWindow {
     this.frame.page.contentWindow?.location.replace(this.options.manualHref(path));
   }
 
+  /** Note that the frame shows `path`. While Back or Forward is under way,
+   *  the page it heads for ends the trip, and the page being left (or one
+   *  passed on the way) saying it again changes nothing; any other page is a
+   *  new visit from the page shown last. */
+  private record(path: string): void {
+    const going = this.going;
+    if (going !== null) {
+      if (this.pages[going] === path) {
+        this.at = going;
+        this.going = null;
+        return;
+      }
+      const from = Math.min(this.at, going);
+      const to = Math.max(this.at, going);
+      if (this.pages.slice(from, to + 1).includes(path)) return;
+      this.going = null;
+    }
+    if (this.pages[this.at] === path) return;
+    this.pages = [...this.pages.slice(0, this.at + 1), path];
+    this.at = this.pages.length - 1;
+  }
+
   private step(by: -1 | 1): void {
-    const to = this.at + by;
+    const to = (this.going ?? this.at) + by;
     if (to < 0 || to >= this.pages.length) return;
-    this.at = to;
+    this.going = to;
     this.syncNav();
     this.go(this.pages[to]);
   }
@@ -216,6 +239,7 @@ export class ManualWindow {
   }
 
   private syncNav(): void {
-    this.frame.setNav({ back: this.at > 0, forward: this.at < this.pages.length - 1 });
+    const at = this.going ?? this.at;
+    this.frame.setNav({ back: at > 0, forward: at < this.pages.length - 1 });
   }
 }
