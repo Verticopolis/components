@@ -21,6 +21,13 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 2.13.1 (2026-12-02)
+
+- **patch**: The skyline's window textures are ready before the first draw, so the
+  windows show on the same frame as the city instead of popping in a few
+  frames later (the textures now use the canvas itself as the image rather
+  than decoding a copy).
+
 ## 2.13.0 (2026-12-02)
 
 - **minor**: The city behind the lot is fuller: a faint haze band far behind the two
