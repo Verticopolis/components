@@ -114,8 +114,9 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
       const a = add(new ex.Actor({ pos, anchor: ex.vec(0, 0), z: BODY_Z[p.depth] + WINDOW_LIFT + (lit ? 0.1 : 0) }));
       // A source view bigger than the small texture repeats it on the GPU
       // (the texture wraps), with no per-grid bitmap.
-      const view = { x: 0, y: 0, width: w, height: h };
-      a.graphics.use(new ex.Sprite({ image: texture(p.depth, variant, lit), sourceView: view, destSize: view }));
+      const sourceView = { x: 0, y: 0, width: w, height: h };
+      const destSize = { width: w, height: h };
+      a.graphics.use(new ex.Sprite({ image: texture(p.depth, variant, lit), sourceView, destSize }));
       if (lit) nightly.push(a);
     }
   }
