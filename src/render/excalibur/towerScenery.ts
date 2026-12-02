@@ -2,17 +2,8 @@ import type { RenderSim } from "../renderModel";
 import * as ex from "excalibur";
 import { Z } from "../depthPlanes";
 import { viewWorld } from "../../presentation/viewWorld";
-import { FLOOR, TILE } from "../scale";
-import {
-  SKYLINE_FILLS,
-  apronRange,
-  plantRect,
-  plantSpots,
-  plantVisible,
-  sceneryPieces,
-  skylineRects,
-  type PlantSpot,
-} from "../sceneryLayout";
+import { TILE } from "../scale";
+import { apronRange, plantRect, plantSpots, plantVisible, sceneryPieces, type PlantSpot } from "../sceneryLayout";
 import {
   STRIP_ABOVE,
   STRIP_BELOW,
@@ -30,10 +21,11 @@ import {
   lampAlpha,
 } from "./towerSceneryDraw";
 import type { TowerEngine } from "./TowerEngine";
+import { buildSkyline } from "./towerSkyline";
 
 /**
  * The world outside the tower (owner-approved scenery pass, 2026-07-21): a
- * continuous two-depth skyline of city-scale towers behind everything, a
+ * continuous three-band skyline of city-scale towers behind everything, a
  * fountain-roundabout arrival plaza with lamps at the left lot line, a paved
  * forecourt, sidewalk, street lamp, "375 ST" sign and road at the right one,
  * and a living ground line on the lot
@@ -76,8 +68,6 @@ interface SceneryRec {
 const recs = new WeakMap<TowerEngine, SceneryRec>();
 
 // Z order, back to front (sky sits at -60, dirt at -50, ground line at -49):
-const Z_SKY_FAR = Z.skylineFar;
-const Z_SKY_NEAR = Z.skylineNear;
 const Z_STRIP = Z.strip;
 const Z_EDGE = Z.groundEdge;
 const Z_PLANT = Z.plant;
@@ -309,37 +299,9 @@ function rebuildSeeded(engine: TowerEngine, rec: SceneryRec, seed: number): void
   rec.seeded = [];
   rec.plants = [];
 
-  // Skyline: continuous behind everything, two depths. Every rect is a solid
-  // color, so all of them share ONE tiny raster per depth, stretched by actor
-  // scale (nearest sampling keeps a solid fill exact). A colored Actor would
-  // rasterize its own full-size bitmap per rect, and at city-scale heights
-  // that added up to tens of MB of GPU textures on the old mobile GPUs this
-  // renderer budgets for; two 2x2 bitmaps replace all of it.
-  const sharedFill = (css: string): ex.Canvas =>
-    new ex.Canvas({
-      width: 2,
-      height: 2,
-      cache: true,
-      draw: (ctx) => {
-        ctx.fillStyle = css;
-        ctx.fillRect(0, 0, 2, 2);
-      },
-    });
-  const fills: [ex.Canvas, ex.Canvas] = [sharedFill(SKYLINE_FILLS[0]), sharedFill(SKYLINE_FILLS[1])];
-  for (const r of skylineRects(seed)) {
-    const h = r.hFloors * FLOOR;
-    const a = new ex.Actor({
-      pos: ex.vec(r.tile * TILE, -h),
-      width: 2,
-      height: 2,
-      anchor: ex.vec(0, 0),
-      z: r.depth === 0 ? Z_SKY_FAR : Z_SKY_NEAR,
-      scale: ex.vec((r.w * TILE) / 2, h / 2),
-    });
-    a.graphics.use(fills[r.depth]);
-    engine.engine.add(a);
-    rec.seeded.push(a);
-  }
+  // Skyline: continuous behind everything, three bands deep
+  // (`towerSkyline.ts`). Solid pieces share one tiny raster per depth.
+  for (const a of buildSkyline(engine, seed)) rec.seeded.push(a);
 
   // Plants: one small canvas actor per spot; visibility follows the apron.
   for (const spot of plantSpots(seed)) {
