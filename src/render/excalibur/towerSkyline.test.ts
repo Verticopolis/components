@@ -80,7 +80,12 @@ describe("towerSkyline", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(ready.size).toBe(grids.length);
-    for (const a of grids) expect((a.graphics.current as ex.Sprite).image.image.width).toBeGreaterThan(0);
+    for (const a of grids) {
+      const image = (a.graphics.current as ex.Sprite).image;
+      expect(image.width).toBeGreaterThan(0);
+      expect(image.width).toBe(image.image.width);
+      expect(image.height).toBe(image.image.height);
+    }
   });
 
   it("draws no windows on the Canvas 2D fallback, which cannot repeat them", () => {

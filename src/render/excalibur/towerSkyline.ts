@@ -64,7 +64,12 @@ function windowTexture(depth: SkylineDepth, variant: number, lit: boolean): ex.I
   }
   // The canvas is the image itself, so the texture is ready before the first
   // draw. fromHtmlCanvasElement would decode a copy through toBlob first, and
-  // the windows would pop in a few frames after the city.
+  // the windows would pop in a few frames after the city. An image's size
+  // reads as naturalWidth and naturalHeight, which a canvas lacks.
+  Object.defineProperties(canvas, {
+    naturalWidth: { value: canvas.width },
+    naturalHeight: { value: canvas.height },
+  });
   return ex.ImageSource.fromHtmlImageElement(canvas as unknown as HTMLImageElement, {
     wrapping: { x: ex.ImageWrapping.Repeat, y: ex.ImageWrapping.Repeat },
     filtering: ex.ImageFiltering.Pixel,
