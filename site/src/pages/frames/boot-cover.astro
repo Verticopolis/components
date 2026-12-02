@@ -1,0 +1,21 @@
+---
+// The boot cover (gallery/bootCover.ts) over the game's whole stylesheet, on
+// a page of its own so it fills the frame the way it fills a game's window.
+import "../../../../lib/styles.css";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Boot cover</title>
+  </head>
+  <body>
+    <div id="boot-cover" aria-hidden="true"></div>
+    <script>
+      import { mountBootCover } from "../../../../gallery/bootCover";
+      mountBootCover();
+    </script>
+  </body>
+</html>
