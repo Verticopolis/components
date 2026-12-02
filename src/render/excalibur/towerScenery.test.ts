@@ -2,7 +2,8 @@ import type { RenderUnit } from "../renderModel";
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import * as ex from "excalibur";
 import { catalogFor } from "../../tests/catalogFixture";
-import { apronRange, plantSpots, plantVisible, ROUNDABOUT_START, skylineRects } from "../sceneryLayout";
+import { apronRange, plantSpots, plantVisible, ROUNDABOUT_START } from "../sceneryLayout";
+import { skylineCity, windowGrid } from "../skylineCity";
 import { TILE } from "../scale";
 import { STRIP_MAX_SEG, syncScenery } from "./towerScenery";
 import type { TowerEngine } from "./TowerEngine";
@@ -18,7 +19,7 @@ import type { TowerEngine } from "./TowerEngine";
 
 /** Founding seed whose layout the assertions lean on: its plant spots carry
  *  both kinds, and the starter-lobby apron hides at least one spot while
- *  sparing others. Counts derive from skylineRects/plantSpots at run time, so
+ *  sparing others. Counts derive from skylineCity/plantSpots at run time, so
  *  skyline tuning cannot stale this comment. */
 const SEED = 4400;
 
@@ -35,6 +36,15 @@ const LOT_WIDTH = catalogFor("classic").world.lotWidth;
 const ROAD_SEGMENTS = Math.ceil(((ROUNDABOUT_START + LOT_WIDTH) * TILE) / STRIP_MAX_SEG);
 const GROUND_SEGMENTS = Math.ceil((LOT_WIDTH * TILE) / STRIP_MAX_SEG);
 const STATIC_ACTORS = FIXED_ACTORS + ROAD_SEGMENTS + GROUND_SEGMENTS;
+
+/** The skyline's actors for a seed: a piece per body or roof, a day and a
+ *  night window grid on the near band and a night one on the far band, a
+ *  beacon per mast or spire, and the clock that fades the night pieces. */
+function skylineActors(seed: number): number {
+  const city = skylineCity(seed);
+  const grids = city.pieces.filter((p) => windowGrid(p)).map((p) => (p.depth === 2 ? 2 : 1) as number);
+  return city.pieces.length + grids.reduce((a, b) => a + b, 0) + city.beacons.length + 1;
+}
 
 // happy-dom canvases have no 2d context, which excalibur's Raster requires at
 // construction (bootstrap.test.ts stubs the same seam). A permissive Proxy
@@ -152,7 +162,7 @@ describe("towerScenery", () => {
     const sim = newSeededGame(SEED);
     const { eng, added } = fakeEngine(sim);
     syncScenery(eng);
-    expect(added.length).toBe(STATIC_ACTORS + skylineRects(SEED).length + plantSpots(SEED).length);
+    expect(added.length).toBe(STATIC_ACTORS + skylineActors(SEED) + plantSpots(SEED).length);
 
     const spots = plantSpots(SEED);
     const plants = plantActors(added);
@@ -174,11 +184,11 @@ describe("towerScenery", () => {
       ...new Set(added.map((a) => a.graphics.current).filter((g): g is ex.Canvas => g instanceof ex.Canvas)),
     ];
     // Every static is a canvas actor, plus a canvas per plant, plus exactly
-    // TWO shared skyline fills: the whole skyline must reuse one tiny raster
-    // per depth (the texture-memory contract), so unique canvases stay flat
-    // no matter how many skyline rects the seed lays. Both plant kinds exist
+    // FOUR shared skyline fills: one tiny raster per depth (three) and one
+    // for every beacon (the texture-memory contract), so unique canvases stay
+    // flat no matter how many buildings the seed lays. Both plant kinds exist
     // for this seed, so drawTree and drawBush both run.
-    expect(canvases.length).toBe(STATIC_ACTORS + plantSpots(SEED).length + 2);
+    expect(canvases.length).toBe(STATIC_ACTORS + plantSpots(SEED).length + 4);
     expect(plantSpots(SEED).map((s) => s.kind)).toContain("tree");
     expect(plantSpots(SEED).map((s) => s.kind)).toContain("bush");
     for (const cv of canvases) {
@@ -271,7 +281,7 @@ describe("towerScenery", () => {
     swap(newSeededGame(other));
     syncScenery(eng);
     expect(killed).toHaveBeenCalled();
-    expect(added.length).toBe(count + skylineRects(other).length + plantSpots(other).length);
+    expect(added.length).toBe(count + skylineActors(other) + plantSpots(other).length);
     // The new plants follow the NEW sim's apron from their first frame.
     const newPlants = plantActors(added.slice(count), 0);
     const apron = apronRange((eng as unknown as { sim: SceneSim }).sim.tower.units);

@@ -85,7 +85,8 @@ export interface SkylineBand {
   hFloors: { base: number; span: number; key: number };
 }
 
-/** Skyline fills, far band then near: translucent, so overlaps deepen. */
+/** The atlas's two-band skyline fills, far band then near: translucent, so
+ *  overlaps deepen. The scene draws the fuller city in `skylineCity.ts`. */
 export const SKYLINE_FILLS = ["rgba(70, 86, 120, 0.55)", "rgba(52, 66, 96, 0.75)"] as const;
 
 export const SKYLINE_BANDS: readonly SkylineBand[] = [

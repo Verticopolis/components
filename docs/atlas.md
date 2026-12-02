@@ -539,10 +539,16 @@ The skyline (`skyline`): for each band in `bands`, a building at every tile
 by `step`. It is `w.base + hash01(seed + t * w.key) * w.span` tiles wide and
 `hFloors.base + hash01(seed + t * hFloors.key) * hFloors.span` floors tall
 (both fractional; `w * tileW` by `hFloors * floorH` pixels), with its left
-edge at x `t * tileW` and its bottom on the ground line. The game draws each
+edge at x `t * tileW` and its bottom on the ground line. Draw each
 rectangle on its own in the band's translucent `frame` color, the far band
-first, so where two overlap the color deepens; it scales a solid fill to the
-fractional size with nearest sampling, with no rounding of its own.
+first, so where two overlap the color deepens; scale a solid fill to the
+fractional size with nearest sampling, with no rounding of your own.
+
+The atlas publishes these two bands only. The game's scene draws a fuller
+city on the same two bands (`render/skylineCity`): a faint haze band behind
+them, setbacks, spires and masts on the roofs with beacons at night, lit
+windows, and its own, more solid fills. A consumer that draws from the atlas
+shows the plainer two-band city (#174).
 
 The plants (`plants.rule`): a candidate at every tile `t` from `margin`
 while `t < lotTiles - margin`, stepping by `step`. With `r = hash01(seed * 3 +
