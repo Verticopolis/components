@@ -33,10 +33,14 @@ afterAll(() => {
   vi.restoreAllMocks();
 });
 
-function fakeEngine(minuteOfDay: number): { eng: TowerEngine; added: ex.Actor[]; clock: { minuteOfDay: number } } {
+function fakeEngine(
+  minuteOfDay: number,
+  graphicsContext?: unknown,
+): { eng: TowerEngine; added: ex.Actor[]; clock: { minuteOfDay: number } } {
   const added: ex.Actor[] = [];
   const clock = { minuteOfDay };
-  const eng = { engine: { add: (a: ex.Actor) => void added.push(a) }, sim: { clock } } as unknown as TowerEngine;
+  const engine = { add: (a: ex.Actor) => void added.push(a), graphicsContext };
+  const eng = { engine, sim: { clock } } as unknown as TowerEngine;
   return { eng, added, clock };
 }
 
@@ -58,6 +62,34 @@ describe("towerSkyline", () => {
     const actors = buildSkyline(eng, SEED);
     expect(actors).toEqual(added);
     expect(actors.length).toBe(city.pieces.length + 2 * near + far + city.beacons.length + 1);
+  });
+
+  it("draws no windows on the Canvas 2D fallback, which cannot repeat them", () => {
+    const city = skylineCity(SEED);
+    const canvas2d = Object.create(ex.ExcaliburGraphicsContext2DCanvas.prototype) as unknown;
+    const { eng } = fakeEngine(600, canvas2d);
+    expect(buildSkyline(eng, SEED).length).toBe(city.pieces.length + city.beacons.length + 1);
+  });
+
+  it("shows the lit windows and beacons only while the street lamps are on", () => {
+    const { eng, clock } = fakeEngine(12 * 60);
+    const actors = buildSkyline(eng, SEED);
+    const city = skylineCity(SEED);
+    // Lit grids sit 0.35 above their band's plane (day grids and beacons 0.25).
+    const lift = (a: ex.Actor): number => +(a.z - Math.floor(a.z)).toFixed(6);
+    const lit = actors.slice(city.pieces.length, -1).filter((a) => lift(a) === 0.35);
+    const beacons = actors.slice(actors.length - 1 - city.beacons.length, -1);
+    expect(lit.length).toBeGreaterThan(0);
+    const fading = [...lit, ...beacons];
+    tick(actors);
+    for (const n of fading) expect(n.graphics.isVisible).toBe(false);
+    clock.minuteOfDay = 22 * 60;
+    tick(actors);
+    for (const n of fading) expect(n.graphics.isVisible).toBe(true);
+    // A tick at the same lamp level writes nothing.
+    for (const n of fading) n.graphics.isVisible = false;
+    tick(actors);
+    for (const n of fading) expect(n.graphics.isVisible).toBe(false);
   });
 
   it("fades the lit windows and beacons with the street lamps", () => {

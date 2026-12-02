@@ -100,7 +100,10 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
     if (!t) textures.set(key, (t = windowTexture(depth, variant, lit)));
     return t;
   };
-  for (const p of city.pieces) {
+  // Canvas 2D (the fallback without WebGL) clips an oversized source view
+  // instead of repeating it, so the windows draw only on WebGL.
+  const repeats = !(engine.engine.graphicsContext instanceof ex.ExcaliburGraphicsContext2DCanvas);
+  for (const p of repeats ? city.pieces : []) {
     const g = windowGrid(p);
     if (!g) continue;
     const variant = Math.abs(Math.round(p.tile)) % WINDOW_VARIANTS;
@@ -139,7 +142,12 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
       const a = lampAlpha(engine.sim.clock.minuteOfDay / 60);
       if (a === last) return;
       last = a;
-      for (const n of nightly) n.graphics.opacity = a;
+      // A hidden graphic skips its draw entirely; opacity 0 alone would still
+      // shade every night piece through the day.
+      for (const n of nightly) {
+        n.graphics.opacity = a;
+        n.graphics.isVisible = a > 0;
+      }
     });
   }
   return actors;
