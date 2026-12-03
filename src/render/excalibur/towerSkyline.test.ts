@@ -4,6 +4,7 @@ import { skylineCity, windowGrid } from "../skylineCity";
 import { buildSkyline } from "./towerSkyline";
 import { SkylineLayer, type LayerPiece } from "./skylineLayer";
 import type { TowerEngine } from "./TowerEngine";
+import { Z } from "../depthPlanes";
 
 /**
  * The skyline against a stub engine: every piece drawn once, by a few layer
@@ -65,6 +66,13 @@ function nightLayers(actors: ex.Actor[], clock: { minuteOfDay: number }): ex.Act
   return layers(actors).filter((a) => !a.graphics.isVisible);
 }
 
+/** A WebGL context whose renderer has the name `renderer`. */
+function webgl(renderer: string): unknown {
+  const context = Object.create(ex.ExcaliburGraphicsContextWebGL.prototype) as { __gl: unknown };
+  context.__gl = { RENDERER: 0x1f01, getExtension: () => null, getParameter: () => renderer };
+  return context;
+}
+
 describe("towerSkyline", () => {
   it("draws every body, roof, window grid and beacon once, from a few layer actors and a clock", () => {
     const city = skylineCity(SEED);
@@ -116,13 +124,27 @@ describe("towerSkyline", () => {
     }
   });
 
-  it("draws no windows on the Canvas 2D fallback, which cannot repeat them", () => {
+  it("draws no windows and no haze band on the Canvas 2D fallback", () => {
     const city = skylineCity(SEED);
     const canvas2d = Object.create(ex.ExcaliburGraphicsContext2DCanvas.prototype) as unknown;
     const { eng } = fakeEngine(600, canvas2d);
     const pieces = allPieces(buildSkyline(eng, SEED));
-    expect(pieces.length).toBe(city.pieces.length + city.beacons.length);
+    const kept = city.pieces.filter((p) => p.depth !== 0).length + city.beacons.filter((b) => b.depth !== 0).length;
+    expect(pieces.length).toBe(kept);
     expect(pieces.some((p) => p.graphic instanceof ex.Sprite)).toBe(false);
+  });
+
+  it("draws a plainer city on software WebGL: no haze band and no windows", () => {
+    const city = skylineCity(SEED);
+    const { eng, added } = fakeEngine(600, webgl("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))"));
+    const pieces = allPieces(buildSkyline(eng, SEED));
+    const kept = city.pieces.filter((p) => p.depth !== 0).length + city.beacons.filter((b) => b.depth !== 0).length;
+    expect(pieces.length).toBe(kept);
+    expect(pieces.some((p) => p.graphic instanceof ex.Sprite)).toBe(false);
+    expect(Math.min(...added.map((a) => a.z))).toBeGreaterThan(Z.skylineFar - 1);
+    // A graphics card gets the whole city.
+    const { eng: gpu } = fakeEngine(600, webgl("ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)"));
+    expect(allPieces(buildSkyline(gpu, SEED)).some((p) => p.graphic instanceof ex.Sprite)).toBe(true);
   });
 
   it("shows the lit windows and beacons only while the street lamps are on", () => {
