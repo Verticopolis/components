@@ -21,6 +21,14 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 2.14.1 (2026-12-03)
+
+- **patch**: The city behind the lot draws plainer without a graphics card (software
+  WebGL such as SwiftShader or llvmpipe, or the Canvas 2D fallback): no haze
+  band and no window grids, the layers that cost the most fill there. A
+  graphics card keeps the whole city. `render/excalibur/softwareRenderer`
+  tells the two apart.
+
 ## 2.14.0 (2026-12-02)
 
 - **minor**: `windows/desk/deskManual` exports `ManualWindow`, the Player's Manual on the desk: the Help window kept from what the manual's pages say they show, with Back and Forward, a clean game history, and a menu bar that prints, searches and sets the page's look. A game gives where the pages are, where a browser should open them, and which Help menu items it offers.
