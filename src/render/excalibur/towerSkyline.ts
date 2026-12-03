@@ -6,7 +6,9 @@
  * The pieces are drawn by a few dozen layer actors, one per plane and
  * stretch of city (`SkylineLayer`), instead of one actor each. The lit
  * windows and beacons fade with the street lamps (`lampAlpha`), set by one
- * clock actor only when the value changes.
+ * clock actor only when the value changes. Without a graphics card
+ * (`drawsInSoftware`) the city is plainer: no haze band and no windows, the
+ * layers that cost the most fill there.
  */
 import * as ex from "excalibur";
 import type { TowerEngine } from "./TowerEngine";
@@ -25,6 +27,7 @@ import {
 } from "../skylineCity";
 import { lampAlpha } from "./towerSceneryDraw";
 import { SkylineLayer } from "./skylineLayer";
+import { drawsInSoftware } from "./softwareRenderer";
 
 const BODY_Z: Record<SkylineDepth, number> = { 0: Z.skylineFar - 1, 1: Z.skylineFar, 2: Z.skylineNear };
 /** Windows sit just in front of their own band's bodies. */
@@ -120,7 +123,11 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
   };
 
   const fills = SKYLINE_CITY_FILLS.map(solid);
-  const city = skylineCity(seed);
+  const full = skylineCity(seed);
+  const plain = drawsInSoftware(engine.engine.graphicsContext);
+  const city = plain
+    ? { pieces: full.pieces.filter((p) => p.depth !== 0), beacons: full.beacons.filter((b) => b.depth !== 0) }
+    : full;
   for (const p of city.pieces) {
     const w = p.w * TILE;
     const h = p.hFloors * FLOOR;
@@ -133,10 +140,10 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
     if (!t) textures.set(key, (t = windowTexture(depth, variant, lit)));
     return t;
   };
-  // Canvas 2D (the fallback without WebGL) clips an oversized source view
-  // instead of repeating it, so the windows draw only on WebGL.
-  const repeats = !(engine.engine.graphicsContext instanceof ex.ExcaliburGraphicsContext2DCanvas);
-  for (const p of repeats ? city.pieces : []) {
+  // Without a graphics card the window grids cost more fill than they are
+  // worth (and Canvas 2D clips an oversized source view instead of repeating
+  // it), so they draw only on a GPU.
+  for (const p of plain ? [] : city.pieces) {
     const g = windowGrid(p);
     if (!g) continue;
     const variant = Math.abs(Math.round(p.tile)) % WINDOW_VARIANTS;
