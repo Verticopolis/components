@@ -166,7 +166,10 @@ export class AudioEngine {
 
   /** Choose how the music is played: `"original"` as composed, `"lobby"` by
    *  the lobby band (elevator music: electric piano, vibes, bass, brushes).
-   *  Stored synchronously and forwarded to the engine like the program. */
+   *  Stored synchronously and forwarded to the engine like the program. The
+   *  lobby title theme keeps the original's loop, so a handed-over beat lands
+   *  in place; the lobby bed's loop is shorter, so a bed handed over between
+   *  styles picks up at a different bar. */
   setStyle(style: MusicStyle): void {
     this.style = style;
     this.impl?.setStyle(style);

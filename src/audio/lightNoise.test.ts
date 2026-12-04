@@ -151,6 +151,21 @@ describe("LightNoiseSynth", () => {
     expect(src.onended).toBeNull();
   });
 
+  it("lets go of a hit whose end was never reported, once it is well past its stop", () => {
+    const v = new LightNoiseSynth({ envelope: ENV });
+    v.triggerAttackRelease(0, 0.03, 0);
+    const [first] = ctx.sources;
+    const [firstEnv] = ctx.gains;
+    const stopAt = first.stop.mock.calls[0][0] as number;
+    ctx.currentTime = stopAt + 0.4; // inside the grace: kept
+    v.triggerAttackRelease(0, 0.03, ctx.currentTime);
+    expect(first.disconnect).not.toHaveBeenCalled();
+    ctx.currentTime = stopAt + 0.6; // past the grace, onended never fired: reaped
+    v.triggerAttackRelease(0, 0.03, ctx.currentTime);
+    expect(first.disconnect).toHaveBeenCalled();
+    expect(firstEnv.disconnect).toHaveBeenCalled();
+  });
+
   it("dispose stops what is sounding, releases the output and plays nothing after", () => {
     const v = new LightNoiseSynth({ envelope: ENV });
     v.triggerAttackRelease(0, 0.5, 0);

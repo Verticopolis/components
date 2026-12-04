@@ -78,7 +78,7 @@ a second.
 | File | Job |
 | ---- | --- |
 | `Audio.ts` | The `AudioEngine` facade a host builds at boot. No `tone` import; holds mute, volume and program synchronously and lazy-loads the audio engine on the first gesture. |
-| `ToneAudioEngine.ts` | The live orchestrator: bus graph, every voice, the music `Tone.Part`, the ambient bed driven by camera focus. |
+| `ToneAudioEngine.ts` | The live orchestrator: bus graph, the composed voices, the ambient bed driven by camera focus; the music part and its crossfade are in `toneMusicPlayer.ts`. |
 | `toneScenes.ts` | Scene vocabulary and pure math (`SCENES`, `sceneFor`, `midiToFreq`), plus the `SfxName` union. No Tone.js import. |
 | `toneTracks.ts` | Composed music: note data for the two tracks and the builders that time them. No Tone.js import. |
 | `toneLobby.ts` | The lobby style: both tracks arranged for the lobby band, with the tunes read from `toneTracks.ts`. No Tone.js import. |
@@ -160,7 +160,8 @@ electric piano comping in jazz voicings, the owner's tunes on vibes, a bossa
 bass, brushes, and the owner's tap groove on the rim; `toneLobby.ts`). The
 lobby splash keeps the theme's tempo and loop length, so a beat handed over
 from the original theme lands in place; the lobby bed plays "Two Chapters"
-bar for bar at 84 BPM. A style change crossfades like a program change, and
+bar for bar at 84 BPM, so its loop is shorter (about 91 s against 101 s) and
+a bed handed over between styles picks up at a different bar. A style change crossfades like a program change, and
 the band is built the first time a game picks it, so a game that never does
 pays nothing for it.
 
