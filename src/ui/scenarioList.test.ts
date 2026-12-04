@@ -6,6 +6,7 @@ import {
   scenarioGoalsTemplate,
   scenarioLaunchTemplate,
   scenarioRowsTemplate,
+  scenarioMedalTemplate,
   scenarioMedalsTemplate,
   type ScenarioEntry,
 } from "./scenarioList";
@@ -68,6 +69,13 @@ describe("the medals", () => {
     expect(el.querySelectorAll(".scn-medal.won")).toHaveLength(3);
     expect(el.querySelector(".scn-medal.won.gold")).not.toBeNull();
     expect(text(el.querySelector(".scn-medal-word"))).toBe("Gold");
+  });
+
+  it("draws one won medal on its own in its mark's metal", () => {
+    const el = holder();
+    render(scenarioMedalTemplate(2, 12), el);
+    expect(el.querySelector(".scn-medal")?.getAttribute("class")).toBe("scn-medal won silver");
+    expect(el.querySelector("svg")?.getAttribute("width")).toBe("12");
   });
 
   it("wins none before a win and says so", () => {

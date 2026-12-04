@@ -12,3 +12,5 @@ package: major
   `--trophy` token is gone.
 - `windows/scenarioList`: a `ScenarioGoal` may be `needed`, a pass-or-fail goal whose one
   mark spans the three columns with "Needed for every medal".
+- `windows/scenarioList` exports `scenarioMedalTemplate(tier, size)`, one won medal, for a
+  game's own checklist beside a mark's name.

@@ -90,6 +90,12 @@ export function scenarioBestText(entry: Pick<ScenarioEntry, "best" | "locked">):
   return entry.best === 0 ? "Not finished yet" : `Best result: ${SCENARIO_TIER_NAMES[entry.best - 1]}`;
 }
 
+/** One mark's medal, won, such as a goal window's checklist sets beside the
+ *  mark's name: 1 bronze, 2 silver, 3 gold. */
+export function scenarioMedalTemplate(tier: 1 | 2 | 3, size = 16): TemplateResult {
+  return medalTemplate(tier - 1, true, size);
+}
+
 /** The three marks as a shelf of medals, bronze, silver and gold, lit up to
  *  the best result, with its name beside them so the result never rests on
  *  color alone (the count and the word say it too). */
