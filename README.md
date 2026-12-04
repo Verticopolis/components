@@ -20,9 +20,11 @@ audio, and the build and release. The deeper pages are in `docs/`: the
 | [Verticopolis/engine](https://github.com/Verticopolis/engine) | The Rust simulation engine, its WebAssembly package and the conformance lock |
 | **[Verticopolis/components](https://github.com/Verticopolis/components)** (this one) | The renderer, windows and menus, and audio |
 | [Verticopolis/web](https://github.com/Verticopolis/web) | The web game at [verticopolis.com](https://verticopolis.com) and its player's manual |
+| [Verticopolis/storage](https://github.com/Verticopolis/storage) | Save storage for any game (`@verticopolis/storage`), with atomic writes and a backup |
 
-The web game depends on both and joins them: it runs the engine and hands
-what the engine reports to the renderer as the render model. The components
+The web game depends on the engine and the components and joins them: it
+runs the engine and hands what the engine reports to the renderer as the
+render model. The components
 do not depend on the engine.
 
 ## Use it
