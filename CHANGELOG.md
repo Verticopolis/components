@@ -21,6 +21,16 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 2.15.0 (2026-12-04)
+
+- **minor**: `audio/Audio`: `AudioEngine.setStyle("original" | "lobby")` picks how the
+  music is played. `"lobby"` plays both tracks as elevator music: an electric
+  piano in jazz voicings, the owner's tunes on vibes, a bossa bass, brushes,
+  and the owner's tap groove on a rim. It crossfades like `setProgram`, keeps
+  the title theme's loop so a handed-over beat lands in place, and builds its
+  voices only when a game first picks it. `MusicStyle` is exported beside
+  `ProgramKind`.
+
 ## 2.14.1 (2026-12-03)
 
 - **patch**: The city behind the lot draws plainer without a graphics card (software
