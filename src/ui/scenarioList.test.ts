@@ -45,7 +45,7 @@ afterEach(() => {
 describe("the best result in words", () => {
   it("names the best mark, says when none is won yet, and says Locked first", () => {
     expect(scenarioBestText(OPEN)).toBe("Best result: Silver");
-    expect(scenarioBestText(FRESH)).toBe("Not finished yet");
+    expect(scenarioBestText(FRESH)).toBe("Not won yet");
     expect(scenarioBestText({ best: 3, locked: "Not yet." })).toBe("Locked");
   });
 });

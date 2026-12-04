@@ -17,3 +17,5 @@ package: major
   mark spans the three columns with "Needed for every medal".
 - `windows/scenarioList` exports `scenarioMedalTemplate(tier)`, one won medal, for a
   game's own checklist beside a mark's name.
+- `windows/scenarioList`: a scenario not yet won reads "Not won yet" to a screen reader too
+  (`scenarioBestText`), as it does on screen.

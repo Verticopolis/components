@@ -84,10 +84,10 @@ export interface ScenarioEntry {
   readonly goals: readonly ScenarioGoal[];
 }
 
-/** The best result in words: "Best result: Silver", "Not finished yet" or "Locked". */
+/** The best result in words: "Best result: Silver", "Not won yet" or "Locked". */
 export function scenarioBestText(entry: Pick<ScenarioEntry, "best" | "locked">): string {
   if (entry.locked !== null) return "Locked";
-  return entry.best === 0 ? "Not finished yet" : `Best result: ${SCENARIO_TIER_NAMES[entry.best - 1]}`;
+  return entry.best === 0 ? "Not won yet" : `Best result: ${SCENARIO_TIER_NAMES[entry.best - 1]}`;
 }
 
 /** One mark's medal, won, such as a goal window's checklist sets beside the
