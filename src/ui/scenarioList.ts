@@ -32,19 +32,19 @@ export const SCENARIO_TIER_NAMES = ["Bronze", "Silver", "Gold"] as const;
 /** Each mark's metal, the class its medal wears once won. */
 const METALS = ["bronze", "silver", "gold"] as const;
 
-/** The medal, drawn on a 24-unit pixel grid: the ribbon's two straps, the
- *  disc's face, a glint on the face, and the disc's rim. Each part is its own
+/** The medal, drawn one unit per pixel on a 16-pixel grid and shown at 16
+ *  pixels (or a whole multiple), so every block lands on a whole pixel: the
+ *  ribbon's two straps, the disc's face, a glint on the face, and the disc's rim. Each part is its own
  *  path so the sheet can color it (the ribbon, the metal's face and rim). */
-const MEDAL_RIBBON = "M6 1h4v2H6zM7 3h4v2H7zM8 5h4v2H8zM9 7h3v2H9zM14 1h4v2h-4zM13 3h4v2h-4zM12 5h4v2h-4zM12 7h3v2h-3z";
-const MEDAL_FACE = "M9 11h6v2H9zM7 13h10v6H7zM9 19h6v2H9z";
-const MEDAL_GLINT = "M9 13h2v2H9z";
-const MEDAL_RIM =
-  "M9 9h6v2H9zM7 11h2v2H7zM15 11h2v2h-2zM5 13h2v6H5zM17 13h2v6h-2zM7 19h2v2H7zM15 19h2v2h-2zM9 21h6v2H9z";
+const MEDAL_RIBBON = "M3 1h3v1H3zM4 2h3v1H4zM5 3h3v1H5zM6 4h2v2H6zM10 1h3v1h-3zM9 2h3v1H9zM8 3h3v1H8zM8 4h2v2H8z";
+const MEDAL_FACE = "M6 7h4v1H6zM4 8h8v6H4zM6 14h4v1H6z";
+const MEDAL_GLINT = "M5 8h2v1H5zM5 9h1v1H5z";
+const MEDAL_RIM = "M6 6h4v1H6zM4 7h2v1H4zM10 7h2v1h-2zM3 8h1v6H3zM12 8h1v6h-1zM4 14h2v1H4zM10 14h2v1h-2zM6 15h4v1H6z";
 
 /** One medal: lit in mark `i`'s metal when `won`, else a dim outline. */
-function medalTemplate(i: number, won: boolean, size: number, title?: string): TemplateResult {
+function medalTemplate(i: number, won: boolean, title?: string): TemplateResult {
   return html`<span class=${won ? `scn-medal won ${METALS[i]}` : "scn-medal"} title=${title ?? nothing}
-    >${svg`<svg viewBox="0 0 24 24" width=${size} height=${size} aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path class="scn-medal-ribbon" d=${MEDAL_RIBBON}></path><path class="scn-medal-face" d=${MEDAL_FACE}></path><path class="scn-medal-glint" d=${MEDAL_GLINT}></path><path class="scn-medal-rim" d=${MEDAL_RIM}></path></svg>`}</span
+    >${svg`<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path class="scn-medal-ribbon" d=${MEDAL_RIBBON}></path><path class="scn-medal-face" d=${MEDAL_FACE}></path><path class="scn-medal-glint" d=${MEDAL_GLINT}></path><path class="scn-medal-rim" d=${MEDAL_RIM}></path></svg>`}</span
   >`;
 }
 
@@ -92,8 +92,8 @@ export function scenarioBestText(entry: Pick<ScenarioEntry, "best" | "locked">):
 
 /** One mark's medal, won, such as a goal window's checklist sets beside the
  *  mark's name: 1 bronze, 2 silver, 3 gold. */
-export function scenarioMedalTemplate(tier: 1 | 2 | 3, size = 16): TemplateResult {
-  return medalTemplate(tier - 1, true, size);
+export function scenarioMedalTemplate(tier: 1 | 2 | 3): TemplateResult {
+  return medalTemplate(tier - 1, true);
 }
 
 /** The three marks as a shelf of medals, bronze, silver and gold, lit up to
@@ -103,7 +103,7 @@ export function scenarioMedalsTemplate(entry: Pick<ScenarioEntry, "best" | "lock
   const word = entry.best === 0 ? "Not won yet" : SCENARIO_TIER_NAMES[entry.best - 1];
   return html`<span class="scn-medals" role="img" aria-label=${scenarioBestText(entry)}
     ><span class="scn-medal-row" aria-hidden="true"
-      >${SCENARIO_TIER_NAMES.map((name, i) => medalTemplate(i, entry.best > i, 16, name))}</span
+      >${SCENARIO_TIER_NAMES.map((name, i) => medalTemplate(i, entry.best > i, name))}</span
     ><span class="scn-medal-word" aria-hidden="true">${word}</span></span
   >`;
 }
@@ -128,7 +128,7 @@ export function scenarioGoalsTemplate(goals: readonly ScenarioGoal[]): TemplateR
         ${SCENARIO_TIER_NAMES.map(
           (n, i) =>
             html`<th scope="col">
-              ${medalTemplate(i, true, 14)}${n}
+              ${medalTemplate(i, true)}${n}
             </th>`,
         )}
       </tr>

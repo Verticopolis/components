@@ -73,9 +73,9 @@ describe("the medals", () => {
 
   it("draws one won medal on its own in its mark's metal", () => {
     const el = holder();
-    render(scenarioMedalTemplate(2, 12), el);
+    render(scenarioMedalTemplate(2), el);
     expect(el.querySelector(".scn-medal")?.getAttribute("class")).toBe("scn-medal won silver");
-    expect(el.querySelector("svg")?.getAttribute("width")).toBe("12");
+    expect(el.querySelector("svg")?.getAttribute("width")).toBe("16");
   });
 
   it("wins none before a win and says so", () => {
