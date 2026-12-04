@@ -42,9 +42,17 @@ test("the dialog shows a locked scenario's reason and keeps Play off", async ({ 
   await openPage(page, PAGE);
   const box = await openDialog(page);
   await box.getByRole("option", { name: /Night Line/ }).click();
-  await expect(box.locator(".scn-lock")).toHaveText("Meet the Goal in Noon Rush to open it.");
+  await expect(box.locator(".scn-lock")).toHaveText("Win Noon Rush to open it.");
   await expect(box.getByRole("button", { name: "Play", exact: true })).toBeDisabled();
   await expect(box.locator(".modal-box")).toHaveScreenshot("new-scenario-locked.png");
+});
+
+test("the dialog spans a needed goal across the three medals", async ({ page }) => {
+  await openPage(page, PAGE);
+  const box = await openDialog(page);
+  await box.getByRole("option", { name: /Noon Rush/ }).click();
+  await expect(box.locator(".scn-needed")).toHaveText("Needed for every medal");
+  await expect(box.locator(".modal-box")).toHaveScreenshot("new-scenario-needed-goal.png");
 });
 
 test("the arrow keys move the pick and Enter plays it", async ({ page }) => {

@@ -1,6 +1,6 @@
 /* Scenario lists (src/ui/scenarioList.ts, src/ui/newScenario.ts): the
    launch window's numbered rows, the New Scenario dialog's list box and
-   details, the trophies and the goals table. On a touch screen every row is
+   details, the medals and the goals table. On a touch screen every row is
    at least 44 px tall. The `scn-` prefix stays clear of Starlight's own `sl-`
    classes, since the docs sites load this sheet too. */
 @layer vc.tokens, vc.base, vc.components, vc.windows, vc.page;
@@ -8,28 +8,74 @@
 @layer vc.windows.file-dialog, vc.windows.splash, vc.windows.screen-saver, vc.windows.appearance, vc.windows.scenario-list;
 
 @layer vc.windows.scenario-list {
-  /* The three marks: dim until earned, then lit in the trophy ink, with the
-     best mark's name beside them. */
-  .scn-trophies {
+  /* The three marks as a shelf of medals: a dim outline until won, then the
+     mark's own metal (bronze, silver, gold), a rim over a darker face with a
+     glint, on a ribbon, and the best mark's name beside them. Silver and gold
+     can share a brightness, so the count and the word carry the result too.
+     A game sets the --medal-* tokens to suit its own look; these defaults
+     read on the light schemes. */
+  .scn-medals {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
-  .scn-trophy-row {
+  .scn-medal-row {
     display: inline-flex;
     gap: 1px;
   }
-  .scn-trophy {
+  .scn-medal {
     display: inline-flex;
     color: var(--line);
     opacity: 0.55;
   }
-  .scn-trophy.on {
-    color: var(--trophy, #b07800);
+  .scn-medal svg {
+    fill: currentColor;
+  }
+  .scn-medal:not(.won) .scn-medal-face,
+  .scn-medal:not(.won) .scn-medal-glint {
+    fill: none;
+  }
+  .scn-medal.won {
     opacity: 1;
   }
-  .scn-trophy-word {
+  .scn-medal.won .scn-medal-ribbon {
+    fill: var(--medal-ribbon, #2b4f8a);
+  }
+  .scn-medal.won .scn-medal-face {
+    fill: var(--medal-face);
+  }
+  .scn-medal.bronze {
+    color: var(--medal-bronze, #8a4b14);
+    --medal-face: var(--medal-bronze-face, #d9a273);
+  }
+  .scn-medal.silver {
+    color: var(--medal-silver, #54606e);
+    --medal-face: var(--medal-silver-face, #b7bec8);
+  }
+  .scn-medal.gold {
+    color: var(--medal-gold, #7a5c00);
+    --medal-face: var(--medal-gold-face, #e0bd47);
+  }
+  /* High Contrast: a won medal is solid ink, an unwon one an outline. */
+  html[data-scheme="high_contrast"] {
+    --medal-ribbon: #ffffff;
+    --medal-bronze: #ffffff;
+    --medal-bronze-face: #ffffff;
+    --medal-silver: #ffffff;
+    --medal-silver-face: #ffffff;
+    --medal-gold: #ffffff;
+    --medal-gold-face: #ffffff;
+  }
+  .scn-goals thead .scn-medal {
+    vertical-align: -3px;
+    margin-right: 3px;
+  }
+  .scn-needed {
+    font-weight: normal;
+    color: var(--muted);
+  }
+  .scn-medal-word {
     font-size: 11px;
     color: var(--muted);
   }
@@ -193,10 +239,15 @@
     background: var(--r-title);
     color: var(--r-title-fg);
   }
-  .scn-option.selected .scn-trophy,
-  .scn-option.selected .scn-trophy-word,
+  .scn-option.selected .scn-medal,
+  .scn-option.selected .scn-medal-word,
   .scn-option.selected .scn-note {
     color: inherit;
+  }
+  /* On the picked row the medals take the row's ink; the count still reads. */
+  .scn-option.selected .scn-medal.won .scn-medal-ribbon,
+  .scn-option.selected .scn-medal.won .scn-medal-face {
+    fill: currentColor;
   }
   /* The list's own focus ring sits on the picked row, as a 1995 list box drew it. */
   .scn-listbox:focus {
@@ -213,8 +264,8 @@
   .scn-pane {
     min-width: 0;
   }
-  /* The list's trophies leave their words to the details pane. */
-  .scn-option .scn-trophy-word {
+  /* The list's medals leave their words to the details pane. */
+  .scn-option .scn-medal-word {
     display: none;
   }
 

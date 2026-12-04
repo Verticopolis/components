@@ -6,7 +6,8 @@ import {
   scenarioGoalsTemplate,
   scenarioLaunchTemplate,
   scenarioRowsTemplate,
-  scenarioTrophiesTemplate,
+  scenarioMedalTemplate,
+  scenarioMedalsTemplate,
   type ScenarioEntry,
 } from "./scenarioList";
 
@@ -43,27 +44,45 @@ afterEach(() => {
 
 describe("the best result in words", () => {
   it("names the best mark, says when none is won yet, and says Locked first", () => {
-    expect(scenarioBestText(OPEN)).toBe("Best result: Better");
-    expect(scenarioBestText(FRESH)).toBe("Not finished yet");
+    expect(scenarioBestText(OPEN)).toBe("Best result: Silver");
+    expect(scenarioBestText(FRESH)).toBe("Not won yet");
     expect(scenarioBestText({ best: 3, locked: "Not yet." })).toBe("Locked");
   });
 });
 
-describe("the trophies", () => {
-  it("lights one trophy per mark reached and puts the best mark's name beside them", () => {
+describe("the medals", () => {
+  it("wins one medal per mark reached, each in its own metal, with the best mark's name beside them", () => {
     const el = holder();
-    render(scenarioTrophiesTemplate(OPEN), el);
-    expect(el.querySelectorAll(".scn-trophy")).toHaveLength(3);
-    expect(el.querySelectorAll(".scn-trophy.on")).toHaveLength(2);
-    expect(text(el.querySelector(".scn-trophy-word"))).toBe("Better");
-    expect(el.querySelector(".scn-trophies")?.getAttribute("aria-label")).toBe("Best result: Better");
+    render(scenarioMedalsTemplate(OPEN), el);
+    expect(el.querySelectorAll(".scn-medal")).toHaveLength(3);
+    expect([...el.querySelectorAll(".scn-medal.won")].map((m) => m.getAttribute("class"))).toEqual([
+      "scn-medal won bronze",
+      "scn-medal won silver",
+    ]);
+    expect(text(el.querySelector(".scn-medal-word"))).toBe("Silver");
+    expect(el.querySelector(".scn-medals")?.getAttribute("aria-label")).toBe("Best result: Silver");
   });
 
-  it("lights none before a win and says so", () => {
+  it("names the third mark Gold", () => {
     const el = holder();
-    render(scenarioTrophiesTemplate(FRESH), el);
-    expect(el.querySelectorAll(".scn-trophy.on")).toHaveLength(0);
-    expect(text(el.querySelector(".scn-trophy-word"))).toBe("Not won yet");
+    render(scenarioMedalsTemplate({ best: 3, locked: null }), el);
+    expect(el.querySelectorAll(".scn-medal.won")).toHaveLength(3);
+    expect(el.querySelector(".scn-medal.won.gold")).not.toBeNull();
+    expect(text(el.querySelector(".scn-medal-word"))).toBe("Gold");
+  });
+
+  it("draws one won medal on its own in its mark's metal", () => {
+    const el = holder();
+    render(scenarioMedalTemplate(2), el);
+    expect(el.querySelector(".scn-medal")?.getAttribute("class")).toBe("scn-medal won silver");
+    expect(el.querySelector("svg")?.getAttribute("width")).toBe("16");
+  });
+
+  it("wins none before a win and says so", () => {
+    const el = holder();
+    render(scenarioMedalsTemplate(FRESH), el);
+    expect(el.querySelectorAll(".scn-medal.won")).toHaveLength(0);
+    expect(text(el.querySelector(".scn-medal-word"))).toBe("Not won yet");
   });
 });
 
@@ -71,7 +90,12 @@ describe("the goals table", () => {
   it("lists each goal with its three marks and ticks the ones reached", () => {
     const el = holder();
     render(scenarioGoalsTemplate(OPEN.goals), el);
-    expect([...el.querySelectorAll("thead th")].map(text)).toEqual(["Goal", "Goal", "Better", "Best"]);
+    expect([...el.querySelectorAll("thead th")].map(text)).toEqual(["Goal", "Bronze", "Silver", "Gold"]);
+    expect([...el.querySelectorAll("thead .scn-medal.won")].map((m) => m.classList[2])).toEqual([
+      "bronze",
+      "silver",
+      "gold",
+    ]);
     const rows = [...el.querySelectorAll("tbody tr")];
     expect(rows.map((r) => text(r.querySelector("th")))).toEqual(["Load, busiest hour", "Funds"]);
     expect([...rows[0]!.querySelectorAll("td")].map((td) => td.classList.contains("earned"))).toEqual([
@@ -94,6 +118,25 @@ describe("a goal with fewer marks", () => {
   });
 });
 
+describe("a needed goal", () => {
+  it("spans its one mark across the three columns and says it is needed for every medal", () => {
+    const el = holder();
+    render(scenarioGoalsTemplate([{ label: "Rating", marks: marks(1, ["4 stars"]), needed: true }]), el);
+    const cells = [...el.querySelectorAll("tbody td")];
+    expect(cells).toHaveLength(1);
+    expect(cells[0]!.getAttribute("colspan")).toBe("3");
+    expect(cells[0]!.classList.contains("earned")).toBe(true);
+    expect(text(cells[0]!)).toBe("✓4 stars (reached) Needed for every medal");
+  });
+
+  it("is not ticked before the best run met it", () => {
+    const el = holder();
+    render(scenarioGoalsTemplate([{ label: "Rating", marks: marks(0, ["4 stars"]), needed: true }]), el);
+    expect(el.querySelector("tbody td")?.classList.contains("earned")).toBe(false);
+    expect(text(el.querySelector("tbody td"))).toBe("4 stars Needed for every medal");
+  });
+});
+
 describe("the details", () => {
   it("shows the facts, the result, the situation and the goals of an open scenario", () => {
     const el = holder();
@@ -109,7 +152,7 @@ describe("the details", () => {
     render(scenarioDetailsTemplate(SHUT), el);
     expect(text(el.querySelector(".scn-lock"))).toBe("Win Second Wind first.");
     expect(el.querySelector("legend")).toBeNull();
-    expect(el.querySelector(".scn-trophies")).toBeNull();
+    expect(el.querySelector(".scn-medals")).toBeNull();
   });
 });
 
