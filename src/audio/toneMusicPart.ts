@@ -96,6 +96,17 @@ export interface TrackVoices {
   readonly bassVoice: NoteVoice | null;
   readonly hook: NoteVoice | null;
   readonly perc: { readonly thump: NoteVoice; readonly tap: NoteVoice } | null;
+  /** The lobby band, once a game has picked the lobby style. */
+  readonly lobby?: LobbyBand | null;
+}
+
+/** The lobby band's voices a track's notes go to. */
+export interface LobbyBand {
+  readonly keys: NoteVoice;
+  readonly vibes: NoteVoice;
+  readonly bass: NoteVoice;
+  readonly brush: NoteVoice;
+  readonly rim: NoteVoice;
 }
 
 /** No synths yet, or none any more. */
@@ -114,5 +125,12 @@ export function trackVoice(v: TrackVoice, voices: TrackVoices): NoteVoice | null
       return voices.perc?.thump ?? null;
     case "tap":
       return voices.perc?.tap ?? null;
+    case "keys":
+    case "vibes":
+    case "brush":
+    case "rim":
+      return voices.lobby?.[v] ?? null;
+    case "upright":
+      return voices.lobby?.bass ?? null;
   }
 }

@@ -19,8 +19,10 @@
  */
 
 /** Which voice an event plays through. The engine owns the actual synths;
- *  `thump` is the low chest-hit membrane, `tap` the bright object-tap one. */
-export type TrackVoice = "arp" | "bass" | "hook" | "thump" | "tap";
+ *  `thump` is the low chest-hit membrane, `tap` the bright object-tap one.
+ *  The rest are the lobby band's (`./toneLobbyVoices.ts`); the brush and rim
+ *  are noise, so their `midi` is ignored. */
+export type TrackVoice = "arp" | "bass" | "hook" | "thump" | "tap" | "keys" | "vibes" | "upright" | "brush" | "rim";
 
 /** One scheduled note. `t` and `dur` are seconds from the loop start; `vel` is
  *  a 0..1 velocity (the overall mix level is the engine's music bus). */

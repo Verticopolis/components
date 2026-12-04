@@ -1,9 +1,10 @@
 import type { ViewFocus } from "../render/excalibur/TowerEngine";
 import type { SfxName } from "./ToneAudioEngine";
 import type { ProgramKind } from "./toneTracks";
+import type { MusicStyle } from "./toneLobby";
 
 export type { SfxName };
-export type { ProgramKind };
+export type { ProgramKind, MusicStyle };
 
 /** The subset of the Tone engine the facade constructs and drives. Declared
  *  structurally (rather than importing the concrete class) so the loader is a
@@ -16,6 +17,7 @@ interface AudioEngineImpl {
   setAway(away: boolean): void;
   setVolumes(music: number, ambience: number, sfx: number): void;
   setProgram(program: ProgramKind): void;
+  setStyle(style: MusicStyle): void;
   readonly musicTime: number | null;
   continueMusic(seconds: number, asOf: number): void;
   update(focus: ViewFocus): void;
@@ -59,6 +61,9 @@ export class AudioEngine {
   /** Which composed track should play. Stored here (start screen vs. tower) so
    *  a pre-load switch lands on the engine the moment it builds. */
   program: ProgramKind = "game";
+  /** How the music is played: as composed, or by the lobby band. Stored the
+   *  same way, so a game can pick it before the engine loads. */
+  style: MusicStyle = "original";
   /** True once the real engine has loaded and started. */
   started = false;
 
@@ -116,6 +121,7 @@ export class AudioEngine {
         impl.setMuted(this.muted);
         impl.setVolumes(this.heardMusic(), this.ambienceVolume, this.sfxVolume);
         impl.setProgram(this.program);
+        impl.setStyle(this.style);
         if (this.handover) impl.continueMusic(this.handover.seconds, this.handover.asOf);
         this.handover = null;
         // Before start(), so a player who left during the load hears nothing:
@@ -156,6 +162,14 @@ export class AudioEngine {
   setProgram(program: ProgramKind): void {
     this.program = program;
     this.impl?.setProgram(program);
+  }
+
+  /** Choose how the music is played: `"original"` as composed, `"lobby"` by
+   *  the lobby band (elevator music: electric piano, vibes, bass, brushes).
+   *  Stored synchronously and forwarded to the engine like the program. */
+  setStyle(style: MusicStyle): void {
+    this.style = style;
+    this.impl?.setStyle(style);
   }
 
   /** How far into its loop the music is, in seconds, or null before the

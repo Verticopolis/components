@@ -1,10 +1,10 @@
 /**
  * The gallery's sound board: play buttons for the package's own procedural
- * audio, the action effects, the two music tracks and the ambience of each
+ * audio, the action effects, the two music tracks in both styles and the ambience of each
  * part of a tower. One audio engine plays them all. It loads on the first
  * press, as browsers only allow sound after one.
  */
-import { AudioEngine, type ProgramKind, type SfxName } from "../lib/audio/Audio.js";
+import { AudioEngine, type MusicStyle, type ProgramKind, type SfxName } from "../lib/audio/Audio.js";
 import { watchAway } from "../lib/audio/awayWatch.js";
 import type { ViewFocus } from "../lib/render/excalibur/towerInputCamera.js";
 import { html, nothing, render } from "lit-html";
@@ -20,9 +20,11 @@ const EFFECTS: ReadonlyArray<{ name: SfxName; label: string }> = [
   { name: "tick", label: "Countdown tick" },
 ];
 
-const MUSIC: ReadonlyArray<{ program: ProgramKind; label: string }> = [
-  { program: "splash", label: "Title music" },
-  { program: "game", label: "Tower music" },
+const MUSIC: ReadonlyArray<{ program: ProgramKind; style: MusicStyle; label: string }> = [
+  { program: "splash", style: "original", label: "Title music" },
+  { program: "game", style: "original", label: "Tower music" },
+  { program: "splash", style: "lobby", label: "Title music, lobby" },
+  { program: "game", style: "lobby", label: "Tower music, lobby" },
 ];
 
 /** Where the camera looks for each place, close up and fairly busy. */
@@ -92,11 +94,12 @@ export function soundBoard(holder: HTMLElement): void {
       audio.sfx(name);
     },
   }));
-  const tracks = MUSIC.map(({ program, label }) => ({
+  const tracks = MUSIC.map(({ program, style, label }) => ({
     label,
     onPress: () => {
       music = 1;
       audio.setProgram(program);
+      audio.setStyle(style);
       apply();
       musicOn = label;
       draw();
