@@ -2,8 +2,8 @@
  * Scenario lists (`windows/scenarioList`, `windows/newScenario`): the launch
  * window's numbered rows over three made-up scenarios, and a button that
  * opens the same scenarios in the New Scenario dialog. The first has its
- * best result kept, the second is open and unplayed, and the third is
- * locked. The launch window sits over the screen saver's Endless Tower,
+ * best result kept (a silver medal), the second is open and unplayed with a
+ * goal needed for every medal, and the third is locked. The launch window sits over the screen saver's Endless Tower,
  * running as a backdrop (`windows/screenSaver/sceneBackdrop`). Play only
  * says which was pressed.
  */
@@ -46,7 +46,10 @@ const ENTRIES: readonly ScenarioEntry[] = [
     brief: "A small tower with a food court and $300,000. Keep the lunch crowd moving.",
     best: 0,
     locked: null,
-    goals: [{ label: "Population", marks: marks(0, ["At least 600", "At least 900", "At least 1,200"]) }],
+    goals: [
+      { label: "Rating", marks: marks(0, ["3 stars or more"]), needed: true },
+      { label: "Population", marks: marks(0, ["At least 600", "At least 900", "At least 1,200"]) },
+    ],
   },
   {
     id: "night",
@@ -57,7 +60,7 @@ const ENTRIES: readonly ScenarioEntry[] = [
     ],
     brief: "Three stations and a parking problem.",
     best: 0,
-    locked: "Meet the Goal in Noon Rush to open it.",
+    locked: "Win Noon Rush to open it.",
     goals: [],
   },
 ];

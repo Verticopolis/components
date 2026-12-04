@@ -20,7 +20,7 @@
 import { html, nothing, type TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
 import { iconTemplate, type IconName } from "./icons";
-import { scenarioDetailsTemplate, scenarioTrophiesTemplate, type ScenarioEntry } from "./scenarioList";
+import { scenarioDetailsTemplate, scenarioMedalsTemplate, type ScenarioEntry } from "./scenarioList";
 import type { ModalView } from "./uiModal";
 
 /** An entry listed before the scenarios, with the caller's own details. */
@@ -154,7 +154,7 @@ export function newScenarioView(state: NewScenario, on: NewScenarioActions): Mod
             option(
               e.id,
               e.title,
-              e.locked === null ? scenarioTrophiesTemplate(e) : html`<span class="scn-note">Locked</span>`,
+              e.locked === null ? scenarioMedalsTemplate(e) : html`<span class="scn-note">Locked</span>`,
               e.id === state.picked,
               e.locked === null,
               on,
