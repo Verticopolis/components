@@ -144,6 +144,7 @@ export function toneMock() {
       stop: () => {},
     }),
     getContext: () => node("Context"),
+    connect: () => {},
     start: () => Promise.resolve(),
     now: () => 0,
   };
@@ -162,5 +163,14 @@ export function lightSynthMock() {
     LightPolySynth: ctorFor("LightPolySynth"),
     LightMonoSynth: ctorFor("LightMonoSynth"),
     LightMembraneSynth: ctorFor("LightMembraneSynth"),
+  };
+}
+
+/** The module object for `vi.mock("./lightNoise", async () => (await import("./toneRecordingMock")).lightNoiseMock())`. */
+export function lightNoiseMock() {
+  return {
+    LightNoiseSynth: function (...args: unknown[]) {
+      return node("LightNoiseSynth", args);
+    },
   };
 }

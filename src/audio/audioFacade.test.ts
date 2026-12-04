@@ -48,6 +48,10 @@ class StubEngine {
   setProgram(program: string): void {
     this.program = program;
   }
+  style = "original";
+  setStyle(style: string): void {
+    this.style = style;
+  }
   musicTime: number | null = 7.5;
   handovers: Array<[number, number]> = [];
   continueMusic(seconds: number, asOf: number): void {
@@ -227,6 +231,17 @@ describe("AudioEngine facade lazy loading", () => {
     expect(built[0].program).toBe("splash"); // landed on the engine at build time
     audio.setProgram("game"); // live switch forwards immediately
     expect(built[0].program).toBe("game");
+  });
+
+  it("forwards the pre-load music style to the engine on load, then live after", async () => {
+    const audio = new AudioEngine(loader);
+    audio.setStyle("lobby"); // chosen before any load
+    expect(audio.style).toBe("lobby");
+    audio.start();
+    await vi.waitFor(() => expect(audio.started).toBe(true));
+    expect(built[0].style).toBe("lobby"); // landed on the engine at build time
+    audio.setStyle("original"); // live switch forwards immediately
+    expect(built[0].style).toBe("original");
   });
 
   it("loads the chunk only once across repeated start() calls", async () => {

@@ -6,7 +6,6 @@ import {
   OVERVIEW_EXIT,
   sceneFor,
   detailFor,
-  midiToFreq,
   clamp,
   lerp,
   type Scene,
@@ -16,7 +15,9 @@ import { createSfxVoices, playSfx, type SfxVoices } from "./toneVoices";
 import { createPercussion, type PercVoices } from "./tonePercussion";
 import { createRain, type RainVoices } from "./toneRain";
 import { ContextSleep, usePlaybackContext } from "./toneContext";
-import { programFor, type ProgramKind } from "./toneTracks";
+import type { ProgramKind } from "./toneTracks";
+import type { MusicStyle } from "./toneLobby";
+import { MusicPlayer } from "./toneMusicPlayer";
 import { CrowdLayer } from "./toneCrowd";
 import type { LightMonoSynth, LightPolySynth } from "./lightSynth";
 import { createMusicVoices } from "./toneMusicVoices";
@@ -36,7 +37,8 @@ const SLEEP_AFTER_FADE_MS = 150;
  *
  * The music is two looping tracks transcribed from the owner's own recordings
  * (see `./toneTracks.ts`), played by a looping {@link Tone.Part} through bass,
- * pad, melody, and percussion voices; {@link setProgram} picks the track.
+ * pad, melody, and percussion voices; {@link setProgram} picks the track and
+ * {@link setStyle} how it is played (as composed, or by the lobby band).
  *
  * Layered under it is the building's ambient life: a per-area "room tone" bed
  * (filtered noise), an outdoor rain layer, and the crowd/venue ambience layer
@@ -80,12 +82,8 @@ export class ToneAudioEngine {
   /** Warm lowpass + sub high-pass on the music (never bright/harsh, no rumble). */
   private musicTone: Tone.Filter | null = null;
   private musicSub: Tone.Filter | null = null;
-  /** The looping player for the active track. Rebuilt on a program change. */
-  private musicPart: Tone.Part | null = null;
   /** Target level for the music bed; the crossfade dips to 0 and back to this. */
   private readonly musicLevel = 0.8;
-  /** Pending track-swap during a crossfade, so a re-switch can cancel it. */
-  private swapTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** The jingle instrument set (recipes and construction in toneVoices.ts). */
   private sfxVoices: SfxVoices | null = null;
@@ -107,14 +105,15 @@ export class ToneAudioEngine {
   private ambBase = 0.2;
   private detail = 0.4;
   private rainTarget = 0;
-  /** Which composed track plays. The app switches this at the splash boundary. */
-  private program: ProgramKind = "game";
   muted = false;
   /** The player left the page (`watchAway`): silent, and asleep once faded. */
   private away = false;
   private readonly sleep = new ContextSleep();
-  /** Where the music is in its loop, and a beat handed over until it is heard. */
-  private readonly clock = new track.LoopClock();
+  /** The track, its style, the part that plays it and the crossfade (toneMusicPlayer). */
+  private readonly music = new MusicPlayer(
+    () => this.silent,
+    () => this.takeHandover(),
+  );
   /** The latest focus `update` saw, so leaving can stop the crowd at once. */
   private focus: ViewFocus | null = null;
   /** Player-set levels 0..1, kept even while the graph isn't built so start()
@@ -206,7 +205,13 @@ export class ToneAudioEngine {
 
       // Start the Transport; the looping music part and venue programs run on it.
       Tone.getTransport().start();
-      this.buildMusicPart();
+      this.music.attach({
+        musicGain: this.musicGain,
+        percGain: this.perc.percGain,
+        musicBus: this.musicBus,
+        voices: this.voices,
+        level: this.musicLevel,
+      });
 
       this.started = true;
       if (this.away) this.sleep.sleepAfter(SLEEP_AFTER_FADE_MS); // left during the load
@@ -249,17 +254,17 @@ export class ToneAudioEngine {
 
   /** How far into its loop the music is, in seconds; null before start(). */
   get musicTime(): number | null {
-    return this.started ? this.clock.seconds : null;
+    return this.started ? this.music.clock.seconds : null;
   }
 
   /** Carry on another page's track from `seconds` in at wall-clock `asOf` (plus the time since), once heard. */
   continueMusic(seconds: number, asOf: number): void {
-    this.clock.hold({ seconds, asOf });
+    this.music.clock.hold({ seconds, asOf });
     this.takeHandover();
   }
   private takeHandover(): void {
     // A swap in progress builds the new track first, so the beat lands on its loop.
-    if (this.started && !this.away && this.swapTimer === null) this.clock.join(Date.now());
+    if (this.started && !this.away && !this.music.swapping) this.music.clock.join(Date.now());
   }
 
   /** Player volume levels, 0..1 each (clamped, ramped). Safe before start().
@@ -281,25 +286,13 @@ export class ToneAudioEngine {
    *  Safe before start() (stored, applied on build). Live, it crossfades so the splash theme
    *  flows into the in-game bed. A repeat of the current program is a no-op. */
   setProgram(program: ProgramKind): void {
-    if (program === this.program) return;
-    this.program = program;
-    if (this.started) this.crossfadeProgram();
+    this.music.setProgram(program);
   }
 
-  /** Dip to silence, swap the part at the bottom, swell back up; percGain rides the dip. */
-  private crossfadeProgram(): void {
-    if (!this.musicGain) return this.buildMusicPart();
-    const FADE = 0.8;
-    this.musicGain.gain.rampTo(0, FADE);
-    this.perc?.percGain.gain.rampTo(0, FADE);
-    if (this.swapTimer !== null) clearTimeout(this.swapTimer);
-    this.swapTimer = setTimeout(() => {
-      this.swapTimer = null;
-      this.buildMusicPart();
-      this.takeHandover();
-      this.musicGain?.gain.rampTo(this.musicLevel, FADE);
-      this.perc?.percGain.gain.rampTo(this.musicLevel, FADE);
-    }, FADE * 1000);
+  /** Choose how the music is played: `"original"` as composed, `"lobby"` by the
+   *  lobby band (see toneLobby). Safe before start(); live, it crossfades. */
+  setStyle(style: MusicStyle): void {
+    this.music.setStyle(style);
   }
 
   /** Called every frame with the renderer's focus; drives the ambient life
@@ -347,31 +340,6 @@ export class ToneAudioEngine {
       }
     } catch {
       /* transient Tone/context error — recover on the next update */
-    }
-  }
-
-  /** Build (or rebuild) the looping part for the active program, clearing any
-   *  prior part first so a switch never stacks two tracks. */
-  private buildMusicPart(): void {
-    if (!this.arp || !this.bassVoice || !this.hook) return;
-    // One guard: if construction throws, musicPart stays null and the crossfade still swells back.
-    try {
-      this.musicPart?.stop();
-      this.musicPart?.dispose();
-      this.musicPart = null;
-      this.clock.built(0);
-      const prog = programFor(this.program);
-      this.musicPart = track.loopingPart(prog, (time, ev) => {
-        try {
-          if (this.silent) return; // a stray Tone error must not stop the Transport
-          track.trackVoice(ev.voice, this.voices)?.triggerAttackRelease(midiToFreq(ev.midi), ev.dur, time, ev.vel);
-        } catch {
-          /* skip this note */
-        }
-      });
-      this.clock.built(prog.loopEnd);
-    } catch {
-      /* rebuild failed; leave the part null so a later setProgram can retry */
     }
   }
 
@@ -443,15 +411,8 @@ export class ToneAudioEngine {
     } catch {
       /* transport already gone */
     }
-    if (this.swapTimer !== null) clearTimeout(this.swapTimer);
-    this.swapTimer = null;
-    try {
-      this.musicPart?.stop();
-    } catch {
-      /* already stopped */
-    }
+    this.music.dispose();
     const nodes = [
-      this.musicPart,
       this.arp,
       this.bassVoice,
       this.hook,
@@ -480,8 +441,6 @@ export class ToneAudioEngine {
         /* already disposed */
       }
     }
-    this.musicPart = null;
-    this.clock.built(0);
     this.arp = this.hook = this.bassVoice = null;
     this.perc = null;
     this.voices = track.NO_VOICES;

@@ -59,10 +59,10 @@ flowchart LR
     Host["the host game"] -->|"start() on the first gesture"| Facade["AudioEngine facade<br/>Audio.ts (no Tone import)"]
     Host -->|"sfx(name)"| Facade
     Host -->|"update(ViewFocus) about 6 Hz"| Facade
-    Host -->|"setVolumes · setMuted · setProgram · setAway · continueMusic"| Facade
+    Host -->|"setVolumes · setMuted · setProgram · setStyle · setAway · continueMusic"| Facade
     Facade -->|"lazy import once"| Tone["ToneAudioEngine<br/>ToneAudioEngine.ts"]
     Tone --> Voices["action cues<br/>toneVoices.ts · tonePercussion.ts"]
-    Tone --> Music["music tracks<br/>toneTracks.ts · toneMusicVoices.ts"]
+    Tone --> Music["music tracks and styles<br/>toneMusicPlayer.ts · toneTracks.ts · toneLobby.ts"]
     Tone --> Crowd["crowd and venues<br/>toneCrowd*.ts"]
     Tone --> Beds["room tone · rain<br/>toneRoomTone.ts · toneRain.ts"]
 ```
@@ -78,12 +78,16 @@ a second.
 | File | Job |
 | ---- | --- |
 | `Audio.ts` | The `AudioEngine` facade a host builds at boot. No `tone` import; holds mute, volume and program synchronously and lazy-loads the audio engine on the first gesture. |
-| `ToneAudioEngine.ts` | The live orchestrator: bus graph, every voice, the music `Tone.Part`, the ambient bed driven by camera focus. |
+| `ToneAudioEngine.ts` | The live orchestrator: bus graph, the composed voices, the ambient bed driven by camera focus; the music part and its crossfade are in `toneMusicPlayer.ts`. |
 | `toneScenes.ts` | Scene vocabulary and pure math (`SCENES`, `sceneFor`, `midiToFreq`), plus the `SfxName` union. No Tone.js import. |
 | `toneTracks.ts` | Composed music: note data for the two tracks and the builders that time them. No Tone.js import. |
+| `toneLobby.ts` | The lobby style: both tracks arranged for the lobby band, with the tunes read from `toneTracks.ts`. No Tone.js import. |
+| `toneMusicPlayer.ts` | The music's player: the chosen track and style, the looping part, and the crossfade between them. |
+| `toneLobbyVoices.ts` | The lobby band: electric piano, vibes, bass, brushes and rim, all light voices. Built only once a game picks the lobby style. |
 | `toneVoices.ts` | Action jingles: the `SfxVoices` instrument set and `playSfx`. |
 | `tonePercussion.ts` | The chest-hit thump and object-tap membrane voices. |
 | `lightSynth.ts`, `lightEnvelope.ts` | Light voices: stand-ins for Tone's synths that build each note from two native nodes and release them when it ends, with Tone's own envelope curves. |
+| `lightNoise.ts` | The light noise voice (Tone.NoiseSynth's job): one buffer source of shared white noise and its envelope gain per hit. |
 | `firstCueLatch.ts` | Holds the cue fired by the gesture that unlocks audio, so the very first click is heard. |
 | `toneRain.ts` | The outdoor rain bed, on a dry path. |
 | `toneRoomTone.ts` | The per-scene room-tone bed (filtered pink noise). |
@@ -114,6 +118,9 @@ The melodic voices reach `musicBus` through a short chain: a level gain, a
 warm 2400 Hz lowpass, then a 90 Hz sub highpass. Percussion skips that chain
 and connects to `musicBus` itself, so the tap stays bright and the thump keeps
 its body; it still sits behind the Music slider, the shared reverb, and mute.
+The lobby band, when a game picks that style, has its own level gain and a
+brighter 5200 Hz lowpass into `musicBus`, since the warm chain would dull its
+bells; its brushes and rim skip that filter for their own bandpasses.
 
 Three sliders plus mute is the whole player-facing surface. Levels live in
 `Prefs`, are clamped in the facade before reaching an `AudioParam`, and are
@@ -147,7 +154,16 @@ counter guards the load window, so a `dispose()` mid-flight cannot resurrect a
 torn-down audio engine.
 
 `setProgram("splash" | "game")` picks the track; the splash theme crossfades to
-the in-game bed on entry.
+the in-game bed on entry. `setStyle("original" | "lobby")` picks how the
+tracks are played: as composed, or by the lobby band as elevator music (an
+electric piano comping in jazz voicings, the owner's tunes on vibes, a bossa
+bass, brushes, and the owner's tap groove on the rim; `toneLobby.ts`). The
+lobby splash keeps the theme's tempo and loop length, so a beat handed over
+from the original theme lands in place; the lobby bed plays "Two Chapters"
+bar for bar at 84 BPM, so its loop is shorter (about 91 s against 101 s) and
+a bed handed over between styles picks up at a different bar. A style change crossfades like a program change, and
+the band is built the first time a game picks it, so a game that never does
+pays nothing for it.
 
 A page can hand its track over to the next one. `musicTime` says how far into
 its loop the music is, and `continueMusic(seconds, asOf)` on the next page's
@@ -379,7 +395,7 @@ hardware or in a replay.
   64 and 115 Hz).
 - **Guard retriggers.** `ERROR_HOLDOFF` is the model: a 0.65 s window keyed to
   the voice set by `WeakMap`, with an explicit check for a rewound Tone clock.
-- **Keep the pure modules pure.** `toneScenes.ts` and `toneTracks.ts` carry no
+- **Keep the pure modules pure.** `toneScenes.ts`, `toneTracks.ts` and `toneLobby.ts` carry no
   Tone.js import and no live state, which lets tests assert note data directly.
 - **Celebrations ring the ping bell.** `promote` and `notify` play on the
   ping bell (`strikeBell`); the bloops are for build, sell, click, and error.

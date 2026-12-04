@@ -38,6 +38,23 @@ describe("trackVoice", () => {
   });
 });
 
+describe("trackVoice with the lobby band", () => {
+  const voice = (): NoteVoice => ({ triggerAttackRelease: vi.fn() });
+  it("routes each lobby tag to the band's voice, the bass included, and none with no band", () => {
+    const band = { keys: voice(), vibes: voice(), bass: voice(), brush: voice(), rim: voice() };
+    const voices = { ...NO_VOICES, lobby: band };
+    expect(trackVoice("keys", voices)).toBe(band.keys);
+    expect(trackVoice("vibes", voices)).toBe(band.vibes);
+    expect(trackVoice("upright", voices)).toBe(band.bass);
+    expect(trackVoice("brush", voices)).toBe(band.brush);
+    expect(trackVoice("rim", voices)).toBe(band.rim);
+    for (const tag of ["keys", "vibes", "upright", "brush", "rim"] as const) {
+      expect(trackVoice(tag, NO_VOICES)).toBeNull();
+      expect(trackVoice(tag, { ...NO_VOICES, lobby: null })).toBeNull();
+    }
+  });
+});
+
 describe("LoopClock", () => {
   beforeEach(() => {
     transport.seconds = 0;

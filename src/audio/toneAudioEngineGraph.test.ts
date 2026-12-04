@@ -13,6 +13,7 @@ import type { ViewFocus } from "../render/excalibur/TowerEngine";
 
 vi.mock("tone", async () => (await import("./toneRecordingMock")).toneMock());
 vi.mock("./lightSynth", async () => (await import("./toneRecordingMock")).lightSynthMock());
+vi.mock("./lightNoise", async () => (await import("./toneRecordingMock")).lightNoiseMock());
 
 import { beat, graph, resetToneFaults, toneFaults, type NodeRec } from "./toneRecordingMock";
 import { ToneAudioEngine, type SfxName } from "./ToneAudioEngine";
@@ -24,6 +25,16 @@ const recOf = (n: unknown): NodeRec => (n as { __rec: NodeRec }).__rec;
 /** The engine's private graph state the assertions below read. */
 type Inner = { scene: Scene; ambFilter: unknown; rain: { rainGain: unknown } | null; started: boolean };
 const inner = (eng: ToneAudioEngine): Inner => eng as unknown as Inner;
+
+/** The lobby band's level stage among the nodes built since `mark`: the gain
+ *  its 5200 Hz lowpass feeds. */
+const bandLevel = (mark: number): NodeRec => {
+  const lowpass = graph.nodes
+    .slice(mark)
+    .find((n) => n.kind === "Filter" && (n.args[0] as { frequency?: number }).frequency === 5200);
+  expect(lowpass, "the band's lowpass").toBeTruthy();
+  return lowpass!.connects[0];
+};
 
 /** Every one-shot note any built node has been asked to play so far. */
 const triggerCount = (): number => graph.nodes.reduce((sum, n) => sum + n.triggers.length, 0);
@@ -274,6 +285,72 @@ describe("ToneAudioEngine — full graph driven with a mocked Tone.js", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("setStyle('lobby') crossfades to the lobby band, builds it once and plays the tracks through it", () => {
+    vi.useFakeTimers();
+    try {
+      const eng = new ToneAudioEngine();
+      eng.start();
+      const noise = () => graph.nodes.filter((n) => n.kind === "LightNoiseSynth");
+      expect(noise()).toHaveLength(0); // the original style builds no band
+      eng.setStyle("lobby");
+      expect(noise()).toHaveLength(0); // ...not until the dip bottoms out
+      vi.advanceTimersByTime(2000);
+      expect(noise()).toHaveLength(2); // brush + rim
+      const part = graph.nodes.filter((n) => n.kind === "Part").at(-1)!;
+      const events = part.args[1] as Array<[number, { voice: string }]>;
+      expect(new Set(events.map(([, e]) => e.voice))).toEqual(new Set(["keys", "vibes", "upright", "brush", "rim"]));
+      const cb = part.args[0] as (t: number, ev: unknown) => void;
+      cb(0, { t: 0, midi: 0, dur: 0.12, vel: 0.5, voice: "brush" });
+      expect(noise()[0].triggers).toHaveLength(1);
+      eng.setStyle("original");
+      vi.advanceTimersByTime(2000);
+      eng.setStyle("lobby");
+      vi.advanceTimersByTime(2000);
+      expect(noise()).toHaveLength(2); // the band is kept, never stacked
+      eng.dispose();
+      for (const n of noise()) expect(n.disposed).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a band built during a swap starts silent and swells; leaving the style fades it; a repeat does nothing", () => {
+    vi.useFakeTimers();
+    try {
+      const eng = new ToneAudioEngine();
+      eng.start();
+      const mark = graph.nodes.length;
+      const allRamps = () => graph.nodes.reduce((n, r) => n + r.ramps.length, 0);
+      eng.setStyle("lobby");
+      vi.advanceTimersByTime(2000);
+      const level = bandLevel(mark);
+      expect(level.args).toEqual([0]); // built at the bottom of the dip...
+      expect(level.ramps).toContainEqual([0.8, 0.8]); // ...then swells with the rest
+      const before = allRamps();
+      eng.setStyle("lobby"); // the current style: no dip, no swap
+      vi.advanceTimersByTime(2000);
+      expect(allRamps()).toBe(before);
+      eng.setStyle("original");
+      expect(level.ramps).toContainEqual([0, 0.8]); // the band fades out with the music
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a style chosen before start() is the one the engine builds and plays", () => {
+    const eng = new ToneAudioEngine();
+    eng.setStyle("lobby");
+    eng.setProgram("splash");
+    const mark = graph.nodes.length;
+    eng.start();
+    expect(graph.nodes.filter((n) => n.kind === "LightNoiseSynth")).toHaveLength(2);
+    expect(bandLevel(mark).args).toEqual([0.8]); // no crossfade at the build: the band starts at the music level
+    const part = graph.nodes.filter((n) => n.kind === "Part").at(-1)!;
+    const voices = (part.args[1] as Array<[number, { voice: string }]>).map(([, e]) => e.voice);
+    expect(voices).toContain("vibes");
+    expect(voices).not.toContain("hook");
   });
 
   it("setVolumes clamps and holds its values before and after start()", () => {
