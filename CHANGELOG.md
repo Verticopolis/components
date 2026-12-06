@@ -21,6 +21,10 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.2.1 (2026-12-06)
+
+- **patch**: `styles/game/elevator-schedule.css` sits in its own `vc.windows.elevator-schedule` layer, like the other sheets a window module imports. The copy the Schedule dialog's template imports could land after the page sheets and undo the touch sizes `media-tablet-touch.css` gives the dialog (34px car chips, 40px rows, 36px hour bars in a scrolling well), so on a phone the chips shrank to 22 by 20.
+
 ## 3.2.0 (2026-12-06)
 
 - **minor**: `windows/elevatorSchedule/elevatorSchedule`: the elevator Schedule dialog
