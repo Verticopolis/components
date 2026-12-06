@@ -32,7 +32,8 @@ test("a Classic express words its stops in the game's words and offers no Modern
   await expect(box).toBeVisible();
   await expect(box.getByText("Stops at the ground floor, every 15th floor and every basement")).toBeVisible();
   await expect(box.getByRole("button", { name: "Auto-tune" })).toHaveCount(0);
-  await expect(box.getByRole("button", { name: "All stops" })).toHaveCount(0);
+  await expect(box.getByRole("button", { name: "Rush" })).toHaveCount(0);
+  await expect(box.getByText("Cars on shift by hour (Advanced)")).toHaveCount(0);
   await expect(box.locator(".modal-box")).toHaveScreenshot("elevator-schedule-classic-express.png");
   await box.getByRole("button", { name: "Cancel" }).click();
   await expect(box).toBeHidden();
