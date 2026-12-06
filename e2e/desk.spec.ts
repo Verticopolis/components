@@ -2,8 +2,8 @@
  * Screenshot and behavior tests over the gallery's Desktop pages and its
  * message boxes (gallery/desk.ts, deskLayout.ts, messageBoxes.ts): the desk
  * with its Start menu and a window menu open, and each message box, in
- * each color scheme; a maximized and a minimized window and the layout
- * drawings once. The presses work the package's own DeskWindow and
+ * each color scheme; the elevator Schedule dialog, a maximized and a
+ * minimized window and the layout drawings once. The presses work the package's own DeskWindow and
  * WindowMenu, so each test also checks what they did.
  */
 import { test, expect, type Page } from "@playwright/test";
@@ -65,6 +65,22 @@ for (const scheme of SCHEMES) {
     });
   });
 }
+
+test("the elevator Schedule dialog opens, toggles a stop and asks before discarding", async ({ page }) => {
+  await openPage(page, "controls/message-boxes/");
+  await page.getByRole("button", { name: "Elevator schedule…" }).click();
+  const box = page.getByRole("dialog", { name: "Schedule: Standard Elevator (floors 1-12)" });
+  await expect(box).toBeVisible();
+  await expect(box.getByRole("checkbox", { name: "Serve floor 7" })).not.toBeChecked();
+  await expect(box.locator(".modal-box")).toHaveScreenshot("elevator-schedule.png");
+  await box.getByRole("checkbox", { name: "Serve floor 7" }).check();
+  await expect(box.getByRole("checkbox", { name: "Serve floor 7" })).toBeChecked();
+  await box.getByRole("button", { name: "Rush" }).click();
+  await box.getByRole("button", { name: "Cancel" }).click();
+  await expect(box.getByRole("button", { name: "Discard changes?" })).toBeVisible();
+  await box.getByRole("button", { name: "Discard changes?" }).click();
+  await expect(box).toBeHidden();
+});
 
 test("a window maximizes and restores", async ({ page }) => {
   await openPage(page, DESK);
