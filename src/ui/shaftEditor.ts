@@ -6,15 +6,15 @@ import { floorTag, groupDigits } from "./format";
 
 /**
  * The shaft's editor card: its floors, an elevator's cars, capacity and
- * stops, and the buttons the game offers (cars, schedule, extend, sell). A
- * pure function of the shaft's facts, the catalog and the game's options;
- * each button calls the game's `act` with its action, and the game runs the
- * command. The rules stay the game's: it words the stops line and says which
+ * stops, and the buttons the game offers (cars, stops, schedule, extend,
+ * sell). A pure function of the shaft's facts, the catalog and the game's
+ * options; each button calls the game's `act` with its action, and the game
+ * runs the command. The rules stay the game's: it words the stops line and says which
  * offered buttons are off.
  */
 
 /** A button the card can carry. */
-export type ShaftEditAction = "removecar" | "addcar" | "schedule" | "extendDown" | "extendUp" | "sell";
+export type ShaftEditAction = "removecar" | "addcar" | "stops" | "schedule" | "extendDown" | "extendUp" | "sell";
 
 /** A shaft's facts, as the game's simulation reports them. */
 export interface ShaftEditorFacts {
@@ -29,9 +29,9 @@ export interface ShaftEditorFacts {
 
 /** What the game gives the card besides the facts. */
 export interface ShaftEditorOptions {
-  /** The buttons the game offers. The car, schedule and extend buttons show
-   *  on an elevator only, since the catalog lists a car limit for no other
-   *  kind. */
+  /** The buttons the game offers. The car, stops, schedule and extend
+   *  buttons show on an elevator only, since the catalog lists a car limit
+   *  for no other kind. Stops… sits beside the car buttons. */
   readonly offers: ReadonlySet<ShaftEditAction>;
   /** Offered buttons the game turns off (`removecar` at the game's fewest
    *  cars, for one). `addcar` is also off at the catalog's car limit. */
@@ -72,12 +72,12 @@ export function shaftEditorTemplate(
     facts.push(editorFact("Cars", `${t.cars} / ${maxCars} max`, "cars"));
     facts.push(editorFact("Capacity", `${t.capacity} riders/trip`, "capacity"));
     if (opts.stops !== null) facts.push(editorFact("Stops", opts.stops, "stops"));
-    if (offers.has("removecar") || offers.has("addcar")) {
+    if (offers.has("removecar") || offers.has("addcar") || offers.has("stops")) {
       actions.push(
         editorActionRow(
           html`${offers.has("removecar") ? button("removecar", "– Car") : nothing}${
             offers.has("addcar") ? button("addcar", "+ Car", t.cars >= maxCars) : nothing
-          }`,
+          }${offers.has("stops") ? button("stops", "Stops…") : nothing}`,
         ),
       );
     }

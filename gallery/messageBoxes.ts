@@ -1,5 +1,6 @@
 /**
- * Message boxes: sample boxes (`messageBoxView` from `windows/messageBox`)
+ * Message boxes: sample boxes (`messageBoxView` from `windows/messageBox`,
+ * and the Elevator Stops dialog from `windows/stopsDialog`)
  * opened in the package's one modal dialog (`ModalShell` from
  * `windows/uiModal`). The box blocks the page under its
  * backdrop until it is answered, as a 1995 message box did; Esc, the ✕ and a
@@ -10,11 +11,19 @@ import { html, type TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
 import { ModalShell, type ModalView } from "../lib/ui/uiModal.js";
 import { messageBoxView } from "../lib/ui/messageBox.js";
+import { stopsDialogView } from "../lib/ui/stopsDialog.js";
+
+/** A sample floor's label in the stops list: floor 0 is B1, floor 1 the lobby. */
+function floorLabel(floor: number): string {
+  if (floor === 0) return "Floor B1";
+  return floor === 1 ? "Floor 1 (Lobby)" : `Floor ${floor}`;
+}
 
 /** The sample boxes, each opened by its own button. */
 interface Sample {
   readonly button: string;
-  readonly view: (close: () => void) => ModalView;
+  /** The box; `redraw` draws it again, for a box that changes as it is used. */
+  readonly view: (close: () => void, redraw: (view: ModalView) => void) => ModalView;
   /** A notice to put under the title once the box is open. */
   readonly notice?: string;
 }
@@ -62,6 +71,22 @@ const SAMPLES: readonly Sample[] = [
       }),
     notice: "That file is not a tower. Pick another one.",
   },
+  {
+    button: "Elevator stops…",
+    view: (close, redraw) =>
+      stopsDialogView({
+        intro: "Standard Elevator, B1 to 12. Cars stop only where it is checked; the lobby always stays.",
+        stops: Array.from({ length: 13 }, (_, i) => ({
+          floor: i,
+          label: floorLabel(i),
+          served: i !== 6 && i !== 8,
+          toggles: i !== 1,
+        })),
+        redraw,
+        ok: close,
+        cancel: close,
+      }),
+  },
 ];
 
 /** The buttons that open each sample, and the dialog they open in. */
@@ -74,7 +99,12 @@ export function messageBoxes(): TemplateResult {
   const open = (s: Sample) => {
     if (!shell) return;
     const box = shell;
-    box.open(s.view(() => box.close()));
+    box.open(
+      s.view(
+        () => box.close(),
+        (view) => box.render(view),
+      ),
+    );
     if (s.notice) box.say(s.notice);
   };
   return html`<div class="g-row">

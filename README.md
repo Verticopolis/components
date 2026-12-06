@@ -293,6 +293,14 @@ bundle to one copy of each.
   (`words`, `kinds` with their icon marks from `windows/fileDialog/fileIcons`,
   the kind Save As writes, and the name rules). Both import
   `styles/game/file-dialog.css`.
+- `windows/stopsDialog` is the Elevator Stops dialog (`stopsDialogView(opts)`
+  for a `ModalShell`): one check box per floor of a shaft, top floor first,
+  with All, Every Other, OK and Cancel. The game words the line above the
+  list and each floor's label, says which floors the player may change, and
+  gets the floors whose stop changed from OK, bottom first. Like every modal
+  view it is the shared modal's fixed box: centered, moved by its title bar,
+  with no resize, minimize or maximize; the floor list scrolls once it passes
+  `min(50vh, 22em)`. It imports `styles/game/stops-dialog.css`.
 - `windows/titleScreen/titleScreen` is the game's title screen: the dusk
   sky, sun and skyline (`titleSceneTemplate`), the wordmark
   (`wordmarkTemplate`), and `titleScreenTemplate(view)` with the buttons, the
@@ -424,7 +432,7 @@ built package from `lib/` the way a consumer would:
 | --- | --- |
 | Buttons, Windows, Wells | the chrome, in the scheme Options picks |
 | Menu bar | a sample menu bar, the same component the site's own bar uses |
-| Message boxes | `windows/messageBox` in the modal: a message, a question, a warning with its icon, and a notice |
+| Message boxes | `windows/messageBox` in the modal: a message, a question, a warning with its icon, and a notice; and `windows/stopsDialog`, the Elevator Stops dialog |
 | Alert cards and updates | `windows/alertCard`: a crash card with a status line and a wait card; `windows/updateBox` in the modal, after one version and after several |
 | Appearance | the Appearance dialog; OK dresses the site in the picked scheme |
 | Open and Save As | the Open, Save As and Previous Versions windows over a made-up folder that lives only on the page |

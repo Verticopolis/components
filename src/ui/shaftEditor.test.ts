@@ -23,6 +23,7 @@ const elevator: ShaftEditorFacts = {
 const ALL: ReadonlySet<ShaftEditAction> = new Set([
   "removecar",
   "addcar",
+  "stops",
   "schedule",
   "extendDown",
   "extendUp",
@@ -57,7 +58,7 @@ describe("shaftEditorTemplate", () => {
 
   it("calls the game's act with each button's action, in the card's order", () => {
     const { buttons, press, act } = draw(elevator);
-    expect(buttons()).toEqual(["removecar", "addcar", "schedule", "extendDown", "extendUp", "sell"]);
+    expect(buttons()).toEqual(["removecar", "addcar", "stops", "schedule", "extendDown", "extendUp", "sell"]);
     for (const action of buttons()) press(action!).click();
     expect(act.mock.calls.map((c) => c[0])).toEqual(buttons());
   });
@@ -66,6 +67,14 @@ describe("shaftEditorTemplate", () => {
     const { buttons, el } = draw(elevator, { offers: new Set(["removecar", "addcar"]), resale: null });
     expect(buttons()).toEqual(["removecar", "addcar"]);
     expect(el.textContent).not.toContain("Resale");
+  });
+
+  it("puts Stops… beside the car buttons, or in a row of its own without them", () => {
+    const withCars = draw(elevator);
+    expect(withCars.press("stops").textContent).toBe("Stops…");
+    expect(withCars.press("stops").parentElement).toBe(withCars.press("addcar").parentElement);
+    const alone = draw(elevator, { offers: new Set(["stops"]) });
+    expect(alone.buttons()).toEqual(["stops"]);
   });
 
   it("turns + Car off at the catalog's limit and any button the game turns off", () => {

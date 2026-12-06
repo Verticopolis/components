@@ -2,9 +2,9 @@
  * Screenshot and behavior tests over the gallery's Desktop pages and its
  * message boxes (gallery/desk.ts, deskLayout.ts, messageBoxes.ts): the desk
  * with its Start menu and a window menu open, and each message box, in
- * each color scheme; a maximized and a minimized window and the layout
- * drawings once. The presses work the package's own DeskWindow and
- * WindowMenu, so each test also checks what they did.
+ * each color scheme; the Elevator Stops dialog, a maximized and a minimized
+ * window and the layout drawings once. The presses work the package's own
+ * DeskWindow and WindowMenu, so each test also checks what they did.
  */
 import { test, expect, type Page } from "@playwright/test";
 import { SCHEMES, openPage, pickScheme, unionClip } from "./site";
@@ -65,6 +65,20 @@ for (const scheme of SCHEMES) {
     });
   });
 }
+
+test("the Elevator Stops dialog, as it opens and after Every Other", async ({ page }) => {
+  await openPage(page, "controls/message-boxes/");
+  await page.getByRole("button", { name: "Elevator stops…" }).click();
+  const box = page.getByRole("dialog", { name: "Elevator Stops" });
+  await expect(box).toBeVisible();
+  await expect(box.getByRole("checkbox", { name: "Floor 1 (Lobby)" })).toBeDisabled();
+  await expect(box.locator(".modal-box")).toHaveScreenshot("stops-dialog.png");
+  await box.getByRole("button", { name: "Every Other" }).click();
+  await expect(box.getByRole("checkbox", { name: "Floor 2", exact: true })).not.toBeChecked();
+  await expect(box.locator(".modal-box")).toHaveScreenshot("stops-dialog-every-other.png");
+  await box.getByRole("button", { name: "Cancel" }).click();
+  await expect(box).toBeHidden();
+});
 
 test("a window maximizes and restores", async ({ page }) => {
   await openPage(page, DESK);

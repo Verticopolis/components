@@ -1,0 +1,49 @@
+/* The Elevator Stops dialog (src/ui/stopsDialog.ts): a sunken list of the
+   shaft's floors, one check box each, top floor first, then the All and
+   Every Other buttons above the footer's OK and Cancel. A tall shaft scrolls
+   inside the list, so the buttons stay in reach. The dialog's own rules sit
+   in vc.page beside dialogs.css, whose `.modal-box ul` and `li` spacing they
+   replace for this list. Part of the game's stylesheet: src/styles.css
+   imports the parts in order. */
+
+@layer vc.tokens, vc.base, vc.components, vc.windows, vc.page;
+@layer vc.components.button, vc.components.window, vc.components.well, vc.components.kv, vc.components.menu-bar;
+
+@layer vc.page {
+  .modal-box .stops-list {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 4px 6px;
+    max-height: min(50vh, 22em);
+    overflow-y: auto;
+    /* The window's face, sunken, as the file dialog's list: it reads in
+       every scheme, where the highlight color is pale under light ink. */
+    background: var(--r-face);
+    box-shadow: var(--bevel-in);
+  }
+  .modal-box .stops-list li {
+    margin: 0;
+  }
+  .modal-box .stops-floor {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 0;
+  }
+  /* On a touch screen each floor is a full touch target, as the schedule
+     window's Serve boxes are (media-tablet-touch.css). */
+  @media (pointer: coarse) {
+    .modal-box .stops-floor {
+      min-height: 36px;
+    }
+    .modal-box .stops-floor input {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  .modal-box .stops-quick {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 8px;
+  }
+}

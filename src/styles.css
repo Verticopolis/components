@@ -63,6 +63,7 @@
 @import "./styles/game/desk-title-pocket.css";
 @import "./styles/game/appearance.css";
 @import "./styles/game/scenario-list.css";
+@import "./styles/game/stops-dialog.css";
 
 /* ---- APPEARANCE SCHEMES ---------------------------------------------------
    Options > Appearance… (src/ui/appearance/). Each scheme is scoped to its
