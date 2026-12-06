@@ -21,6 +21,23 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.2.0 (2026-12-06)
+
+- **minor**: `windows/elevatorSchedule/elevatorSchedule`: the elevator Schedule dialog
+  (`showElevatorScheduleDialog(modal, ctx, { apply })`), opened in the shared
+  modal: the floors grid with each floor's Serve stop and the cars' home
+  floors, the response steppers, the cars-on-shift strip, and, where the
+  game's rules offer assistance, the Rush, Balanced and Feeder presets,
+  Auto-tune, the Auto check box and the advice line. The game hands it its
+  live stops, its Auto-tune, facts and preset answers, and the ranges its
+  controls keep to (`ScheduleLimits`); OK hands back the working schedule.
+  `scheduleTypes`, `scheduleRules` (`scheduleDialogUX`, `hotspotFloors`),
+  `scheduleState` and `scheduleTemplate` hold its shapes, its rules and its
+  view.
+- **minor**: `windows/overviewMapViews`: `OverviewMapViews.choose(view)` shows a view as
+  choosing it in the View dropdown does, for a game's own control outside the
+  Map window (a button that shows the Traffic view, say).
+
 ## 3.1.0 (2026-12-06)
 
 - **minor**: The render model's `UnitState` gains `"closed"`: a room the game has closed
