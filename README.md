@@ -293,6 +293,22 @@ bundle to one copy of each.
   (`words`, `kinds` with their icon marks from `windows/fileDialog/fileIcons`,
   the kind Save As writes, and the name rules). Both import
   `styles/game/file-dialog.css`.
+- `windows/elevatorSchedule/elevatorSchedule` is the elevator Schedule
+  dialog (`showElevatorScheduleDialog(modal, ctx, { apply })` on a
+  `ModalShell`): one row per floor of a shaft, top first, with its Serve stop
+  and each car's home, the Waiting Car Response and Standard Floor Departure
+  steppers, the cars-on-shift strip by hour, and, where the game's
+  `scheduleAssist` rule offers them (`scheduleDialogUX` in
+  `windows/elevatorSchedule/scheduleRules`), the presets, Auto-tune, the
+  Auto check box and the advice line. The game gives every answer through
+  the context (`ScheduleDialogCtx` in `windows/elevatorSchedule/scheduleState`,
+  its shapes in `windows/elevatorSchedule/scheduleTypes`): its live stops,
+  which apply at once, its Auto-tune, facts and preset answers, and the
+  ranges its controls keep to. OK hands the schedule to `apply`; Cancel, Esc,
+  the ✕ and a click outside ask once before discarding changes. Like every
+  modal view it is the shared modal's fixed box: centered, moved by its
+  title bar, with no resize, minimize or maximize; its body scrolls on a
+  short screen. It imports `styles/game/elevator-schedule.css`.
 - `windows/titleScreen/titleScreen` is the game's title screen: the dusk
   sky, sun and skyline (`titleSceneTemplate`), the wordmark
   (`wordmarkTemplate`), and `titleScreenTemplate(view)` with the buttons, the
@@ -424,7 +440,7 @@ built package from `lib/` the way a consumer would:
 | --- | --- |
 | Buttons, Windows, Wells | the chrome, in the scheme Options picks |
 | Menu bar | a sample menu bar, the same component the site's own bar uses |
-| Message boxes | `windows/messageBox` in the modal: a message, a question, a warning with its icon, and a notice |
+| Message boxes | `windows/messageBox` in the modal: a message, a question, a warning with its icon, and a notice; and `windows/elevatorSchedule`, the elevator Schedule dialog |
 | Alert cards and updates | `windows/alertCard`: a crash card with a status line and a wait card; `windows/updateBox` in the modal, after one version and after several |
 | Appearance | the Appearance dialog; OK dresses the site in the picked scheme |
 | Open and Save As | the Open, Save As and Previous Versions windows over a made-up folder that lives only on the page |
