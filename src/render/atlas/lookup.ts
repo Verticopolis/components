@@ -103,7 +103,7 @@ function lookupAtCatalogWidth(u: LiveUnit, s: LiveScene, variant: number, width:
     // round(fill * 8)): every fill matches the game's paint.
     return { frame: stem, chains: { fillExact: recyclingFillStep(RECYCLE_BREAKS, s.recycleFill) }, overlays: [] };
   }
-  if (OCCUPANT_FREE.has(u.kind)) return { frame: stem, chains: {}, overlays: [] };
+  if (OCCUPANT_FREE.has(u.kind) || u.state === "closed") return { frame: stem, chains: {}, overlays: [] };
   const occupants = finite(u.occupants);
   // The cinema's marquee and screen follow the animation clock.
   const cycles = u.kind === "cinema" ? { cycles: cycleSteps(CINEMA_CYCLES, s.clock ?? 0) } : {};

@@ -68,7 +68,8 @@ export type UnitState =
   | "dirty"
   | "infested"
   | "fire"
-  | "gutted";
+  | "gutted"
+  | "closed";
 
 /** A walker's state in the drawn crowd. */
 export type PersonState = "toShaft" | "waiting" | "riding" | "climbing" | "toDest" | "dwelling" | "done";

@@ -154,6 +154,7 @@ const BAKED: Record<UnitState, boolean> = {
   dirty: true,
   infested: true,
   gutted: true,
+  closed: true,
 };
 const SETTLED = (Object.keys(BAKED) as UnitState[]).filter((s) => BAKED[s]);
 const SPOTS = [

@@ -102,6 +102,8 @@ export const SAMPLES: Sample[] = [
   s("recycling one gauge row", { kind: "recycling" }, { ...DAY, recycleFill: 0.01 }),
   s("metro", { kind: "metro" }, DAY),
   s("office gutted", { kind: "office", state: "gutted" }, DAY),
+  s("office closed", { kind: "office", state: "closed" }, DAY),
+  s("shop closed at night", { kind: "shop", state: "closed" }, NIGHT),
   s("office on fire", { kind: "office", state: "fire" }, DAY, 0, 5),
   s("office on fire at night", { kind: "office", state: "fire" }, NIGHT, 2, 3),
   s("parking space on fire", { kind: "parking", state: "fire" }, LATE, 1, 9),

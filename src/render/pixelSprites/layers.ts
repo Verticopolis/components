@@ -69,3 +69,10 @@ export function withLayerHook<T>(h: LayerHook, draw: () => T): T {
     hook = prev;
   }
 }
+
+/** Run `draw` with the layer marks muted, so what it paints stays one flat
+ *  picture in the atlas (a closed room's tarp covers its furniture). In the
+ *  game it just calls `draw`. */
+export function withoutLayers<T>(draw: () => T): T {
+  return withLayerHook({ shellEnd: () => {}, furnitureEnd: () => {} }, draw);
+}

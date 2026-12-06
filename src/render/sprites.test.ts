@@ -103,6 +103,8 @@ describe("drawUnit — every facility/state paints without throwing", () => {
     ["under construction", { kind: "office", state: "construction" }],
     ["on fire", { kind: "office", state: "fire" }],
     ["gutted shell", { kind: "office", state: "gutted" }],
+    ["closed office", { kind: "office", state: "closed" }],
+    ["closed security office", { kind: "security", state: "closed" }],
     ["occupied office", { kind: "office", state: "occupied" }],
     ["empty office (for-lease)", { kind: "office", state: "empty" }],
     ["condo", { kind: "condo" }],
@@ -142,6 +144,20 @@ describe("drawUnit — every facility/state paints without throwing", () => {
 });
 
 describe("drawUnit — state actually changes the drawing (behavioral, not just 'ran')", () => {
+  it("a closed room draws its empty tenanted look under a tarp and caution tape", () => {
+    const closed = spyCtx();
+    const open = spyCtx();
+    drawUnit(draw({}, closed.ctx), unit({ state: "closed", occupants: 2 }), 0, 0, 90, 45);
+    drawUnit(draw({}, open.ctx), unit({ state: "occupied", occupants: 0 }), 0, 0, 90, 45);
+    // The open look comes first, unchanged, with nobody in it...
+    expect(closed.sig().startsWith(open.sig())).toBe(true);
+    // ...then the sheet and the tape over it.
+    const over = closed.log.slice(open.log.length);
+    expect(over).toContain("fillStyle=rgba(38,104,196,0.78)");
+    expect(over).toContain("fillStyle=#f2c81b");
+    expect(over).toContain("fillStyle=#151515");
+  });
+
   it("a recycling center draws differently as it fills up", () => {
     const empty = spyCtx();
     const full = spyCtx();

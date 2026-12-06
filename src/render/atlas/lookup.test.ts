@@ -208,6 +208,13 @@ describe("lookupRoom", () => {
     expect(lookupShaft("escalator", NaN)).toEqual({ shaft: "transport/escalator" });
     expect(() => lookupShaft("office", 9)).toThrow(/not a transport kind/);
   });
+  it("a closed room is one picture, whatever its count reads", () => {
+    expect(look({ kind: "office", state: "closed", occupants: 3, id: 1 }, DAY, 0)).toEqual({
+      frame: "room/office/closed/-/w9/unlit/always/any/v0",
+      chains: {},
+      overlays: [],
+    });
+  });
   it("occupant-free kinds carry no presence", () => {
     expect(look({ kind: "security", state: "occupied", occupants: 5, id: 1 }, DAY, 0)).toEqual({
       frame: "room/security/occupied/-/w16/unlit/always/any/v0",

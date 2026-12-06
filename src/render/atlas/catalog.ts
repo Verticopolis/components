@@ -88,6 +88,7 @@ export const UNIT_STATES: readonly UnitState[] = [
   "infested",
   "fire",
   "gutted",
+  "closed",
 ];
 
 /** Kinds whose art ignores `occupants` entirely, so they carry no presence
@@ -298,7 +299,9 @@ function roomStillJobs(
     };
     return [{ type: "still", name: stem, w, h, anchor, keys, paint: base, chains }];
   }
-  if (OCCUPANT_FREE.has(kind)) return [{ type: "still", name: stem, w, h, anchor, keys, paint: base }];
+  // A closed room holds nobody: one picture, whatever its count reads.
+  if (OCCUPANT_FREE.has(kind) || base.state === "closed")
+    return [{ type: "still", name: stem, w, h, anchor, keys, paint: base }];
   const away: StillJob = {
     type: "still",
     name: `${stem}/away`,
