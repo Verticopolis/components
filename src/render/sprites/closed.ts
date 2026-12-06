@@ -1,6 +1,6 @@
 import type { RenderUnit } from "../renderModel";
 import { withoutLayers } from "../pixelSprites/layers";
-import type { DrawCtx } from "./common";
+import { rand, type DrawCtx } from "./common";
 
 /** Tarp colors (body, fold highlight, fold shadow), a shade darker at night so
  *  the sheet sits with the dark rooms around it. */
@@ -15,7 +15,9 @@ const HOOK = 7;
  * look with no one in it, behind an opaque blue tarp hung from a rod (its
  * top scalloped between the hooks, its hem uneven, uneven vertical folds) with
  * a strip of caution tape sagging across. It paints flat: the tarp covers the
- * furniture.
+ * furniture. The room underneath draws still (animation clock 0, an empty
+ * garage, an empty recycling pile, no dead-parking mark), so a closed room is
+ * one picture whatever the clock and the tower's loads read.
  */
 export function drawClosed(
   d: DrawCtx,
@@ -24,21 +26,20 @@ export function drawClosed(
   y: number,
   w: number,
   h: number,
-  drawOpen: (open: RenderUnit) => void,
+  drawOpen: (still: DrawCtx, open: RenderUnit) => void,
 ): void {
   const { ctx } = d;
+  if (w < 8 || h < 8) return;
   // The room shows only around the tarp's edges: above the scallops and under the hem.
-  withoutLayers(() => drawOpen({ ...u, state: "occupied", occupants: 0, outForMeal: 0 }));
+  const still: DrawCtx = { ...d, anim: 0, parkingUse: 0, parkingDead: false, recycleFill: 0 };
+  withoutLayers(() => drawOpen(still, { ...u, state: "occupied", occupants: 0, outForMeal: 0 }));
   tarp(ctx, x, y + 3, w, h - 4, d.lit ? TARP_NIGHT : TARP_DAY);
   cautionTape(ctx, x, y + Math.round(h * 0.42), w, Math.min(4, w / 30));
 }
 
-/** The same jitter for the same input, so a room's folds never move between
- *  draws or bakes and the atlas stays stable. */
-function jitter(n: number): number {
-  const v = Math.sin(n * 12.9898) * 43758.5453;
-  return v - Math.floor(v);
-}
+/** An exact integer hash in 0..1, so a room's folds never move between draws,
+ *  browsers or bakes and the atlas stays stable. */
+const jitter = (n: number): number => rand(n * 7919 + 13);
 
 /** An opaque tarp hung from a rod at `top`, `height` pixels tall. */
 function tarp(
@@ -75,9 +76,14 @@ function cautionTape(ctx: CanvasRenderingContext2D, x: number, y0: number, w: nu
   for (let tx = 0; tx < w; tx++) {
     const t = (2 * tx) / (w - 1) - 1;
     const ty = Math.round(y0 + sag * (1 - t * t));
-    for (let k = 0; k < 3; k++) {
-      ctx.fillStyle = Math.floor((tx + k) / 3) % 2 === 0 ? "#f2c81b" : "#1a1a1a";
-      ctx.fillRect(x + tx, ty + k, 1, 1);
+    // The stripes run diagonally, so each column is at most two runs of color.
+    for (let k = 0; k < 3;) {
+      const yellow = Math.floor((tx + k) / 3) % 2 === 0;
+      let run = 1;
+      while (k + run < 3 && Math.floor((tx + k + run) / 3) % 2 === (yellow ? 0 : 1)) run++;
+      ctx.fillStyle = yellow ? "#f2c81b" : "#1a1a1a";
+      ctx.fillRect(x + tx, ty + k, 1, run);
+      k += run;
     }
   }
   ctx.fillStyle = "#c9a215";

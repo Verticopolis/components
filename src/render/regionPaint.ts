@@ -28,7 +28,8 @@ export function paintSettledUnit(
   ctx.clip();
   d.parkingDead = dead;
   drawUnit(d, u, dx, dy, w, h);
-  if (dead) drawDeadParkingX(ctx, dx, dy, w, h);
+  // A closed space draws its tarp with no mark, whatever the chain reads.
+  if (dead && u.state !== "closed") drawDeadParkingX(ctx, dx, dy, w, h);
   ctx.restore();
 }
 

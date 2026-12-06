@@ -96,7 +96,7 @@ export function drawUnit(d: DrawCtx, u: RenderUnit, x: number, y: number, w: num
   // A burned-out room after the fire: the shell, no flames — a scar to rebuild.
   if (u.state === "gutted") return drawBurntShell(ctx, x, y, w, h);
   // A room the game has closed for a while: its own look under a tarp.
-  if (u.state === "closed") return drawClosed(d, u, x, y, w, h, (open) => drawUnit(d, open, x, y, w, h));
+  if (u.state === "closed") return drawClosed(d, u, x, y, w, h, (still, open) => drawUnit(still, open, x, y, w, h));
 
   // Faithful pixel-art rooms own all of their states (empty / closed / asleep…),
   // including their own "for lease"/"for sale" signage when vacant.

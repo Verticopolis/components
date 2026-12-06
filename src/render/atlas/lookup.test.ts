@@ -215,6 +215,13 @@ describe("lookupRoom", () => {
       overlays: [],
     });
   });
+  it("a closed room carries no overlay, chain or cycle, whatever its kind", () => {
+    const busy: LiveScene = { ...DAY, parkingUse: 1, recycleFill: 0.5, dead: true, clock: 1.3 };
+    for (const kind of ["parking", "recycling", "cinema"] as const) {
+      const got = look({ kind, state: "closed", occupants: 3, id: 12 }, busy, 1);
+      expect(got).toEqual({ frame: expect.stringMatching(`^room/${kind}/closed/`), chains: {}, overlays: [] });
+    }
+  });
   it("occupant-free kinds carry no presence", () => {
     expect(look({ kind: "security", state: "occupied", occupants: 5, id: 1 }, DAY, 0)).toEqual({
       frame: "room/security/occupied/-/w16/unlit/always/any/v0",

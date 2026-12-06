@@ -16,10 +16,11 @@ export interface RoomSigScene {
 }
 
 /** A parking space draws the red X when no ramp chain reaches it. Only a
- *  SETTLED space counts: a mid-build (or burning) space is left out of the
- *  functional set for other reasons and is not a connectivity fault. */
+ *  SETTLED, open space counts: a mid-build, burning or closed space is left
+ *  out of the functional set for other reasons and is not a connectivity
+ *  fault. */
 export function isDeadParking(u: RenderUnit, unchained: boolean): boolean {
-  return u.kind === "parking" && u.state !== "construction" && u.state !== "fire" && unchained;
+  return u.kind === "parking" && u.state !== "construction" && u.state !== "fire" && u.state !== "closed" && unchained;
 }
 
 /**

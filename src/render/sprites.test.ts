@@ -147,8 +147,8 @@ describe("drawUnit — state actually changes the drawing (behavioral, not just 
   it("a closed room draws its empty tenanted look under a tarp and caution tape", () => {
     const closed = spyCtx();
     const open = spyCtx();
-    drawUnit(draw({}, closed.ctx), unit({ state: "closed", occupants: 2 }), 0, 0, 90, 45);
-    drawUnit(draw({}, open.ctx), unit({ state: "occupied", occupants: 0 }), 0, 0, 90, 45);
+    drawUnit(draw({ lit: true }, closed.ctx), unit({ state: "closed", occupants: 2 }), 0, 0, 90, 45);
+    drawUnit(draw({ lit: true, anim: 0 }, open.ctx), unit({ state: "occupied", occupants: 0 }), 0, 0, 90, 45);
     // The open look comes first, unchanged, with nobody in it...
     expect(closed.sig().startsWith(open.sig())).toBe(true);
     // ...then the night tarp and the tape over it.
@@ -157,6 +157,23 @@ describe("drawUnit — state actually changes the drawing (behavioral, not just 
     expect(over).not.toContain("fillStyle=#3a78c8");
     expect(over).toContain("fillStyle=#f2c81b");
     expect(over).toContain("fillStyle=#1a1a1a");
+  });
+
+  it("a closed room draws the same whatever the clock and the tower's loads read", () => {
+    for (const kind of ["cinema", "parking", "recycling"] as const) {
+      const still = spyCtx();
+      const busy = spyCtx();
+      drawUnit(draw({ anim: 0 }, still.ctx), unit({ kind, state: "closed" }), 0, 0, 90, 45);
+      drawUnit(
+        draw({ anim: 1.3, parkingUse: 1, parkingDead: true, recycleFill: 0.5 }, busy.ctx),
+        unit({ kind, state: "closed" }),
+        0,
+        0,
+        90,
+        45,
+      );
+      expect(busy.sig(), kind).toBe(still.sig());
+    }
   });
 
   it("a closed room's tarp is a shade lighter by day than at night", () => {

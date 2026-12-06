@@ -86,6 +86,8 @@ function lookupAtCatalogWidth(u: LiveUnit, s: LiveScene, variant: number, width:
   const known = u.subtype !== undefined && (catalog?.subtypes ?? []).includes(u.subtype);
   const subtype = known ? u.subtype : "-";
   const stem = `room/${u.kind}/${u.state}/${subtype}/w${width}/${s.lit ? "lit" : "unlit"}/${hours}/${late}/v${variant}`;
+  // A closed room is one still frame: no occupants, overlays, chains or cycles.
+  if (u.state === "closed") return { frame: stem, chains: {}, overlays: [] };
   if (u.kind === "parking") {
     const overlays: string[] = [];
     if (s.dead) overlays.push("dead");
@@ -103,7 +105,7 @@ function lookupAtCatalogWidth(u: LiveUnit, s: LiveScene, variant: number, width:
     // round(fill * 8)): every fill matches the game's paint.
     return { frame: stem, chains: { fillExact: recyclingFillStep(RECYCLE_BREAKS, s.recycleFill) }, overlays: [] };
   }
-  if (OCCUPANT_FREE.has(u.kind) || u.state === "closed") return { frame: stem, chains: {}, overlays: [] };
+  if (OCCUPANT_FREE.has(u.kind)) return { frame: stem, chains: {}, overlays: [] };
   const occupants = finite(u.occupants);
   // The cinema's marquee and screen follow the animation clock.
   const cycles = u.kind === "cinema" ? { cycles: cycleSteps(CINEMA_CYCLES, s.clock ?? 0) } : {};
