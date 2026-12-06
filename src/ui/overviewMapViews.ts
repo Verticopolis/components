@@ -202,6 +202,13 @@ export class OverviewMapViews {
     return this.picker.selected;
   }
 
+  /** Show `view`, as choosing it in the View dropdown does: for a game's own
+   *  control outside the window, such as a button that shows the Traffic
+   *  view. The window draws it on its next frame. Constant work. */
+  choose(view: MapViewId): void {
+    this.picker.choose(view);
+  }
+
   /** How far down the body the selected view's legend reaches, in CSS
    *  pixels, or 0 for a view with none (Edit). `width` is the body's width
    *  in any unit, so a new width measures again. Constant work on a steady
