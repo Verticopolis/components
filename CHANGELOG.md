@@ -21,6 +21,20 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.1.0 (2026-12-06)
+
+- **minor**: The render model's `UnitState` gains `"closed"`: a room the game has closed
+  for a while (engine 1.66.0's `Simulation::close_room`). It keeps its tenant
+  but holds nobody, and draws as its tenanted look with no one in it, behind
+  an opaque blue tarp (a shade darker at night) with a strip of caution tape
+  sagging across. The room under the tarp draws still, so the atlas bakes a
+  closed room of any kind as one flat frame per signature with no
+  `away`/`home` split, chain, overlay or cycle, and `lookupRoom` names that
+  frame (docs/atlas.md). A closed parking space never draws the dead-parking
+  mark.
+- **minor**: `pixelSprites/layers` exports `withoutLayers`, which runs a draw with the
+  depth-layer marks muted.
+
 ## 3.0.0 (2026-12-04)
 
 - **major**: `windows/scenarioList`: the three marks are medals now, named Bronze, Silver and Gold
