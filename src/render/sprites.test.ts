@@ -151,11 +151,19 @@ describe("drawUnit — state actually changes the drawing (behavioral, not just 
     drawUnit(draw({}, open.ctx), unit({ state: "occupied", occupants: 0 }), 0, 0, 90, 45);
     // The open look comes first, unchanged, with nobody in it...
     expect(closed.sig().startsWith(open.sig())).toBe(true);
-    // ...then the sheet and the tape over it.
+    // ...then the night tarp and the tape over it.
     const over = closed.log.slice(open.log.length);
-    expect(over).toContain("fillStyle=rgba(38,104,196,0.78)");
+    expect(over).toContain("fillStyle=#2c5c9a");
+    expect(over).not.toContain("fillStyle=#3a78c8");
     expect(over).toContain("fillStyle=#f2c81b");
-    expect(over).toContain("fillStyle=#151515");
+    expect(over).toContain("fillStyle=#1a1a1a");
+  });
+
+  it("a closed room's tarp is a shade lighter by day than at night", () => {
+    const day = spyCtx();
+    drawUnit(draw({ lit: false, hour: 12 }, day.ctx), unit({ state: "closed" }), 0, 0, 90, 45);
+    expect(day.log).toContain("fillStyle=#3a78c8");
+    expect(day.log).not.toContain("fillStyle=#2c5c9a");
   });
 
   it("a recycling center draws differently as it fills up", () => {

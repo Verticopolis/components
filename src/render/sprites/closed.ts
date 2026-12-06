@@ -2,11 +2,20 @@ import type { RenderUnit } from "../renderModel";
 import { withoutLayers } from "../pixelSprites/layers";
 import type { DrawCtx } from "./common";
 
+/** Tarp colors (body, fold highlight, fold shadow), a shade darker at night so
+ *  the sheet sits with the dark rooms around it. */
+const TARP_DAY = ["#3a78c8", "#6c9fdc", "#2a5a9c"] as const;
+const TARP_NIGHT = ["#2c5c9a", "#5079b0", "#1f4475"] as const;
+/** Spacing of the hooks the tarp hangs from, which scallop its top edge. */
+const HOOK = 7;
+
 /**
  * A closed room: one the game has closed for a while (a burst water main,
  * say). It keeps its tenant but holds nobody, so it draws as its tenanted
- * look with no one in it, covered by blue plastic sheeting with a strip of
- * caution tape across, and paints flat (the sheet covers the furniture).
+ * look with no one in it, behind an opaque blue tarp hung from a rod (its
+ * top scalloped between the hooks, its hem uneven, uneven vertical folds) with
+ * a strip of caution tape sagging across. It paints flat: the tarp covers the
+ * furniture.
  */
 export function drawClosed(
   d: DrawCtx,
@@ -18,31 +27,60 @@ export function drawClosed(
   drawOpen: (open: RenderUnit) => void,
 ): void {
   const { ctx } = d;
+  // The room shows only around the tarp's edges: above the scallops and under the hem.
   withoutLayers(() => drawOpen({ ...u, state: "occupied", occupants: 0, outForMeal: 0 }));
-  // The room behind the sheet sits in shadow.
-  ctx.fillStyle = "rgba(8,10,22,0.25)";
-  ctx.fillRect(x, y, w, h);
-  // The sheet, hung from the ceiling with its folds and grommets.
-  ctx.fillStyle = "rgba(38,104,196,0.78)";
-  ctx.fillRect(x + 1, y + 3, w - 2, h - 5);
-  ctx.fillStyle = "rgba(150,195,245,0.55)";
-  for (let fx = 6; fx < w - 2; fx += 11) ctx.fillRect(x + fx, y + 3, 1, h - 5);
-  ctx.fillStyle = "rgba(10,40,90,0.5)";
-  for (let fx = 11; fx < w - 2; fx += 11) ctx.fillRect(x + fx, y + 3, 1, h - 5);
-  ctx.fillStyle = "#d9d9d9";
-  for (let gx = 3; gx < w - 2; gx += 8) ctx.fillRect(x + gx, y + 4, 1, 1);
-  cautionTape(ctx, x, y, w, Math.round(h * 0.62), Math.round(h * 0.38));
+  tarp(ctx, x, y + 3, w, h - 4, d.lit ? TARP_NIGHT : TARP_DAY);
+  cautionTape(ctx, x, y + Math.round(h * 0.42), w, Math.min(4, w / 30));
 }
 
-/** A strip of caution tape from the room's left edge at `y0` to its right
- *  edge at `y1` (offsets from `y`), four pixels thick, yellow with black
- *  stripes. */
-function cautionTape(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, y0: number, y1: number): void {
+/** The same jitter for the same input, so a room's folds never move between
+ *  draws or bakes and the atlas stays stable. */
+function jitter(n: number): number {
+  const v = Math.sin(n * 12.9898) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** An opaque tarp hung from a rod at `top`, `height` pixels tall. */
+function tarp(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  top: number,
+  w: number,
+  height: number,
+  [body, light, dark]: readonly [string, string, string],
+): void {
+  ctx.fillStyle = "#5b5f66";
+  ctx.fillRect(x, top - 1, w, 1);
+  ctx.fillStyle = body;
+  for (let tx = 1; tx < w - 1; tx++) {
+    const scallop = Math.round(Math.sin((((tx - 1) % HOOK) / HOOK) * Math.PI) * 1.4);
+    const hem = Math.round(jitter(Math.floor(tx / 5)) * 2);
+    ctx.fillRect(x + tx, top + scallop, 1, height - scallop - hem);
+  }
+  let fx = 3;
+  for (let n = 1; fx < w - 3; n++) {
+    ctx.fillStyle = light;
+    ctx.fillRect(x + fx, top + 2, 1, height - 4);
+    ctx.fillStyle = dark;
+    ctx.fillRect(x + fx + 1, top + 2, 1, height - 4);
+    fx += 6 + Math.round(jitter(n) * 7);
+  }
+  ctx.fillStyle = "#e6e6e6";
+  for (let hx = 1; hx < w - 1; hx += HOOK) ctx.fillRect(x + hx, top, 1, 1);
+}
+
+/** A strip of caution tape tied at both walls at `y0`, sagging `sag` pixels in
+ *  the middle, three pixels thick, yellow with black stripes. */
+function cautionTape(ctx: CanvasRenderingContext2D, x: number, y0: number, w: number, sag: number): void {
   for (let tx = 0; tx < w; tx++) {
-    const ty = y + Math.round(y0 + ((y1 - y0) * tx) / w);
-    for (let t = 0; t < 4; t++) {
-      ctx.fillStyle = Math.floor((tx + t) / 3) % 2 === 0 ? "#f2c81b" : "#151515";
-      ctx.fillRect(x + tx, ty + t, 1, 1);
+    const t = (2 * tx) / (w - 1) - 1;
+    const ty = Math.round(y0 + sag * (1 - t * t));
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = Math.floor((tx + k) / 3) % 2 === 0 ? "#f2c81b" : "#1a1a1a";
+      ctx.fillRect(x + tx, ty + k, 1, 1);
     }
   }
+  ctx.fillStyle = "#c9a215";
+  ctx.fillRect(x, y0 - 1, 2, 5);
+  ctx.fillRect(x + w - 2, y0 - 1, 2, 5);
 }
