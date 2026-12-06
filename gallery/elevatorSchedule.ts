@@ -117,18 +117,21 @@ export function openElevatorSchedule(shell: ModalShell): void {
 }
 
 /** The Classic express sample: B1 to floor 15, stopping at B1, the lobby and
- *  floor 15. Classic has no presets, Auto-tune or advice, so the dialog
- *  leaves them out, and the stop rule's words are the game's. */
+ *  floor 15. A Classic express can turn off any floor it may stop at, its
+ *  two ends included, so each of those rows toggles. Classic has no presets,
+ *  Auto-tune or advice, so the dialog leaves them out, and the stop rule's
+ *  words are the game's. */
 export function openClassicExpressSchedule(shell: ModalShell): void {
   const top = 15;
-  const served = new Set([0, 1, top]);
+  const stopsAt = [0, 1, top];
+  const served = new Set(stopsAt);
   const rows = (): FloorRow[] =>
     Array.from({ length: top + 1 }, (_, i) => top - i).map((floor) => ({
       floor,
       served: served.has(floor),
       lobby: floor === 1 || floor === top,
       endpoint: floor === 0 || floor === top,
-      toggles: floor === 1,
+      toggles: stopsAt.includes(floor),
     }));
   showElevatorScheduleDialog(
     shell,

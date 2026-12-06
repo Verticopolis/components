@@ -31,6 +31,8 @@ test("a Classic express words its stops in the game's words and offers no Modern
   const box = page.getByRole("dialog", { name: "Schedule: Express Elevator (floors B1-15)" });
   await expect(box).toBeVisible();
   await expect(box.getByText("Stops at the ground floor, every 15th floor and every basement")).toBeVisible();
+  // A Classic express can turn off any stop it may make, its top end included.
+  await expect(box.getByRole("checkbox", { name: "Serve floor 15" })).toBeChecked();
   await expect(box.getByRole("button", { name: "Auto-tune" })).toHaveCount(0);
   await expect(box.getByRole("button", { name: "Rush" })).toHaveCount(0);
   await expect(box.getByText("Cars on shift by hour (Advanced)")).toHaveCount(0);
