@@ -59,7 +59,8 @@ export function layerShell(ctx: CanvasRenderingContext2D, draw: () => void): voi
 }
 
 /** Run `draw` with `h` receiving the layer marks, then restore the previous
- *  hook (even when `draw` throws). Only the atlas bake calls this. */
+ *  hook (even when `draw` throws). The atlas bake calls it to split a room's
+ *  depth layers, and {@link withoutLayers} to mute them. */
 export function withLayerHook<T>(h: LayerHook, draw: () => T): T {
   const prev = hook;
   hook = h;
@@ -68,4 +69,12 @@ export function withLayerHook<T>(h: LayerHook, draw: () => T): T {
   } finally {
     hook = prev;
   }
+}
+
+/** Run `draw` with the layer marks muted, so what it paints stays one flat
+ *  picture in the atlas (a closed room's tarp covers its furniture). It installs
+ *  a hook that ignores the marks in the game as well; there it changes no
+ *  pixel, since nothing else listens for the marks. */
+export function withoutLayers<T>(draw: () => T): T {
+  return withLayerHook({ shellEnd: () => {}, furnitureEnd: () => {} }, draw);
 }

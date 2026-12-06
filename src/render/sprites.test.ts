@@ -103,6 +103,8 @@ describe("drawUnit — every facility/state paints without throwing", () => {
     ["under construction", { kind: "office", state: "construction" }],
     ["on fire", { kind: "office", state: "fire" }],
     ["gutted shell", { kind: "office", state: "gutted" }],
+    ["closed office", { kind: "office", state: "closed" }],
+    ["closed security office", { kind: "security", state: "closed" }],
     ["occupied office", { kind: "office", state: "occupied" }],
     ["empty office (for-lease)", { kind: "office", state: "empty" }],
     ["condo", { kind: "condo" }],
@@ -142,6 +144,45 @@ describe("drawUnit — every facility/state paints without throwing", () => {
 });
 
 describe("drawUnit — state actually changes the drawing (behavioral, not just 'ran')", () => {
+  it("a closed room draws its empty tenanted look under a tarp and caution tape", () => {
+    const closed = spyCtx();
+    const open = spyCtx();
+    drawUnit(draw({ lit: true }, closed.ctx), unit({ state: "closed", occupants: 2 }), 0, 0, 90, 45);
+    drawUnit(draw({ lit: true, anim: 0 }, open.ctx), unit({ state: "occupied", occupants: 0 }), 0, 0, 90, 45);
+    // The open look comes first, unchanged, with nobody in it...
+    expect(closed.sig().startsWith(open.sig())).toBe(true);
+    // ...then the night tarp and the tape over it.
+    const over = closed.log.slice(open.log.length);
+    expect(over).toContain("fillStyle=#2c5c9a");
+    expect(over).not.toContain("fillStyle=#3a78c8");
+    expect(over).toContain("fillStyle=#f2c81b");
+    expect(over).toContain("fillStyle=#1a1a1a");
+  });
+
+  it("a closed room draws the same whatever the clock and the tower's loads read", () => {
+    for (const kind of ["cinema", "parking", "recycling"] as const) {
+      const still = spyCtx();
+      const busy = spyCtx();
+      drawUnit(draw({ anim: 0 }, still.ctx), unit({ kind, state: "closed" }), 0, 0, 90, 45);
+      drawUnit(
+        draw({ anim: 1.3, parkingUse: 1, parkingDead: true, recycleFill: 0.5 }, busy.ctx),
+        unit({ kind, state: "closed" }),
+        0,
+        0,
+        90,
+        45,
+      );
+      expect(busy.sig(), kind).toBe(still.sig());
+    }
+  });
+
+  it("a closed room's tarp is a shade lighter by day than at night", () => {
+    const day = spyCtx();
+    drawUnit(draw({ lit: false, hour: 12 }, day.ctx), unit({ state: "closed" }), 0, 0, 90, 45);
+    expect(day.log).toContain("fillStyle=#3a78c8");
+    expect(day.log).not.toContain("fillStyle=#2c5c9a");
+  });
+
   it("a recycling center draws differently as it fills up", () => {
     const empty = spyCtx();
     const full = spyCtx();

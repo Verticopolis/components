@@ -50,7 +50,7 @@ const INTERIOR_KINDS = new Set<FacilityKind>([
 /** Whether the game paints `s` as a full room (so it should split), rather
  *  than a vacancy card, a closed shutter or a gutted shell. */
 function paintsRoom(s: UnitPaint): boolean {
-  if (s.state === "gutted") return false;
+  if (s.state === "gutted" || s.state === "closed") return false;
   if (s.state === "empty" && VACANCY_KINDS.has(s.kind)) return false;
   if (!INTERIOR_KINDS.has(s.kind) && s.state !== "empty" && keepsHours(s.kind) && !openAt(s.kind, s.hour)) return false;
   return true;

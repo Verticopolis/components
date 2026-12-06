@@ -88,10 +88,10 @@ const scene = (hour: number, over: Partial<RoomSigScene> = {}): RoomSigScene => 
 /** The draw log for `u` at `hour` under fixed lighting, painted the way the
  *  region compositor bakes a settled room (`paintSettledUnit`, so the same
  *  dispatch: room art, service interiors, the gutted shell). */
-function art(u: RenderUnit, hour: number, lit = true): string {
+function art(u: RenderUnit, hour: number, lit = true, dead = false): string {
   const { ctx, log } = spyCtx();
   const d: DrawCtx = { ctx, lit, anim: 0, hour, staffed: true, parkingUse: 0, recycleFill: 0 };
-  paintSettledUnit(d, u, 0, 0, u.width * TILE, FLOOR, false);
+  paintSettledUnit(d, u, 0, 0, u.width * TILE, FLOOR, dead);
   return log.join("\n");
 }
 
@@ -132,6 +132,11 @@ describe("roomSignature dead-parking bit", () => {
     expect(isDeadParking(unit("parking"), false)).toBe(false);
     expect(isDeadParking(unit("parking", { state: "construction" }), true)).toBe(false);
     expect(isDeadParking(unit("parking", { state: "fire" }), true)).toBe(false);
+    expect(isDeadParking(unit("parking", { state: "closed" }), true)).toBe(false);
+    // Even handed a dead flag, a closed space paints its tarp with no mark.
+    const closed = unit("parking", { state: "closed" });
+    expect(art(closed, 12, true, true)).toBe(art(closed, 12, true, false));
+    expect(art(unit("parking"), 12, true, true)).not.toBe(art(unit("parking"), 12, true, false));
     expect(isDeadParking(unit("condo"), true)).toBe(false);
     const p = unit("parking");
     expect(roomSignature(p, scene(12, { unchained: true }))).not.toBe(roomSignature(p, scene(12)));
@@ -154,6 +159,7 @@ const BAKED: Record<UnitState, boolean> = {
   dirty: true,
   infested: true,
   gutted: true,
+  closed: true,
 };
 const SETTLED = (Object.keys(BAKED) as UnitState[]).filter((s) => BAKED[s]);
 const SPOTS = [

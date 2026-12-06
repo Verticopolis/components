@@ -2,7 +2,8 @@
  * The gallery's room cells: one per kind and one per named variant, each
  * posed the way a player would most often see it. A room with business hours
  * is drawn at an hour it is open, and a room that fills with visitors holds a
- * busy but readable crowd instead of its full capacity.
+ * busy but readable crowd instead of its full capacity. An office also shows
+ * the look of a room the game has closed for a while.
  */
 import type { FacilityKind, RenderFacility } from "../lib/render/renderModel.js";
 import { drawRoomPortrait } from "../lib/render/roomPortrait.js";
@@ -23,6 +24,10 @@ const MAG = 3;
 
 /** Kinds drawn as the tower's structure rather than as a room. */
 const STRUCTURE = new Set<FacilityKind>(["lobby", "floor"]);
+
+/** Kinds that also get a cell closed for a while, behind its tarp. One is
+ *  enough to show the look, which is the same for every room. */
+const SHOWN_CLOSED = new Set<FacilityKind>(["office"]);
 
 export interface RoomCell {
   label: string;
@@ -74,13 +79,13 @@ export function roomCells(facilities: readonly RenderFacility[]): RoomCell[] {
     if (f.transport || STRUCTURE.has(kind)) return [];
     const hour = openHourFor(f);
     const occupants = galleryOccupants(f);
-    const cell = (label: string, subtype?: string): RoomCell => ({
+    const cell = (label: string, subtype?: string, state: "occupied" | "closed" = "occupied"): RoomCell => ({
       label,
       kind,
       hour,
-      draw: (d, w, h) =>
-        drawRoomPortrait(d, facts, kind, { state: "occupied", occupants, subtype }, 0, 0, w, h, 0, MAG),
+      draw: (d, w, h) => drawRoomPortrait(d, facts, kind, { state, occupants, subtype }, 0, 0, w, h, 0, MAG),
     });
-    return [cell(f.name), ...(f.subtypes ?? []).map((name) => cell(`${f.name}: ${name}`, name))];
+    const closed = SHOWN_CLOSED.has(kind) ? [cell(`${f.name}: closed`, undefined, "closed")] : [];
+    return [cell(f.name), ...closed, ...(f.subtypes ?? []).map((name) => cell(`${f.name}: ${name}`, name))];
   });
 }

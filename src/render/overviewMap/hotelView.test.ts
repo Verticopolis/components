@@ -64,6 +64,7 @@ describe("the Hotel view's rooms", () => {
       "asleep",
       "fire",
       "gutted",
+      "closed",
     ] as UnitState[]) {
       expect(housekeepingNeed(state), state).toBeNull();
     }

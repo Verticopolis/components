@@ -196,13 +196,18 @@ reader is `src/render/atlas/lookup.ts`; in short:
    (a room at another width is drawn stretched, below), the lighting, the
    business hours at the current hour, the late night (23:00 to 06:00) of a
    condo, studio or apartment, and the variant you picked for that room.
-3. For most rooms, append `/home` when `occupants > 0`, else `/away`, and on a
+3. A closed room (state `closed`, any kind) draws the name as it stands and
+   nothing else: no presence, no chain, no overlay and no cycle. The room
+   under its tarp draws still (animation clock 0, an empty garage, an empty
+   recycling pile, no `dead` mark), so a closed parking space, recycling
+   center or cinema is one picture too.
+4. For most other rooms, append `/home` when `occupants > 0`, else `/away`, and on a
    home frame draw the `occupants` chain up to `occupants - outForMeal`
    (rounded up, at least 0, at most the chain's `max`). Read `outForMeal` as
    between 0 and `occupants`: a negative or non-finite value is nobody out, and
    a value over `occupants` is everybody out. A non-finite `occupants` is
    nobody.
-4. A parking space draws the `dead` overlay when it is not chained to a ramp;
+5. A parking space draws the `dead` overlay when it is not chained to a ramp;
    otherwise it draws `car<id % 7>` when it holds a car (the game's presence
    roll is spelled out in `signature.rules.parkingRoll`; the game re-paints a
    space only when the garage's use crosses a sixth, so its cars can trail the
@@ -218,7 +223,7 @@ reader is `src/render/atlas/lookup.ts`; in short:
    pixel. Draw one of the two, never both. An atlas built before
    `fillExact` existed has only `fill`; fall back to it when the chain is
    missing.
-5. A cinema draws its `cycles` (see below) after the frame's parts and before
+6. A cinema draws its `cycles` (see below) after the frame's parts and before
    its occupant steps.
 
 The chain layers carry the occupants: step `k` holds exactly the pixels that
@@ -261,7 +266,9 @@ then the occupant steps, and the room matches the game's paint at that clock
 (the game's clock never runs negative). The one exception is a clock within
 rounding (about 1e-13 s) of a screen step, where the game adds the room's
 seed before it rounds down and can land on the next step a moment early.
-A closed cinema (its shutter down) carries no cycles. The game itself keeps
+A cinema with its shutter down carries no cycles, and neither does one the
+game has closed for a while (state `closed`), whose marquee and screen draw
+still under the tarp. The game itself keeps
 whatever moment its last re-bake caught, so a frontend that animates them
 shows more motion than the game does.
 
@@ -381,6 +388,8 @@ A frame has no `layers`, and a frontend draws it flat, when:
 
 - the room is vacant and shows its LEASE or SALE card (office, condo, studio,
   apartment), is closed and shows its shutter, or is gutted;
+- the game has closed the room for a while (state `closed`): it draws under a
+  tarp, as one frame with no `away`/`home` split, chain, overlay or cycle;
 - it is a burning or unbuilt room (those are animations).
 
 Every room kind splits otherwise: office, condo, studio, apartment, the three

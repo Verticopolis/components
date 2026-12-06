@@ -78,6 +78,24 @@ function below(x: number): number {
   return view.getFloat64(0);
 }
 
+/** A room the game has closed for a while: its state is the stem's third part. */
+const isClosed = (j: StillJob): boolean => j.name.split("/")[2] === "closed";
+
+describe("a closed room's frames", () => {
+  it("bake as one still picture for every kind, with no chain, cycle or overlay", () => {
+    const jobs = roomJobs().filter((j): j is StillJob => j.type === "still" && isClosed(j));
+    for (const kind of ["cinema", "parking", "recycling", "office"]) {
+      expect(
+        jobs.some((j) => j.name.startsWith(`room/${kind}/closed/`)),
+        kind,
+      ).toBe(true);
+    }
+    for (const j of jobs) {
+      expect([j.chains, j.cycles, j.overlays], j.name).toEqual([undefined, undefined, undefined]);
+    }
+  });
+});
+
 describe("the recycling center's fill breaks", () => {
   const same = (a: number, b: number) => JSON.stringify(recyclingLook(a)) === JSON.stringify(recyclingLook(b));
 
@@ -147,8 +165,10 @@ describe("the recycling center's fill breaks", () => {
     );
   });
 
-  it("bake as an alternative to the eighths on every recycling frame", () => {
-    const jobs = roomJobs().filter((j): j is StillJob => j.type === "still" && j.name.startsWith("room/recycling/"));
+  it("bake as an alternative to the eighths on every open recycling frame", () => {
+    const jobs = roomJobs().filter(
+      (j): j is StillJob => j.type === "still" && j.name.startsWith("room/recycling/") && !isClosed(j),
+    );
     expect(jobs.length).toBeGreaterThan(0);
     for (const j of jobs) {
       expect(j.chains?.fill.steps).toHaveLength(RECYCLE_STEPS + 1);
@@ -191,8 +211,10 @@ describe("the cinema's marquee and screen cycles", () => {
     expect(calls(room("cinema", { anim: 0 }))).not.toEqual(calls(room("cinema", { anim: 0.3 })));
   });
 
-  it("bake on every cinema still frame, each picture at a clock that shows only its own step", () => {
-    const jobs = roomJobs().filter((j): j is StillJob => j.type === "still" && j.name.startsWith("room/cinema/"));
+  it("bake on every open cinema still frame, each picture at a clock that shows only its own step", () => {
+    const jobs = roomJobs().filter(
+      (j): j is StillJob => j.type === "still" && j.name.startsWith("room/cinema/") && !isClosed(j),
+    );
     expect(jobs.length).toBeGreaterThan(0);
     for (const j of jobs) {
       expect(Object.keys(j.cycles ?? {})).toEqual(["marquee", "screen"]);

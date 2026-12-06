@@ -88,6 +88,7 @@ export const UNIT_STATES: readonly UnitState[] = [
   "infested",
   "fire",
   "gutted",
+  "closed",
 ];
 
 /** Kinds whose art ignores `occupants` entirely, so they carry no presence
@@ -228,7 +229,8 @@ export function roomJobs(): Job[] {
  *  gutted shell paints flat). */
 function roomStills(kind: FacilityKind, stem: string, w: number, h: number, base: UnitPaint, keys: Keys): StillJob[] {
   const jobs = roomStillJobs(kind, stem, w, h, base, keys, { x: 0, y: 0 }).map((j) => ({ ...j, layers: true }));
-  return kind === "cinema" ? jobs.map(withCinemaCycles) : jobs;
+  // A closed cinema draws its marquee and screen still, so it has no cycles.
+  return kind === "cinema" && base.state !== "closed" ? jobs.map(withCinemaCycles) : jobs;
 }
 
 /** The cinema's marquee and screen loops on a frame baked at clock 0. Each
@@ -282,6 +284,9 @@ function roomStillJobs(
   keys: Keys,
   anchor: { x: number; y: number },
 ): StillJob[] {
+  // A closed room is one still picture: nobody in it, and nothing under the
+  // tarp moves with the clock, the garage or the recycling pile.
+  if (base.state === "closed") return [{ type: "still", name: stem, w, h, anchor, keys, paint: base }];
   if (kind === "parking") {
     const overlays: Record<string, PaintSpec> = { dead: { ...base, dead: true } };
     for (let c = 0; c < PARKING_CAR_COLORS; c++) overlays[`car${c}`] = { ...base, id: c, parkingUse: 1 };
