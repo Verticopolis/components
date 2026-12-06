@@ -441,10 +441,11 @@ built package from `lib/` the way a consumer would:
 | --- | --- |
 | Buttons, Windows, Wells | the chrome, in the scheme Options picks |
 | Menu bar | a sample menu bar, the same component the site's own bar uses |
-| Message boxes | `windows/messageBox` in the modal: a message, a question, a warning with its icon, and a notice; and `windows/elevatorSchedule`, the elevator Schedule dialog |
+| Message boxes | `windows/messageBox` in the modal: a message, a question, a warning with its icon, and a notice |
 | Alert cards and updates | `windows/alertCard`: a crash card with a status line and a wait card; `windows/updateBox` in the modal, after one version and after several |
 | Appearance | the Appearance dialog; OK dresses the site in the picked scheme |
 | Open and Save As | the Open, Save As and Previous Versions windows over a made-up folder that lives only on the page |
+| Elevator schedule | `windows/elevatorSchedule`, the elevator Schedule dialog, over a made-up Modern elevator and a Classic express, with what the game hands it |
 | Title screen | the game's title screen in a frame, with sample buttons and every corner, and the same screen on the desk, where the main button wears the scheme's accent |
 | Map window | the tower map in a stage of its own over a made-up tower, with its views, legends, keys and taps |
 | Fireworks | `windows/fireworks` behind a sample welcome box; a still frame with reduced motion |

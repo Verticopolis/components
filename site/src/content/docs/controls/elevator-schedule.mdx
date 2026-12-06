@@ -1,0 +1,38 @@
+---
+title: Elevator schedule
+description: The elevator Schedule dialog for one shaft, with its stops, car homes, timetable, presets and Auto-tune.
+---
+
+import Demo from "../../../components/Demo.astro";
+
+The elevator Schedule dialog (`showElevatorScheduleDialog` from `windows/elevatorSchedule/elevatorSchedule`) is where a player sets up one elevator shaft: which floors its cars stop at, where each car waits, how many cars run in each hour of the day, and how long a car holds at a floor. It opens from Schedule… on a shaft's editor card, in the shared modal (`ModalShell` from `windows/uiModal`).
+
+<Demo name="elevator-schedule" />
+
+## What it shows
+
+- **The floors grid**, one row per floor of the shaft, top floor first. Each row has a Serve check box where the game lets the player turn that stop on or off, a check mark for a stop that cannot be turned off (a shaft's two ends, or an express's lobbies), and a numbered chip for each car on every served floor: a press homes that car there. The floors where most riders board at the busiest hour carry a ▲. Above the grid, Express (lobbies) and All stops change every stop at once (not on an express), and two buttons home every car on the base floor or stage the upper half of the fleet up the tower.
+- **Waiting Car Response** and **Standard Floor Departure**, two steppers. Holding a stepper button repeats the step until the button is let go or reaches its limit.
+- **The cars-on-shift strip**, one bar per hour, for weekdays and for weekends on the Weekday and Weekend tabs at the top, where All N cars, all hours (N the shaft's cars) fills both. It shows outright where the game offers no presets (Classic), and folds under Cars on shift by hour (Advanced) where it does. A tap picks an hour and a second tap spans hours; − and + under the strip then set their cars. On a focused bar, Up and Down set its cars and Left and Right move between hours. Where the game measured demand, a dash on each bar marks it.
+- **Presets, Auto-tune, the Auto check box and the advice line**, where the game's rules offer them (Modern towers). A preset sets the strip and the homes in one press. Auto-tune proposes a strip from the traffic the game measured, once a day or two of it has been measured. The advice line names the hours that run well over or under what was measured.
+
+Stop changes apply at once: each Serve check box and each of Express (lobbies) and All stops changes the tower straight away, as its own step. Everything else is a working copy. OK hands it to the game, and Cancel, Esc, the ✕ and a press outside the box throw it away. Once the working copy has changed, the first of those turns Cancel into Discard changes?, and a second press closes the box. A stop change has already landed, so it does not ask.
+
+Like every modal view it is the shared modal's fixed box: centered, moved by its title bar, with no resize, minimize or maximize. On a short screen its body scrolls. It imports `styles/game/elevator-schedule.css`.
+
+## What the game gives it
+
+The dialog holds no rules. Every answer comes from the game through its context (`ScheduleDialogCtx` in `windows/elevatorSchedule/scheduleState`, its shapes in `windows/elevatorSchedule/scheduleTypes`):
+
+| Field                                         | What it is                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`, `cars`, `bottom`, `top`, `isExpress` | the shaft: its name and span, its car count, and whether it is an express                                                                                                                                                                                                                                                                  |
+| `ux`                                          | which helpers to show, from the game's rules (`scheduleDialogUX` in `windows/elevatorSchedule/scheduleRules`, which reads `scheduleAssist`)                                                                                                                                                                                                |
+| `limits`                                      | the ranges the controls keep to (`ScheduleLimits`): the hours in the day, the highest Waiting Car Response, the longest departure, the departure stepper's step and a new shaft's departure. The Verticopolis engine publishes all but the hours and the step in its catalog's `rules.elevatorSchedule`, and the hours as `SCHEDULE_HOURS` |
+| `stops`                                       | the live stops (`ScheduleStopsPort`): the rows the game reads now, and the three stop changes it makes. The dialog reads the rows again after each one                                                                                                                                                                                     |
+| `expressRule`                                 | for an express whose stops follow a rule of the game's (a Classic express, say), the game's words for it: the caption over the grid and the tooltip on a floor the express passes. Left out, the dialog describes an express that stops at its lobbies                                                                                     |
+| `autoTune`, `facts`, `preset`                 | the game's Auto-tune proposal, its advice and staging facts, and a preset's rows and homes, each asked for the working copy and the day tab on screen                                                                                                                                                                                      |
+| `current`, `origins`, `initialWeekend`        | the shaft's schedule now, where its riders board, and which day tab to open on                                                                                                                                                                                                                                                             |
+| `announce`                                    | where the dialog's spoken lines go, such as "Floor 7 skipped."                                                                                                                                                                                                                                                                             |
+
+The callbacks' `apply` gets the working schedule when the player presses OK. The samples above make every answer up on this page.
