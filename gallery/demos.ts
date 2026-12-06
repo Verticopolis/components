@@ -21,6 +21,7 @@ import { ICON_NAMES, iconTemplate, type IconName } from "../lib/ui/icons.js";
 import { GALLERY_HOUR, roomCells, type RoomCell } from "./rooms.js";
 import { paintScene, sceneSize, type Scene } from "./scene.js";
 import { elevatorScenes, lobbyScenes, stairScenes } from "./scenes.js";
+import { elevatorScheduleDemo } from "./elevatorSchedule.js";
 import { soundBoard } from "./sounds.js";
 import { canvasTemplate, figure } from "./canvas.js";
 import { ROOM_MANUAL, manualLink } from "./manual.js";
@@ -172,6 +173,7 @@ export const DEMOS = {
   "alert-cards": shows(alertCards),
   appearance: shows(appearanceDemo),
   "file-dialog": shows(fileDialogDemo),
+  "elevator-schedule": shows(elevatorScheduleDemo),
   "scenario-list": shows(scenarioListDemo),
   "title-screen": shows(titleScreenDemo),
   fireworks: shows(fireworksDemo),

@@ -1,6 +1,5 @@
 /**
- * Message boxes: sample boxes (`messageBoxView` from `windows/messageBox`,
- * and the elevator Schedule dialog from `windows/elevatorSchedule`)
+ * Message boxes: sample boxes (`messageBoxView` from `windows/messageBox`)
  * opened in the package's one modal dialog (`ModalShell` from
  * `windows/uiModal`). The box blocks the page under its
  * backdrop until it is answered, as a 1995 message box did; Esc, the ✕ and a
@@ -11,7 +10,6 @@ import { html, type TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
 import { ModalShell, type ModalView } from "../lib/ui/uiModal.js";
 import { messageBoxView } from "../lib/ui/messageBox.js";
-import { openElevatorSchedule } from "./elevatorSchedule.js";
 
 /** The sample boxes, each opened by its own button. */
 interface Sample {
@@ -81,7 +79,6 @@ export function messageBoxes(): TemplateResult {
   };
   return html`<div class="g-row">
       ${SAMPLES.map((s) => html`<button type="button" class="btn" @click=${() => open(s)}>${s.button}</button>`)}
-      <button type="button" class="btn" @click=${() => shell && openElevatorSchedule(shell)}>Elevator schedule…</button>
     </div>
     <dialog id="modal" ${ref(made)}></dialog>`;
 }
