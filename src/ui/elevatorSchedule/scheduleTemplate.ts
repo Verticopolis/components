@@ -165,11 +165,10 @@ function steppersTemplate(ctx: SchedCtx, state: SchedState, h: SchedHandlers): T
 
 /** The express caption: its fixed policy, naming the basements when the span
  *  reaches them (an express stops at every basement floor it passes), and
- *  offering the toggle only when a basement row has one. A Classic express
- *  states the original's rule instead. */
+ *  offering the toggle only when a basement row has one. An express with a
+ *  rule of the game's states the game's words instead. */
 function expressCaption(ctx: SchedCtx, floors: readonly FloorRow[]): string {
-  if (ctx.classicExpress)
-    return "Stops at the ground floor, every 15th floor and every basement; any of those stops can be turned off";
+  if (ctx.expressRule) return ctx.expressRule.caption;
   if (!floors.some((f) => isBasementFloor(f.floor))) return "Serves all lobbies and sky lobbies";
   return floors.some((f) => isBasementFloor(f.floor) && f.toggles)
     ? "Stops at every lobby and basement floor; a basement stop can be turned off"
@@ -190,9 +189,7 @@ function serveCellTemplate(ctx: SchedCtx, f: FloorRow, h: SchedHandlers): Templa
   if (f.served && f.lobby) {
     return html`<span class="es-cell-serve es-always" title="An express always stops at its lobbies">✓</span>`;
   }
-  const passes = ctx.classicExpress
-    ? "An express stops only at the ground floor, every 15th floor and the basements"
-    : "An express stops only at lobbies above ground";
+  const passes = ctx.expressRule?.passes ?? "An express stops only at lobbies above ground";
   return html`<span class="es-cell-serve" title="${passes}"></span>`;
 }
 

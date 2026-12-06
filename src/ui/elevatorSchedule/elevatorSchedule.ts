@@ -138,7 +138,7 @@ export function showElevatorScheduleDialog(
     title: ctx.title,
     ux: ctx.ux,
     isExpress: ctx.isExpress,
-    classicExpress: ctx.classicExpress,
+    expressRule: ctx.expressRule,
     cars: ctx.cars,
     limits: ctx.limits,
     hasMeasured: dayWarmed(),

@@ -235,6 +235,25 @@ describe("press and hold", () => {
     expect(q(".es-spread .es-val")?.textContent).toBe("2");
   });
 
+  it("lets a keyboard click step after a hold that ended without a click", () => {
+    vi.useFakeTimers();
+    open({ ux: CLASSIC_UX });
+    const raise = stepper("raise");
+    for (const end of ["pointerleave", "pointercancel"]) {
+      const before = Number(q(".es-spread .es-val")?.textContent);
+      pointer(raise, "pointerdown");
+      vi.advanceTimersByTime(400 + 150 * 2);
+      expect(Number(q(".es-spread .es-val")?.textContent)).toBe(before + 2);
+      pointer(raise, end);
+      vi.runOnlyPendingTimers();
+      // Enter or Space on the focused button clicks it with no pointer events.
+      const key = new MouseEvent("click", { bubbles: true, cancelable: true });
+      raise.dispatchEvent(key);
+      expect(key.defaultPrevented).toBe(false);
+      expect(Number(q(".es-spread .es-val")?.textContent)).toBe(before + 3);
+    }
+  });
+
   it("stops repeating once the dialog is closed", () => {
     vi.useFakeTimers();
     const { ctx } = open({ ux: CLASSIC_UX });

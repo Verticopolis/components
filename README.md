@@ -303,8 +303,9 @@ bundle to one copy of each.
   Auto check box and the advice line. The game gives every answer through
   the context (`ScheduleDialogCtx` in `windows/elevatorSchedule/scheduleState`,
   its shapes in `windows/elevatorSchedule/scheduleTypes`): its live stops,
-  which apply at once, its Auto-tune, facts and preset answers, and the
-  ranges its controls keep to. OK hands the schedule to `apply`; Cancel, Esc,
+  which apply at once, its Auto-tune, facts and preset answers, the
+  ranges its controls keep to, and the words for an express whose stops
+  follow a rule of the game's (`expressRule`). OK hands the schedule to `apply`; Cancel, Esc,
   the ✕ and a click outside ask once before discarding changes. Like every
   modal view it is the shared modal's fixed box: centered, moved by its
   title bar, with no resize, minimize or maximize; its body scrolls on a

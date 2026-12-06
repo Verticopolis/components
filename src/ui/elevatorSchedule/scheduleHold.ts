@@ -48,9 +48,18 @@ export function holdStart(fire: () => void): (e: PointerEvent) => void {
   };
 }
 
-/** Pointerup, pointercancel or pointerleave: stop repeating. */
+/** Pointerup, pointercancel or pointerleave: stop repeating. The hold stays
+ *  for the click that may follow in the same turn (a touch fires it even after
+ *  pointerleave), then goes, so a later keyboard click on the button steps. */
 export function holdEnd(e: Event): void {
-  if (e.currentTarget) stopTimers(holds.get(e.currentTarget));
+  const btn = e.currentTarget;
+  if (!btn) return;
+  const hold = holds.get(btn);
+  if (!hold) return;
+  stopTimers(hold);
+  setTimeout(() => {
+    if (holds.get(btn) === hold) holds.delete(btn);
+  }, 0);
 }
 
 /** Click: one step for a short press; nothing after a hold that repeated. */

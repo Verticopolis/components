@@ -31,12 +31,20 @@ export interface ScheduleStopsPort {
   allStops(): Promise<void>;
 }
 
+/** How the game words an express's stop rule. */
+export interface ExpressRuleWords {
+  /** The caption over the floors grid. */
+  caption: string;
+  /** The tooltip on a floor the express passes. */
+  passes: string;
+}
+
 export interface ScheduleDialogCtx {
   title: string;
   ux: ElevatorScheduleUX;
   isExpress: boolean;
-  /** See {@link SchedCtx.classicExpress}. */
-  classicExpress?: boolean;
+  /** See {@link SchedCtx.expressRule}. */
+  expressRule?: ExpressRuleWords;
   cars: number;
   /** The ranges the controls keep to. */
   limits: ScheduleLimits;
@@ -73,9 +81,10 @@ export interface SchedCtx {
   title: string;
   ux: ElevatorScheduleUX;
   isExpress: boolean;
-  /** A Classic express: it stops at the ground floor, every 15th floor and
-   *  every basement, and each of those stops can be turned off. */
-  classicExpress?: boolean;
+  /** The game's own words for an express whose stops follow a rule of the
+   *  game's (a Classic express, say); left out, the dialog describes an
+   *  express that stops at its lobbies. */
+  expressRule?: ExpressRuleWords;
   cars: number;
   /** The ranges the controls keep to, from the game. */
   limits: ScheduleLimits;

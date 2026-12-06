@@ -275,7 +275,7 @@ describe("elevatorScheduleTemplate: floors grid (the fold-in surface)", () => {
     expect(frag.querySelector(".es-grid input[type=checkbox]")).toBeNull();
   });
 
-  it("a Classic express toggles every floor the game allows and states the original's rule", () => {
+  it("an express with the game's own rule toggles every floor the game allows and states the game's words", () => {
     const onServe = vi.fn();
     const floors = [
       { floor: 19, served: false, lobby: false, endpoint: true, toggles: false },
@@ -285,12 +285,18 @@ describe("elevatorScheduleTemplate: floors grid (the fold-in surface)", () => {
       { floor: 0, served: false, lobby: false, endpoint: true, toggles: true },
     ];
     const frag = renderToFragment(
-      elevatorScheduleTemplate(ctx({ isExpress: true, classicExpress: true }), state({ floors }), { ...noop, onServe }),
+      elevatorScheduleTemplate(
+        ctx({ isExpress: true, expressRule: { caption: "The game's caption", passes: "The game's passed floor" } }),
+        state({ floors }),
+        { ...noop, onServe },
+      ),
     );
     const caption = Array.from(frag.querySelectorAll(".es-hint")).map((p) => p.textContent);
-    expect(caption).toContain(
-      "Stops at the ground floor, every 15th floor and every basement; any of those stops can be turned off",
+    expect(caption).toContain("The game's caption");
+    const passed = Array.from(frag.querySelectorAll(".es-grid .es-cell-serve[title]")).map((c) =>
+      c.getAttribute("title"),
     );
+    expect(passed).toContain("The game's passed floor");
     const boxes = Array.from(frag.querySelectorAll<HTMLInputElement>(".es-grid input[type=checkbox]"));
     expect(boxes.map((b) => b.getAttribute("aria-label"))).toEqual([
       "Serve floor 15",
