@@ -57,6 +57,26 @@ describe("the map's View dropdown", () => {
     expect(picker.selected).toBe("edit");
   });
 
+  it("takes a choice from the game's own controls once, and only a view it lists", () => {
+    const chosen: MapViewId[] = [];
+    const host = document.createElement("div");
+    document.body.append(host);
+    const picker: MapViewPicker = new MapViewPicker(
+      (v) => {
+        chosen.push(v);
+        render(picker.template(), host);
+      },
+      MAP_VIEWS.filter((v) => v.id !== "hotel"),
+    );
+    render(picker.template(), host);
+    picker.choose("traffic");
+    picker.choose("traffic");
+    picker.choose("hotel");
+    expect(chosen).toEqual(["traffic"]);
+    expect(picker.selected).toBe("traffic");
+    expect(picker.select!.value).toBe("traffic");
+  });
+
   it("tells the window once per change of view", () => {
     const { picker, chosen } = build();
     choose(picker, "traffic");

@@ -116,6 +116,29 @@ describe("the map's views in the window", () => {
   });
 });
 
+describe("choosing a view from the game's own controls", () => {
+  it("shows its legend and selects it in the dropdown, as a choice there does", () => {
+    const { v } = mounted();
+    const select = document.getElementById(MAP_PICKER_DOM.select) as HTMLSelectElement;
+    const focused = document.activeElement;
+    v.choose("traffic");
+    expect(v.selected).toBe("traffic");
+    expect(select.value).toBe("traffic");
+    const shown = [...document.querySelectorAll<HTMLElement>(".overview-map-legend")].filter((l) => !l.hidden);
+    expect(shown.map((l) => l.dataset.view)).toEqual(["traffic"]);
+    expect(document.activeElement).toBe(focused);
+  });
+
+  it("repaints once for the new view, and not again for the same one", () => {
+    const { v } = mounted();
+    expect(v.due(layout, false)).toBe(false);
+    v.choose("hotel");
+    expect(v.due(layout, false)).toBe(true);
+    v.choose("hotel");
+    expect(v.due(layout, false)).toBe(false);
+  });
+});
+
 describe("the Edit view", () => {
   it("adds nothing to a frame and never reads the rooms or the clock", () => {
     const { v, deps } = mounted();

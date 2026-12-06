@@ -88,6 +88,16 @@ export class MapViewPicker {
     return this.selectedView;
   }
 
+  /** Choose `view` from the game's own controls (a button outside the
+   *  window), and tell the window as a choice in the dropdown does. Nothing
+   *  happens when it is already chosen, or is not one of these views. Focus
+   *  stays where it is. */
+  choose(view: MapViewId): void {
+    if (view === this.selectedView || !this.views.some((entry) => entry.id === view)) return;
+    this.selectedView = view;
+    this.onSelect(view);
+  }
+
   private changed(): void {
     const select = this.selectEl;
     if (!select) return;
