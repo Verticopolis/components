@@ -1,5 +1,6 @@
 import * as ex from "excalibur";
-import { drawPerson, LOOKS } from "../pixelSprites/people";
+import { drawPerson } from "../pixelSprites/people";
+import { LOOKS } from "../pixelSprites/cast";
 import { figureOf } from "./crowdLook";
 
 /** Every moving figure bakes into one canvas size, so the actor's footprint

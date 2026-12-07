@@ -5,10 +5,6 @@
  * evening (lit) frames first and the daytime (flat) frames after a gap.
  */
 import {
-  CAST,
-  LOOK,
-  LOOKS,
-  STAFF_LOOK,
   WALK_FRAMES,
   drawPerson,
   walkFrame,
@@ -19,6 +15,7 @@ import {
   type Mood,
   type Pose,
 } from "../lib/render/pixelSprites/people.js";
+import { CAST, LOOK, LOOKS, STAFF_LOOK } from "../lib/render/pixelSprites/cast.js";
 import { personHiVis, personSeated, personStanding, personWalker, sleeper } from "../lib/render/pixelSprites/common.js";
 import { html, nothing, type TemplateResult } from "lit-html";
 import { canvasTemplate, figure, type Paint } from "./canvas.js";
@@ -98,6 +95,10 @@ const HAIR: Record<HairStyle, string> = {
   guardCap: "a guard's cap",
   beanie: "a beanie",
   hardhat: "a hard hat",
+  fedora: "a fedora",
+  bowler: "a bowler",
+  cloche: "a cloche",
+  newsboy: "a newsboy cap",
 };
 
 const CARRY: Record<Carry, string> = {
@@ -110,6 +111,7 @@ const CARRY: Record<Carry, string> = {
   flashlight: "a flashlight",
   vacuum: "a vacuum",
   sack: "a sack",
+  newspaper: "a newspaper",
 };
 
 const TOP: Record<Look["topKind"], string> = {

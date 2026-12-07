@@ -147,6 +147,29 @@ Each tower's catalog and rules are set with
 catalog with a kind this build has no art for, and `presentation/clockOf`
 words the header's date and the clock for the panels.
 
+### A game's own room art and cast
+
+A game can draw its rooms from its own image sheet and dress the crowd in its
+own clothes, without forking the painters:
+
+- `render/roomSheet`'s `setRoomSheet(sheet)` registers a `RoomSheet`: decoded
+  pages and a `room(unit, scene)` function that answers a settled room's
+  picture (a base rect, layers over it such as people, and whether to mirror
+  it or repeat it across a lobby), `undefined` for a room it leaves to the
+  procedural painters, or `null` for a room it should cover but has no frame
+  for, which draws magenta stripes and logs an error. Rects use the atlas
+  archive's `AtlasRect` and `Placed`. A room repaints only when its
+  signature changes, so `room` reads only the signature's inputs: the unit's
+  kind, state, width, occupants, `outForMeal` and subtype, and the scene's
+  lights, opening hours, late-night bit and a layout `pick` fixed by the
+  room's spot. With nothing registered the renderer draws exactly as before.
+- `render/pixelSprites/cast`'s `setCast({ civilians, staff })` dresses every
+  figure the scene draws (the ten civilians, the staff roles and the
+  housekeeping crew, who keep their faces), and `setCast(null)` puts the
+  default cast back. Set it before the scene is built. A look may wear a
+  `fedora`, `bowler`, `cloche` or `newsboy` hat in its `hat` color, a
+  `longSkirt`, a `coat` or an `apron`, and carry a `newspaper`.
+
 ### Styles
 
 The whole game look is one import, which pulls in the tokens, the shared

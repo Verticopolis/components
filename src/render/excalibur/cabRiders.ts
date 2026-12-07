@@ -1,5 +1,5 @@
 import type { RenderPerson, RenderTransport } from "../renderModel";
-import { CAST } from "../pixelSprites/people";
+import { CAST } from "../pixelSprites/cast";
 import { ridingHidden } from "./crowdFigure";
 import { figureKey, IMPATIENT_SHARE } from "./crowdLook";
 

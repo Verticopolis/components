@@ -1,4 +1,5 @@
-import { LOOKS, walkFrame, type Mood, type Pose } from "../pixelSprites/people";
+import { walkFrame, type Mood, type Pose } from "../pixelSprites/people";
+import { LOOKS } from "../pixelSprites/cast";
 import { SNAP_FLOORS as CAR_SNAP_FLOORS } from "../carMotion";
 
 /**

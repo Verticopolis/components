@@ -1,6 +1,6 @@
 import { towerCatalog } from "../towerSource";
 import * as ex from "excalibur";
-import { castIndex } from "../pixelSprites/people";
+import { castIndex } from "../pixelSprites/cast";
 import { FIGURE_ANCHOR, FIGURE_H, FIGURE_W } from "./peopleGfx";
 import { Z } from "../depthPlanes";
 import { coveredUpperStories, lotCovered, trafficLots } from "./towerCrowdLayout";

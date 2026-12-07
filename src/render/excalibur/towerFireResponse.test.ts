@@ -1,7 +1,7 @@
 import type { RenderFireResponse } from "../renderModel";
 import { describe, expect, it, vi } from "vitest";
 import { FLOOR } from "../scale";
-import { STAFF_LOOK } from "../pixelSprites/people";
+import { STAFF_LOOK } from "../pixelSprites/cast";
 import {
   HELICOPTER_APPROACH_FLOORS,
   HELICOPTER_APPROACH_TILES,

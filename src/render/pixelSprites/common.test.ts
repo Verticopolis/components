@@ -18,7 +18,8 @@ import {
   sleeper,
   type PersonBuild,
 } from "./common";
-import { CAST, castIndex, drawPerson } from "./people";
+import { drawPerson } from "./people";
+import { CAST, castIndex } from "./cast";
 
 /**
  * Gap-fill coverage for the pixelSprites/common draw helpers that the broader

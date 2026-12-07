@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { castIndex, drawPerson, LOOKS } from "../pixelSprites/people";
+import { drawPerson } from "../pixelSprites/people";
+import { castIndex, LOOKS } from "../pixelSprites/cast";
 import { drawCar } from "../sprites/transport";
 import { FLOOR } from "../scale";
 import { canvasCabParts, paintRider, RIDER_FOOT, RIDER_X } from "./cabParts";

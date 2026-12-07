@@ -15,7 +15,8 @@
  *  - {@link drawVipLimo}: the VIP's limousine, arriving at the lobby for a review.
  */
 
-import { drawPerson, STAFF_LOOK } from "../pixelSprites/people";
+import { drawPerson } from "../pixelSprites/people";
+import { STAFF_LOOK } from "../pixelSprites/cast";
 
 /** One reindeer facing right: body, head, antlers, legs, a red nose. */
 function drawReindeer(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
