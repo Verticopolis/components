@@ -1,7 +1,7 @@
 import type { RenderPerson, RenderTransport } from "../renderModel";
 import { isElevatorKind } from "../../presentation/viewKinds";
 import { Z } from "../depthPlanes";
-import { castIndex, crewIndex } from "../pixelSprites/people";
+import { castIndex, crewIndex } from "../pixelSprites/cast";
 import { TILE } from "../scale";
 import {
   beatFrame,

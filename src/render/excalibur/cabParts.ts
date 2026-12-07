@@ -1,5 +1,6 @@
 import type { FacilityKind } from "../renderModel";
-import { drawPerson, LOOKS } from "../pixelSprites/people";
+import { drawPerson } from "../pixelSprites/people";
+import { LOOKS } from "../pixelSprites/cast";
 import { drawCarBack, drawCarFront } from "../sprites/transport";
 import type { CarArrow } from "../carIndicator";
 import { FLOOR } from "../scale";

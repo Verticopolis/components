@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { carIndicator, type CarIndicator } from "../carIndicator";
-import { castIndex } from "../pixelSprites/people";
+import { castIndex } from "../pixelSprites/cast";
 import { cabRiderX } from "../sprites/transport";
 import { FLOOR } from "../scale";
 import { CabGraphic, cabWant, carKey, IDLE_CAR, type CabGfxEntry } from "./cabGraphics";

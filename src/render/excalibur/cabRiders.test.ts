@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAST, castIndex } from "../pixelSprites/people";
+import { CAST, castIndex } from "../pixelSprites/cast";
 import {
   cabLoad,
   cabRidersOf,

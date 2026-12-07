@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { rasterCtx } from "../../../tests/originSeedsHarness";
-import { castIndex } from "../../pixelSprites/people";
+import { castIndex } from "../../pixelSprites/cast";
 import { FLOOR, TILE } from "../../scale";
 import { drawMedical } from "./service";
 

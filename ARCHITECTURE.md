@@ -157,6 +157,19 @@ sheet with a manifest, for a frontend that would rather load images; each
 release carries the baked atlas. [docs/atlas.md](docs/atlas.md) covers the
 archive, the manifest, depth layers and how it is checked.
 
+A game may register its own room sheet (`render/roomSheet`): every settled
+room asks it first, inside the same region bake, and a room it does not
+claim falls through to the painters. A game may also dress the crowd in its
+own cast (`render/pixelSprites/cast`'s `setCast`). With neither set, the
+scene draws exactly what it drew before.
+
+```mermaid
+flowchart LR
+    Unit["a settled room<br/>(region bake)"] --> Ask{"room sheet<br/>registered and claims it?"}
+    Ask -->|yes| Sheet["drawImage from the game's pages<br/>(placeholder if the frame is missing)"]
+    Ask -->|no| Painters["procedural painters"]
+```
+
 ```mermaid
 flowchart LR
     Cat["a render catalog<br/>(fixture or a game's own)"] --> Paint["pixelSprites/ · sprites/<br/>procedural painters"]

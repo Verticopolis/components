@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  CAST,
-  crewIndex,
-  drawPerson,
-  LOOK,
-  LOOKS,
-  MOOD_TOP,
-  outfitColors,
-  walkFrame,
-  WALK_FRAMES,
-  type Pose,
-} from "./people";
+import { drawPerson, MOOD_TOP, walkFrame, WALK_FRAMES, type Pose } from "./people";
+import { CAST, crewIndex, LOOK, LOOKS, outfitColors } from "./cast";
 import { RESERVED_COLORS } from "./common";
 import { POSES, MOODS } from "../excalibur/crowdLook";
 import { FIGURE_FOOT, FIGURE_H, FIGURE_W } from "../excalibur/peopleGfx";

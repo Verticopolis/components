@@ -1,6 +1,7 @@
 import type { RenderUnit } from "../renderModel";
 import { hasBusinessHours, isOpenAt } from "../../presentation/viewKinds";
 import { LATE_NIGHT_KINDS, isLateHour } from "../lateNight";
+import { roomSheetGeneration } from "../roomSheet";
 
 /** The scene inputs a settled room's bake reads beyond the unit itself. */
 export interface RoomSigScene {
@@ -55,5 +56,9 @@ export function roomSignature(u: RenderUnit, s: RoomSigScene): string {
   // `subtype` is in the key because retail variants draw differently and the
   // inspector's "Change variety" action swaps it at runtime; without it the
   // reroll would not repaint until another signature bit flips.
-  return `${u.state}:${s.lit ? 1 : 0}:${u.width}:${u.occupants}:${u.outForMeal ?? 0}:${u.subtype ?? ""}:${open}${lateNight}${dead}${liveBits}`;
+  // A game's room sheet changing repaints every room (absent while none was
+  // ever registered, so the web's signatures are unchanged).
+  const gen = roomSheetGeneration();
+  const sheet = gen ? `:g${gen}` : "";
+  return `${u.state}:${s.lit ? 1 : 0}:${u.width}:${u.occupants}:${u.outForMeal ?? 0}:${u.subtype ?? ""}:${open}${lateNight}${dead}${liveBits}${sheet}`;
 }

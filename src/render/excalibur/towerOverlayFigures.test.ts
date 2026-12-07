@@ -3,7 +3,7 @@ import { ON_THE_ESCAPE } from "./guardPosition";
 import { FLOOR } from "../scale";
 import { TEST_ZOOM } from "../../tests/renderRules";
 import { drawSearchGuard, drawThief, FIGURE_HEIGHT } from "../sprites/events";
-import { STAFF_LOOK } from "../pixelSprites/people";
+import { STAFF_LOOK } from "../pixelSprites/cast";
 import { drawOverlay, floorFigureScale, floorRoomSpan } from "./towerOverlay";
 import { guardPosition } from "./guardPosition";
 

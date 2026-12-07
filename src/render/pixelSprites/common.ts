@@ -1,6 +1,7 @@
 import type { FacilityKind, RenderUnit } from "../renderModel";
 import { viewWorld } from "../../presentation/viewWorld";
-import { CAST, castIndex, drawPerson, type Dims } from "./people";
+import { drawPerson, type Dims } from "./people";
+import { CAST, castIndex } from "./cast";
 
 /**
  * Shared primitives for the dollhouse room art: the signature palette, the

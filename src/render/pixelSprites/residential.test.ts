@@ -2,7 +2,7 @@ import type { RenderUnit } from "../renderModel";
 import { describe, it, expect } from "vitest";
 import { drawRoom } from "../pixelSprites";
 import { geoVariant, RESERVED_COLORS, type RoomCtx } from "./common";
-import { CAST, castIndex } from "./people";
+import { CAST, castIndex } from "./cast";
 import { FLOOR, TILE } from "../scale";
 import {
   APARTMENT_WALLS,

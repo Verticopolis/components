@@ -13,15 +13,34 @@
  *
  * The mood colors stay on the top: amber for impatient and the reserved
  * stress red for fed up, so a waiting crowd still reads at a glance. No outfit
- * uses either color (`people.test.ts` keeps them apart).
+ * uses either color (`people.test.ts` keeps them apart). The cast itself is in
+ * `cast.ts`, the hair, hats and carried things in `personParts.ts`.
  *
  * Everything draws at integer pixels with `fillRect`, like `personFigure`.
  */
 
+import { drawCarry, drawHair, GOLD, shade } from "./personParts";
+
 export type HairStyle =
-  "short" | "crop" | "long" | "bob" | "bun" | "curly" | "bald" | "cap" | "guardCap" | "beanie" | "hardhat";
+  | "short"
+  | "crop"
+  | "long"
+  | "bob"
+  | "bun"
+  | "curly"
+  | "bald"
+  | "cap"
+  | "guardCap"
+  | "beanie"
+  | "hardhat"
+  // Hats a cast may wear over the hair (in the look's `hat` color).
+  | "fedora"
+  | "bowler"
+  | "cloche"
+  | "newsboy";
 export type TopKind = "suit" | "blouse" | "tee" | "sweater" | "uniform";
-export type Carry = "none" | "briefcase" | "bag" | "suitcase" | "coffee" | "cart" | "flashlight" | "vacuum" | "sack";
+export type Carry =
+  "none" | "briefcase" | "bag" | "suitcase" | "coffee" | "cart" | "flashlight" | "vacuum" | "sack" | "newspaper";
 export type Build = "slim" | "average" | "broad";
 export type Height = "short" | "average" | "tall";
 
@@ -42,6 +61,16 @@ export interface Look {
   readonly tie?: string;
   readonly hiVis?: boolean;
   readonly badge?: boolean;
+  /** The hat's color, for a hat hair style. */
+  readonly hat?: string;
+  /** The hat's band (a fedora's ribbon, a cloche's trim). */
+  readonly hatBand?: string;
+  /** A skirt to mid-calf instead of the knee. */
+  readonly longSkirt?: boolean;
+  /** An overcoat over the top: the top's color hangs over the legs. */
+  readonly coat?: boolean;
+  /** A white apron over a uniform. */
+  readonly apron?: boolean;
 }
 
 /** What the arms (and sometimes the whole body) are doing. */
@@ -100,23 +129,7 @@ export const HAIR_COLORS = {
 } as const;
 
 const EYE = "#2A2228";
-/** The ink the shared sprites use for wheels and suitcase feet (`INK`). */
-const INK = "#2A2E38";
-
-/** A color `amt` lighter (or darker, when negative) on every channel, as
- *  #RRGGBB so the lit look can shade an already-shaded color. A color that is
- *  not #RRGGBB comes back unchanged. */
-function shade(hex: string, amt: number): string {
-  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return hex;
-  const n = parseInt(hex.slice(1), 16);
-  const c = (v: number) =>
-    Math.max(0, Math.min(255, v + amt))
-      .toString(16)
-      .padStart(2, "0");
-  return `#${c((n >> 16) & 255)}${c((n >> 8) & 255)}${c(n & 255)}`;
-}
 const SHIRT_WHITE = "#EDEBE6";
-const GOLD = "#C9A24B";
 
 /** How many walk frames each look has: the flat look keeps 1994's two. */
 export const WALK_FRAMES = { flat: 2, lit: 4 } as const;
@@ -128,245 +141,6 @@ export function walkFrame(lit: boolean, step: number): number {
   const n = lit ? WALK_FRAMES.lit : WALK_FRAMES.flat;
   const i = ((step % n) + n) % n;
   return lit ? i : FLAT_FRAMES[i];
-}
-
-/** The civilian cast. Index 0 to 9 are drawn for tenants and visitors. */
-export const CAST: readonly Look[] = [
-  {
-    skin: SKIN_TONES[1],
-    hair: HAIR_COLORS.brown,
-    hairStyle: "short",
-    top: "#3E4654",
-    topKind: "suit",
-    bottom: "#3E4654",
-    shoe: "#1E1A1A",
-    build: "average",
-    height: "tall",
-    carry: "briefcase",
-    tie: "#B03A3A",
-  },
-  {
-    skin: SKIN_TONES[3],
-    hair: HAIR_COLORS.black,
-    hairStyle: "bun",
-    top: "#E8E2D6",
-    topKind: "blouse",
-    bottom: "#5A6E8C",
-    skirt: true,
-    shoe: "#2A2E38",
-    build: "slim",
-    height: "average",
-    carry: "coffee",
-  },
-  {
-    skin: SKIN_TONES[5],
-    hair: HAIR_COLORS.black,
-    hairStyle: "crop",
-    top: "#5A6E8C",
-    topKind: "suit",
-    bottom: "#3E4654",
-    shoe: "#1E1A1A",
-    build: "broad",
-    height: "tall",
-    carry: "none",
-    tie: "#3F6E8C",
-  },
-  {
-    skin: SKIN_TONES[0],
-    hair: HAIR_COLORS.red,
-    hairStyle: "long",
-    top: "#3F8C84",
-    topKind: "tee",
-    bottom: "#3E5A8A",
-    shoe: "#E8E4DA",
-    build: "slim",
-    height: "average",
-    carry: "none",
-  },
-  {
-    skin: SKIN_TONES[2],
-    hair: HAIR_COLORS.gray,
-    hairStyle: "bald",
-    top: "#6E5A4A",
-    topKind: "sweater",
-    bottom: "#5A5048",
-    shoe: "#3A2E28",
-    build: "broad",
-    height: "short",
-    carry: "none",
-  },
-  {
-    skin: SKIN_TONES[4],
-    hair: HAIR_COLORS.black,
-    hairStyle: "curly",
-    top: "#D8B05A",
-    topKind: "tee",
-    bottom: "#3E5A8A",
-    shoe: "#E8E4DA",
-    build: "average",
-    height: "average",
-    carry: "bag",
-    carryColor: "#E8E4DA",
-  },
-  {
-    skin: SKIN_TONES[1],
-    hair: HAIR_COLORS.blonde,
-    hairStyle: "bob",
-    top: "#9A5FB0",
-    topKind: "tee",
-    bottom: "#3E4654",
-    shoe: "#2A2E38",
-    build: "slim",
-    height: "average",
-    carry: "suitcase",
-  },
-  {
-    skin: SKIN_TONES[3],
-    hair: HAIR_COLORS.brown,
-    hairStyle: "cap",
-    top: "#4FA0C8",
-    topKind: "tee",
-    bottom: "#6E5A4A",
-    shoe: "#E8E4DA",
-    build: "average",
-    height: "tall",
-    carry: "suitcase",
-    carryColor: "#6E4A30",
-  },
-  {
-    skin: SKIN_TONES[2],
-    hair: HAIR_COLORS.auburn,
-    hairStyle: "long",
-    top: "#5AA85A",
-    topKind: "blouse",
-    bottom: "#3E4654",
-    skirt: true,
-    shoe: "#3A2E28",
-    build: "slim",
-    height: "short",
-    carry: "bag",
-    carryColor: "#3F8C84",
-  },
-  {
-    skin: SKIN_TONES[5],
-    hair: HAIR_COLORS.black,
-    hairStyle: "short",
-    top: "#C8C0B0",
-    topKind: "tee",
-    bottom: "#2A2E38",
-    shoe: "#E8E4DA",
-    build: "average",
-    height: "average",
-    carry: "coffee",
-  },
-];
-
-/** The staff and the thief. */
-export const STAFF_LOOK = {
-  housekeeper: {
-    skin: SKIN_TONES[4],
-    hair: HAIR_COLORS.black,
-    hairStyle: "bun",
-    top: "#E8E4DA",
-    topKind: "uniform",
-    bottom: "#5A6E8C",
-    shoe: "#2A2E38",
-    build: "average",
-    height: "average",
-    carry: "cart",
-  },
-  security: {
-    skin: SKIN_TONES[2],
-    hair: HAIR_COLORS.brown,
-    hairStyle: "guardCap",
-    top: "#2E3A5A",
-    topKind: "uniform",
-    badge: true,
-    bottom: "#1E2638",
-    shoe: "#1E1A1A",
-    build: "broad",
-    height: "tall",
-    carry: "flashlight",
-  },
-  maintenance: {
-    skin: SKIN_TONES[2],
-    hair: HAIR_COLORS.brown,
-    hairStyle: "hardhat",
-    top: "#3F5A7A",
-    topKind: "uniform",
-    hiVis: true,
-    bottom: "#3E5A8A",
-    shoe: "#3A2E28",
-    build: "broad",
-    height: "tall",
-    carry: "none",
-  },
-  thief: {
-    skin: SKIN_TONES[1],
-    hair: "#1E1A1A",
-    hairStyle: "beanie",
-    top: "#3A3448",
-    topKind: "tee",
-    bottom: "#2A2E38",
-    shoe: "#E8E4DA",
-    build: "slim",
-    height: "average",
-    carry: "sack",
-  },
-} as const satisfies Record<string, Look>;
-
-/** The cast member for a seed, as an index into `LOOKS`. */
-export function castIndex(seed: number): number {
-  return Math.abs(seed) % CAST.length;
-}
-
-/** The housekeeping crew: one uniform, different people, so a crew lined up
- *  for the elevator reads as a crew rather than one figure stamped out. */
-const CREW_FACES: readonly Pick<Look, "skin" | "hair" | "hairStyle" | "build" | "height">[] = [
-  { skin: SKIN_TONES[4], hair: HAIR_COLORS.black, hairStyle: "bun", build: "average", height: "average" },
-  { skin: SKIN_TONES[1], hair: HAIR_COLORS.brown, hairStyle: "short", build: "broad", height: "tall" },
-  { skin: SKIN_TONES[2], hair: HAIR_COLORS.black, hairStyle: "long", build: "slim", height: "short" },
-  { skin: SKIN_TONES[5], hair: HAIR_COLORS.black, hairStyle: "crop", build: "average", height: "tall" },
-  { skin: SKIN_TONES[0], hair: HAIR_COLORS.blonde, hairStyle: "bob", build: "slim", height: "average" },
-  { skin: SKIN_TONES[3], hair: HAIR_COLORS.gray, hairStyle: "curly", build: "broad", height: "short" },
-];
-const CREW = CREW_FACES.map((face) => ({ ...STAFF_LOOK.housekeeper, ...face }));
-
-/** Every look a moving figure can wear: the civilian cast first, then the
- *  housekeeping crew with carts, the same crew with vacuums, and the other
- *  staff, so a figure names its look by one index. */
-export const LOOKS: readonly Look[] = [
-  ...CAST,
-  ...CREW,
-  ...CREW.map((h) => ({ ...h, carry: "vacuum" as const })),
-  STAFF_LOOK.security,
-  STAFF_LOOK.maintenance,
-  STAFF_LOOK.thief,
-];
-
-/** The staff looks' indexes into `LOOKS` (a housekeeper's first crew face). */
-export const LOOK = {
-  housekeeper: CAST.length,
-  housekeeperCleaning: CAST.length + CREW.length,
-  security: CAST.length + 2 * CREW.length,
-  maintenance: CAST.length + 2 * CREW.length + 1,
-  thief: CAST.length + 2 * CREW.length + 2,
-} as const;
-
-/** The housekeeper look for a seed, pushing a cart or, at work, a vacuum. */
-export function crewIndex(seed: number, cleaning: boolean): number {
-  return (cleaning ? LOOK.housekeeperCleaning : LOOK.housekeeper) + (Math.abs(seed) % CREW.length);
-}
-
-/** Every outfit color a look can wear, for the palette guard. */
-export function outfitColors(look: Look): string[] {
-  return [
-    look.top,
-    look.bottom,
-    look.shoe,
-    ...(look.carryColor ? [look.carryColor] : []),
-    ...(look.tie ? [look.tie] : []),
-  ];
 }
 
 const TORSO_W: Record<Build, number> = { slim: 5, average: 6, broad: 7 };
@@ -446,12 +220,19 @@ export function drawPerson(ctx: CanvasRenderingContext2D, x: number, foot: numbe
     px(look.shoe, backLeg, -1, 3, 1);
     px(look.shoe, frontLeg, -1, 3, 1);
     if (look.skirt && legsH >= 6) {
-      px(look.bottom, ox - 1, legTop, W + 2, 3);
-      px(look.bottom, ox, legTop + 3, W, 1);
+      const sk = look.longSkirt ? legsH - 2 : 3;
+      px(look.bottom, ox - 1, legTop, W + 2, sk);
+      px(look.bottom, ox, legTop + sk, W, 1);
       if (lit) {
-        px(hi(look.bottom), ox - 1, legTop, 1, 3);
-        px(lo(look.bottom), ox + W, legTop, 1, 3);
+        px(hi(look.bottom), ox - 1, legTop, 1, sk);
+        px(lo(look.bottom), ox + W, legTop, 1, sk);
       }
+    }
+    if (look.coat) {
+      // The overcoat's skirts, split at the front.
+      const ch = look.skirt ? legsH - 1 : 4;
+      px(top, ox - 1, legTop, W + 2, ch);
+      px(shade(top, -22), ox + Math.floor(W / 2), legTop, 1, ch);
     }
   }
 
@@ -475,6 +256,10 @@ export function drawPerson(ctx: CanvasRenderingContext2D, x: number, foot: numbe
     px(SHIRT_WHITE, mid, tt + 2, 1, 1);
     px(look.tie ?? "#B03A3A", mid, tt + 1, 1, 4);
   } else if (look.topKind === "uniform") {
+    if (look.apron) {
+      px(SHIRT_WHITE, ox + 2, tt + 3, Math.max(1, W - 4), torsoH - 3);
+      if (!seated) px(SHIRT_WHITE, ox + 1, legTop, W - 2, 3);
+    }
     px(shade(top, -40), ox, tt + Math.floor(torsoH / 2), W, 1); // belt line
     if (look.hiVis) px("#F4D24A", ox, tt + 3, W, 1);
     if (look.badge) px(GOLD, ox + 1, tt + 2, 1, 1);
@@ -555,137 +340,4 @@ function strideSwing(frame: number): number {
   if (frame === 0) return 1;
   if (frame === 2) return -1;
   return 0;
-}
-
-type Px = (c: string, dx: number, dy: number, w?: number, h?: number) => void;
-
-function drawCarry(
-  px: Px,
-  look: Look,
-  o: DrawOptions,
-  at: { ox: number; ax: number; tt: number; hand: number; frame: number },
-): void {
-  const { ox, ax, tt, hand } = at;
-  const lit = o.lit;
-  const pose = o.pose ?? "walk";
-  const color = look.carryColor;
-  switch (look.carry) {
-    case "briefcase":
-      px(color ?? "#4A3426", ax, hand, 3, 3);
-      if (lit) px(shade(color ?? "#4A3426", 25), ax, hand, 3, 1);
-      return;
-    case "bag":
-      px(color ?? "#D84A7A", ax, hand, 3, 4);
-      px("#F4F0E8", ax + 1, hand - 1, 1, 1);
-      return;
-    case "suitcase":
-      px(color ?? "#3F6E8C", ox - 4, -9, 3, 8);
-      px(INK, ox - 4, -1, 1, 1);
-      px(INK, ox - 2, -1, 1, 1);
-      px("#8A8A8A", ox - 3, -11, 1, 2);
-      return;
-    case "coffee":
-      px("#F4F0E8", ax, hand - 1, 2, 2);
-      px("#6E4A30", ax, hand - 1, 2, 1);
-      return;
-    case "cart": {
-      if (pose === "bend" || pose === "stand") return; // parked while making a bed
-      const cx = ax + 4;
-      px("#8A8E96", cx, -2, 7, 1);
-      px("#5A6E8C", cx, -8, 7, 6);
-      px("#E8E4DA", cx + 1, -7, 2, 2);
-      px("#4FA0C8", cx + 4, -7, 2, 3);
-      px(INK, cx, -1, 1, 1);
-      px(INK, cx + 6, -1, 1, 1);
-      px("#8A8E96", ax + 2, tt + 3, 2, 1);
-      if (lit) px(shade("#5A6E8C", 30), cx, -8, 7, 1);
-      return;
-    }
-    case "vacuum": {
-      const vx = ax + 2;
-      px("#3A3E48", vx, tt + 3, 1, 1);
-      px("#3A3E48", vx + 1, tt + 4, 1, 3);
-      px("#3A3E48", vx + 2, tt + 7, 1, -tt - 9);
-      px("#B03A6A", vx + 1, -8, 3, 5);
-      px(INK, vx + 1, -3, 5, 2);
-      if (at.frame % 2 === 0) {
-        px("rgba(200,190,170,0.6)", vx + 6, -2, 1, 1); // a puff of dust
-        px("rgba(200,190,170,0.6)", vx + 7, -3, 1, 1);
-      }
-      return;
-    }
-    case "flashlight":
-      px("#3A3E48", ax, hand - 1, 2, 1);
-      return;
-    case "sack":
-      px("#8A6A3A", ox - 4, tt - 1, 4, 6);
-      px("#6E5230", ox - 4, tt + 4, 4, 1);
-      px("#E8C77A", ox - 3, tt, 1, 1);
-      return;
-    case "none":
-      return;
-  }
-}
-
-function drawHair(px: Px, look: Look, hx: number, ht: number, lit: boolean): void {
-  const H = look.hair;
-  switch (look.hairStyle) {
-    case "short":
-      px(H, hx + 1, ht, 3, 2);
-      px(H, hx + 1, ht - 1, 3, 1);
-      px(H, hx, ht + 1, 1, 3);
-      break;
-    case "crop":
-      px(H, hx + 1, ht, 3, 1);
-      px(H, hx, ht + 1, 4, 1);
-      px(H, hx, ht + 2, 1, 1);
-      break;
-    case "long":
-      px(H, hx, ht - 1, 4, 1);
-      px(H, hx - 1, ht, 5, 2);
-      px(H, hx - 1, ht + 2, 2, 5);
-      px(H, hx + 4, ht + 1, 1, 1);
-      break;
-    case "bob":
-      px(H, hx, ht - 1, 4, 1);
-      px(H, hx - 1, ht, 6, 2);
-      px(H, hx - 1, ht + 2, 2, 3);
-      break;
-    case "bun":
-      px(H, hx - 1, ht - 2, 2, 2);
-      px(H, hx, ht, 5, 1);
-      px(H, hx, ht + 1, 2, 1);
-      px(H, hx - 1, ht + 1, 1, 3);
-      break;
-    case "curly":
-      px(H, hx - 1, ht - 1, 6, 3);
-      px(H, hx - 1, ht + 2, 2, 2);
-      px(H, hx + 1, ht - 2, 1, 1);
-      px(H, hx + 3, ht - 2, 1, 1);
-      break;
-    case "bald":
-      px(H, hx, ht + 2, 1, 2);
-      return;
-    case "cap":
-      px(H, hx, ht - 1, 5, 2);
-      px(H, hx + 4, ht + 1, 2, 1);
-      break;
-    case "guardCap":
-      px("#1E2638", hx - 1, ht, 7, 1);
-      px("#2E3A5A", hx, ht - 2, 5, 2);
-      px(GOLD, hx + 2, ht - 1, 1, 1);
-      px(H, hx, ht + 1, 1, 2);
-      break;
-    case "beanie":
-      px("#1E1A1A", hx - 1, ht - 1, 6, 3);
-      px("#1E1A1A", hx, ht - 2, 4, 1);
-      px("#1E1A1A", hx, ht + 2, 6, 1); // the mask band across the eyes
-      px("#E8E4DA", hx + 3, ht + 2, 1, 1);
-      break;
-    case "hardhat":
-      px("#F4D24A", hx - 1, ht, 7, 1);
-      px("#F4D24A", hx, ht - 1, 5, 1);
-      return;
-  }
-  if (lit) px(shade(H, 30), hx + 1, ht - 1, 1, 1);
 }
