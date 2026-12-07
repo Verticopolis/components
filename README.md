@@ -102,7 +102,7 @@ element and pins it beside its facility (`InspectPanel`), and decides
 which card a pick shows, keeping a card the player closed from popping
 back up under the pointer (`InspectController`).
 
-The editor card is two stable modules. `windows/editorCard` draws its
+The editor card is built from stable modules. `windows/editorCard` draws its
 frame (`editorCardTemplate`: a title bar with its ✕, a grid of facts, an
 optional block and rows of buttons) for the game's `#editor` element.
 `windows/shaftEditor` builds a shaft's card on it from the facts the game's
@@ -112,6 +112,17 @@ calling the game's `act` with its action (`ShaftEditAction`). The rules stay
 the game's: it words the stops line and names any offered button that is off
 (`– Car` at its fewest cars). The game runs the command and draws the card
 again.
+
+`windows/roomEditor` builds a room's card the same way (`roomEditorTemplate`
+over `RoomEditorFacts`): where it is, its status, its people or customers,
+elevator access, its eval, what it charges and its resale value, with the
+buttons the game offers (`RoomEditAction`: rename, price, Set all, ticket
+price, variety, sell). The game words what its catalog prices (`RoomPrice`,
+`RoomCinema`: the price line, the films, the ticket price), and the card draws
+a ladder's rung picker (`windows/rungPicker`) or a band's – and + buttons.
+Set all opens `windows/batchPricingDialog` (`showBatchPricingDialog`), which
+prices every room of a kind from the game's own preview and apply;
+`windows/batchPricing` holds its bodies.
 
 The scene is internal for now: `TowerEngine`'s public members mix what a game
 calls with what the scene's own modules share, and its declarations name
