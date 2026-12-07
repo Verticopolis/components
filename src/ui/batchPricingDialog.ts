@@ -53,9 +53,12 @@ export function showBatchPricingDialog(
   cb: BatchPricingDialogCb,
 ): void {
   const { kind } = ctx;
-  const noun = ctx.kindLabel.toLowerCase() + "s";
+  const single = ctx.kindLabel.toLowerCase();
+  const noun = single + "s";
+  /** The kind's name for `n` rooms in a summary: one condominium, two condominiums. */
+  const rooms = (n: number) => `${n} ${n === 1 ? single : noun}`;
   if (ctx.options.shape === "ladder") {
-    return showBatchRungDialog(ui, noun, ctx.kindLabel.toLowerCase(), ctx.options.rungs, cb);
+    return showBatchRungDialog(ui, noun, single, ctx.options.rungs, cb);
   }
   const band = ctx.options.band;
   const priceWord = kind === "condo" ? "price" : "rent";
@@ -141,7 +144,7 @@ export function showBatchPricingDialog(
       return cb
         .apply(target, optsOf())
         .then((r) => {
-          if (r && box.isConnected) cb.onApplied(`Set ${r.changed} ${noun} to ${batchPriceText(tctx, target)}.`);
+          if (r && box.isConnected) cb.onApplied(`Set ${rooms(r.changed)} to ${batchPriceText(tctx, target)}.`);
         })
         .finally(() => box.isConnected && ui.close());
     },
@@ -163,6 +166,7 @@ function showBatchRungDialog(
   cb: BatchPricingDialogCb,
 ): void {
   const tctx: BatchRungCtx = { noun, single, rungs };
+  const rooms = (n: number) => `${n} ${n === 1 ? single : noun}`;
   // Opens on Average, the default rung, so Apply-with-no-thought is the
   // reset-to-default the old dialog's second radio offered.
   const state: BatchRungState = {
@@ -232,8 +236,8 @@ function showBatchRungDialog(
           if (!r || !box.isConnected) return;
           const summary =
             choice === "noRate"
-              ? `Took ${r.changed} ${noun} off the market (No Rate).`
-              : `Set ${r.changed} ${noun} to ${rungs[choice].label} ($${groupDigits(rungs[choice].value)}).`;
+              ? `Took ${rooms(r.changed)} off the market (No Rate).`
+              : `Set ${rooms(r.changed)} to ${rungs[choice].label} ($${groupDigits(rungs[choice].value)}).`;
           cb.onApplied(summary);
         })
         .finally(() => box.isConnected && ui.close());

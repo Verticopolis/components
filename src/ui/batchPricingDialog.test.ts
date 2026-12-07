@@ -106,6 +106,13 @@ describe("showBatchPricingDialog on a band", () => {
     expect(cb.onApplied).toHaveBeenCalledWith("Set 3 offices to $10,000.");
   });
 
+  it("names one room in the singular", async () => {
+    const { cb, modal, $ } = open(BAND, 1, result(1));
+    $<HTMLButtonElement>("#bp-apply").click();
+    await vi.waitFor(() => expect(modal.close).toHaveBeenCalled());
+    expect(cb.onApplied).toHaveBeenCalledWith("Set 1 office to $10,000.");
+  });
+
   it("closes with no summary when the game refuses", async () => {
     const { cb, modal, $ } = open(BAND, 3, null);
     $<HTMLButtonElement>("#bp-apply").click();
