@@ -13,7 +13,7 @@ import { paintSheetRoom, roomSheet } from "./roomSheet";
 /** A settled room at (dx, dy) inside a shared canvas: clipped to its own
  *  rect (one sprite must never bleed onto a neighbor), with the dead-parking
  *  mark over an unchained space. A registered room sheet (`roomSheet.ts`)
- *  draws the rooms it claims. `d.ctx` must already be the target. */
+ *  draws the rooms it claims, under the same mark. `d.ctx` must already be the target. */
 export function paintSettledUnit(
   d: DrawCtx,
   u: RenderUnit,
@@ -30,11 +30,7 @@ export function paintSettledUnit(
   ctx.clip();
   d.parkingDead = dead;
   const sheet = roomSheet();
-  if (sheet && paintSheetRoom(d, sheet, u, dx, dy, w, h)) {
-    ctx.restore();
-    return;
-  }
-  drawUnit(d, u, dx, dy, w, h);
+  if (!sheet || !paintSheetRoom(d, sheet, u, dx, dy, w, h)) drawUnit(d, u, dx, dy, w, h);
   // A closed space draws its tarp with no mark, whatever the chain reads.
   if (dead && u.state !== "closed") drawDeadParkingX(ctx, dx, dy, w, h);
   ctx.restore();

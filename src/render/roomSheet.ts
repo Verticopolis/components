@@ -129,6 +129,7 @@ export function paintSheetRoom(
     return true;
   }
   const b = r.base;
+  ctx.save();
   if (r.mirror) {
     ctx.translate(2 * dx + w, 0);
     ctx.scale(-1, 1);
@@ -147,5 +148,6 @@ export function paintSheetRoom(
     const { x, y, w: lw, h: lh } = L.rect;
     ctx.drawImage(p, x, y, lw, lh, dx + L.dx * sx, dy + L.dy * sy, lw * sx, lh * sy);
   }
+  ctx.restore();
   return true;
 }

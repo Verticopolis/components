@@ -118,6 +118,27 @@ describe("a registered room sheet", () => {
     expect(log.find((l) => l.startsWith("scale"))).toContain(":[-1,1]");
   });
 
+  it("keeps the dead-parking mark over a claimed space, outside the mirror", () => {
+    const mark = (sheet: RoomSheet | null) => {
+      setRoomSheet(sheet);
+      const { ctx, log } = spyCtx();
+      const d: DrawCtx = { ctx, lit: false, anim: 0, hour: 12, staffed: true, parkingUse: 0, recycleFill: 0 };
+      const u = unit("parking", { width: 4 });
+      paintSettledUnit(d, u, 30, 90, u.width * TILE, FLOOR, true);
+      return log;
+    };
+    const bare = (log: string[]) => log.map((l) => l.replace(/#\d+/, ""));
+    const plain = bare(mark(null));
+    const sheetLog = bare(mark({ pages: [PAGE], room: () => ({ base: frame, mirror: true }) }));
+    // The mark is the last path drawn, the same with a sheet as without one.
+    const xMark = plain.slice(plain.lastIndexOf("beginPath:[]"), -1);
+    expect(xMark.some((l) => l.startsWith("lineTo"))).toBe(true);
+    expect(sheetLog.slice(-1 - xMark.length, -1)).toEqual(xMark);
+    // and it is drawn after the mirror is undone.
+    const start = sheetLog.length - 1 - xMark.length;
+    expect(sheetLog.slice(sheetLog.lastIndexOf("scale:[-1,1]"), start)).toContain("restore:[]");
+  });
+
   it("repeats a lobby tile lined up with the tower's columns", () => {
     setRoomSheet({ pages: [PAGE], room: () => ({ base: { page: 0, x: 0, y: 0, w: 20, h: 45 }, repeat: true }) });
     const odd = art(unit("lobby", { width: 5, x: 3 })).filter((l) => l.startsWith("drawImage"));
