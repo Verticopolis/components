@@ -21,6 +21,14 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.6.0 (2026-12-08)
+
+- **minor**: `render/sceneryLook`'s `SceneryLook` takes an optional `crane(ctx, t, lit)`
+  that draws the rooftop crane in place of the tower crane, on the crane's
+  base grid (`CRANE_GRID_W` by `CRANE_GRID_H`, mast at `CRANE_GRID_MAST_X`,
+  all exported). With no crane in the look, the tower crane is drawn as
+  before.
+
 ## 3.5.0 (2026-12-08)
 
 - **minor**: `render/sceneryLook` exports `setSceneryLook`, `sceneryLook` and the
