@@ -7,12 +7,14 @@ import { paintSettledUnit } from "../regionPaint";
 import { shadeRoom, shadesRoom } from "../roomShading";
 import { FLOOR, TILE } from "../scale";
 import { regionRect, regionsOf } from "../regionGrid";
+import { RegionCanvas } from "./regionCanvas";
+import { roomSignature } from "./roomSignature";
 import type { TowerEngine } from "./TowerEngine";
 
 /**
  * Region composition for settled room units (CAP-2 of the mobile render-perf
- * spec; design and invariants in `region-design.md`). One cached canvas per
- * occupied region draws every settled unit whose footprint intersects it,
+ * spec; design and invariants in `region-design.md`). One kept canvas per
+ * occupied region holds every settled unit whose footprint intersects it,
  * clipped to the unit rect at integer world offsets, so the room layer costs
  * the GPU a few dozen textures instead of one per unit. Animated rooms (fire,
  * construction) stay private per-unit actors owned by towerReconcile; their
@@ -23,8 +25,12 @@ import type { TowerEngine } from "./TowerEngine";
  * repaints drain through a budgeted visible-first queue so no frame ever
  * rasterizes the whole tower (except a fresh canvas's first raster, which is
  * the load path); the draw closure reads live tower state at raster time, so
- * dirty marks coalesce and a drained queue always renders current state.
- * One honesty note on the budget: it bounds repaint FLAGS per frame, not
+ * dirty marks coalesce, and a paint that finds a room changed since the sync
+ * that marked it has the next sync mark it again.
+ * A repaint redraws only the rooms marked since the region last painted
+ * (`paintPending`): at top speed in a busy tower the occupant counts change
+ * all the time, and redrawing every room of two regions each frame was most
+ * of the frame. One honesty note on the budget: it bounds repaint FLAGS per frame, not
  * rasterizations. A flagged off-screen region defers its actual raster until
  * it scrolls into view, so a fast pan can raster several at once; per-unit
  * canvases behaved the same way, so this is no worse than what it replaced.
@@ -35,54 +41,110 @@ import type { TowerEngine } from "./TowerEngine";
  *  venue; 2 keeps half that headroom for phone-class GPUs while the 17:00
  *  full-tower flip (~30-70 live regions) still settles in well under two
  *  top-speed sim-minutes. Same-frame exceptions bypass the queue: animated
- *  state transitions (no ghost, no hole) flag their regions directly. */
+ *  state transitions (no ghost, no hole) flag their regions directly. A
+ *  repaint redraws only the region's rooms marked since its last paint. */
 export const REGION_DRAIN_BUDGET = 2;
+
+/** Where a room was last painted inside its region's canvas. */
+interface PaintedRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface RegionRec {
   actor: ex.Actor;
-  cv: ex.Canvas;
+  cv: RegionCanvas;
   /** Settled unit ids whose footprint intersects this region. */
   units: Set<number>;
+  /** Unit ids to repaint (or, once they left, to clear) on the next paint. */
+  pending: Set<number>;
+  /** Each painted unit's rect in the canvas, so a repaint or a removal
+   *  clears exactly what it drew. */
+  painted: Map<number, PaintedRect>;
+}
+
+/** Repaint a region's pending units into its kept canvas: first clear every
+ *  pending unit's old and new rect, then paint the ones still members, from
+ *  live tower state (I3). Clearing everything before painting anything means
+ *  a room that left and one that took its spot in the same batch never erase
+ *  each other. Rooms never overlap and each paints clipped to its own rect,
+ *  so the untouched rest of the canvas is still current. */
+export function paintPending(engine: TowerEngine, key: number, rec: RegionRec, ctx: CanvasRenderingContext2D): void {
+  if (rec.pending.size === 0) return;
+  const r = regionRect(key);
+  const catalog = towerCatalog(engine.sim);
+  const shadedLook = catalog.rules.shadedLook;
+  const { isPresent } = towerRules(engine.sim);
+  const todo: { u: RenderUnit; rect: PaintedRect }[] = [];
+  for (const id of rec.pending) {
+    const old = rec.painted.get(id);
+    if (old) {
+      ctx.clearRect(old.x, old.y, old.w, old.h);
+      rec.painted.delete(id);
+    }
+    if (!rec.units.has(id)) continue;
+    const u = engine.sim.tower.getUnit(id);
+    if (!u) continue;
+    const hgt = catalogFacility(catalog, u.kind).floors;
+    const rect = {
+      x: engine.worldX(u.x) - r.x,
+      y: engine.worldYTop(u.floor, hgt) - r.y,
+      w: u.width * TILE,
+      h: hgt * FLOOR,
+    };
+    ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
+    todo.push({ u, rect });
+  }
+  rec.pending.clear();
+  engine.d.ctx = ctx;
+  for (const { u, rect } of todo) {
+    // paintSettledUnit clips to the room's rect: one sprite painting a pixel
+    // past its rect would bleed onto a neighbor in the shared canvas.
+    paintSettledUnit(engine.d, u, rect.x, rect.y, rect.w, rect.h, engine.deadParking.has(u.id));
+    // Modern lights its rooms from the upper left (web only: the shared
+    // sprite, and so the native atlas, stays flat).
+    if (shadesRoom(shadedLook, u, isPresent)) shadeRoom(ctx, rect.x, rect.y, rect.w, rect.h);
+    rec.painted.set(u.id, rect);
+    forgetIfMoved(engine, u);
+  }
+}
+
+/** A queued repaint can run frames after the sync that marked it, and it
+ *  paints live state, which may have moved on since. When what was painted
+ *  is not what the sync recorded, forget the recorded signature so the next
+ *  sync marks the room again: otherwise a room that changes back to the
+ *  recorded look would keep the newer pixels for good. The signature is
+ *  built from the inputs the paint just read (the frame's lighting and hour,
+ *  the dead-parking set), so it describes the pixels on the canvas. */
+function forgetIfMoved(engine: TowerEngine, u: RenderUnit): void {
+  const d = engine.d;
+  const painted = roomSignature(u, {
+    hour: d.hour,
+    lit: d.lit,
+    unchained: engine.deadParking.has(u.id),
+    parkingUse: d.parkingUse ?? 0,
+    recycleFill: d.recycleFill ?? 0,
+  });
+  if (engine.roomSig.get(u.id) !== painted) engine.roomSig.delete(u.id);
 }
 
 /** Materialize a region: an anchor actor at the region's world rect and a
- *  cached canvas whose draw walks the member units LIVE (I3). Fresh canvases
- *  raster once on their first draw, which is how initial load fills the
- *  tower without touching the drain budget. */
+ *  kept canvas that paints its pending units LIVE (I3). A fresh canvas
+ *  paints on its first draw, which is how initial load fills the tower
+ *  without touching the drain budget. */
 function materialize(engine: TowerEngine, key: number): RegionRec {
   const r = regionRect(key);
-  const units = new Set<number>();
-  const cv = new ex.Canvas({
-    width: r.w,
-    height: r.h,
-    cache: true,
-    draw: (ctx) => {
-      engine.d.ctx = ctx;
-      ctx.clearRect(0, 0, r.w, r.h);
-      const shadedLook = towerCatalog(engine.sim).rules.shadedLook;
-      const { isPresent } = towerRules(engine.sim);
-      for (const id of units) {
-        const u = engine.sim.tower.getUnit(id);
-        if (!u) continue;
-        const hgt = catalogFacility(towerCatalog(engine.sim), u.kind).floors;
-        const w = u.width * TILE;
-        const h = hgt * FLOOR;
-        const dx = engine.worldX(u.x) - r.x;
-        const dy = engine.worldYTop(u.floor, hgt) - r.y;
-        // paintSettledUnit clips to the room's rect: private canvases clipped
-        // any per-unit overdraw implicitly, a shared canvas does not, and one
-        // sprite painting a pixel past its rect would bleed onto a neighbor.
-        paintSettledUnit(engine.d, u, dx, dy, w, h, engine.deadParking.has(id));
-        // Modern lights its rooms from the upper left (web only: the shared
-        // sprite, and so the native atlas, stays flat).
-        if (shadesRoom(shadedLook, u, isPresent)) shadeRoom(ctx, dx, dy, w, h);
-      }
-    },
-  });
-  const actor = new ex.Actor({ pos: ex.vec(r.x, r.y), width: r.w, height: r.h, anchor: ex.vec(0, 0), z: Z.room });
-  actor.graphics.use(cv);
-  engine.engine.add(actor);
-  const rec: RegionRec = { actor, cv, units };
+  const rec = {
+    units: new Set<number>(),
+    pending: new Set<number>(),
+    painted: new Map<number, PaintedRect>(),
+  } as RegionRec;
+  rec.cv = new RegionCanvas(r.w, r.h, (ctx) => paintPending(engine, key, rec, ctx));
+  rec.actor = new ex.Actor({ pos: ex.vec(r.x, r.y), width: r.w, height: r.h, anchor: ex.vec(0, 0), z: Z.room });
+  rec.actor.graphics.use(rec.cv);
+  engine.engine.add(rec.actor);
   engine.regions.set(key, rec);
   return rec;
 }
@@ -105,6 +167,7 @@ export function markRegionUnit(engine: TowerEngine, u: RenderUnit, sameFrame = f
     for (const k of keys) (engine.regions.get(k) ?? materialize(engine, k)).units.add(u.id);
   }
   for (const k of keys) {
+    engine.regions.get(k)?.pending.add(u.id);
     if (sameFrame) {
       engine.regions.get(k)?.cv.flagDirty();
       engine.regionDirty.delete(k);
@@ -123,6 +186,7 @@ export function dropRegionUnit(engine: TowerEngine, id: number, sameFrame = fals
     const rec = engine.regions.get(k);
     if (!rec) continue;
     rec.units.delete(id);
+    rec.pending.add(id);
     if (rec.units.size === 0) {
       rec.actor.kill();
       engine.regions.delete(k);
