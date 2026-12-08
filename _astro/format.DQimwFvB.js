@@ -1,0 +1,1 @@
+function e(e){return e>=1?`${e}`:`B${1-e}`}new Intl.NumberFormat(`en-US`);export{e as t};
