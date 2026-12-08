@@ -21,6 +21,16 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.5.0 (2026-12-08)
+
+- **minor**: `render/sceneryLook` exports `setSceneryLook`, `sceneryLook` and the
+  `SceneryLook`, `CityPart` and `CityRect` types: a game may set the sky's
+  color for the hour, the clouds' fill for the weather and draw the city's
+  buildings from pieces of its own pictures. With none registered, nothing
+  draws differently.
+- **minor**: A palette tool may carry a `swatchImage` (an image URL) drawn over its
+  swatch color with crisp pixels.
+
 ## 3.4.0 (2026-12-08)
 
 - **minor**: `render/transportSheet` exports `setTransportSheet`, `transportSheet`,
