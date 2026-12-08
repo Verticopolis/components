@@ -27,6 +27,7 @@ import { isDeadParking, roomSignature } from "./roomSignature";
 import { reap } from "./towerCrowd";
 import { dropRegionUnit, markRegionUnit } from "./towerRegions";
 import { awaitsInitialBake } from "./sceneBake";
+import { transportSheetGeneration } from "../transportSheet";
 import { repaintEntrances, syncStructureTiles } from "./towerStructTiles";
 import { towerOfSpan } from "../groundEntrances";
 import { syncScenery } from "./towerScenery";
@@ -209,10 +210,13 @@ function syncTransports(
   winding: ReadonlySet<number>,
 ): void {
   const seenT = new Set<number>();
+  // A game's transport sheet changing redraws every shaft (absent while none
+  // was ever registered, so the web's signatures are unchanged).
+  const sheetGen = transportSheetGeneration();
   for (const t of transports) {
     seenT.add(t.id);
     const winds = winding.has(t.id);
-    const sig = `${t.bottom}:${t.top}:${t.cars}:${t.kind}:${(t.skipFloors ?? []).join(",")}${winds ? ":winds" : ""}`;
+    const sig = `${t.bottom}:${t.top}:${t.cars}:${t.kind}:${(t.skipFloors ?? []).join(",")}${winds ? ":winds" : ""}${sheetGen ? `:s${sheetGen}` : ""}`;
     const a = engine.transportActors.get(t.id);
     if (!a) {
       addTransport(engine, t, winds);

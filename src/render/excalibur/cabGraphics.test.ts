@@ -12,7 +12,7 @@ import { figureKey } from "./crowdLook";
 // can read what a cab draws, and where.
 const parts = {
   back: vi.fn((kind: string, w: number) => `back:${kind}:${w}`),
-  front: vi.fn((w: number, arrow: string | null, full: boolean) => `front:${w}:${arrow}:${full}`),
+  front: vi.fn((_kind: string, w: number, arrow: string | null, full: boolean) => `front:${w}:${arrow}:${full}`),
   empty: vi.fn((kind: string, w: number, arrow: string | null, full: boolean) => `empty:${kind}:${w}:${arrow}:${full}`),
   rider: vi.fn((figure: number) => `rider:${figure}`),
 };

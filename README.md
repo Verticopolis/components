@@ -158,7 +158,7 @@ Each tower's catalog and rules are set with
 catalog with a kind this build has no art for, and `presentation/clockOf`
 words the header's date and the clock for the panels.
 
-### A game's own room art and cast
+### A game's own room and transport art and cast
 
 A game can draw its rooms from its own image sheet and dress the crowd in its
 own clothes, without forking the painters:
@@ -174,6 +174,16 @@ own clothes, without forking the painters:
   kind, state, width, occupants, `outForMeal` and subtype, and the scene's
   lights, opening hours, late-night bit and a layout `pick` fixed by the
   room's spot. With nothing registered the renderer draws exactly as before.
+- `render/transportSheet`'s `setTransportSheet(sheet)` registers a
+  `TransportSheet`: decoded pages, `shaft(kind)` answering an elevator kind's
+  pieces (a `stop` and a `pass` floor stacked down the shaft, a top and a
+  bottom cap, and the cab's back and front), and `flight(kind)` answering a
+  straight one-story stair or escalator, a floor tall on the departure floor.
+  `undefined` leaves a kind to the procedural painters, and flights that wind
+  or climb a tall lobby always stay procedural. Every cab front still draws the
+  FULL bar and the direction lantern over the sheet's picture. Set it before
+  the scene is built: shafts redraw at the next structural sync and new cabs
+  take the new pictures. With nothing registered nothing changes.
 - `render/pixelSprites/cast`'s `setCast({ civilians, staff })` dresses every
   figure the scene draws (the ten civilians, the staff roles and the
   housekeeping crew, who keep their faces), and `setCast(null)` puts the

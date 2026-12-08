@@ -55,7 +55,7 @@ describe("cab pictures", () => {
     expect(parts.empty("elevatorStandard", 32, "up", false)).toBe(parts.empty("elevatorStandard", 32, "up", false));
     expect(parts.rider(5)).toBe(parts.rider(5));
     expect(parts.back("elevatorStandard", 32)).toBe(parts.back("elevatorStandard", 32));
-    expect(parts.front(32, null, true)).toBe(parts.front(32, null, true));
+    expect(parts.front("elevatorStandard", 32, null, true)).toBe(parts.front("elevatorStandard", 32, null, true));
     expect(made).toHaveBeenCalledTimes(4);
   });
 });
