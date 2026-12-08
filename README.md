@@ -194,8 +194,12 @@ own clothes, without forking the painters:
   `night` piece fades in with the street lamps. Pieces share their pictures,
   one texture each, so a whole city stays a few textures. With `building` set
   the city's own roofs, window grids and beacons are left out, and a body it
-  answers `undefined` for stays a plain silhouette. Each part left out draws
-  as before; set it before the scene is built.
+  answers `undefined` for stays a plain silhouette. `crane(ctx, t, lit)`
+  draws the rooftop crane in place of the tower crane, on the crane's base
+  grid (`CRANE_GRID_W` by `CRANE_GRID_H`, mast at `CRANE_GRID_MAST_X`; the
+  context comes scaled to it), with the decorative clock `t` in seconds and
+  the evening lights. Each part left out draws as before; set it before the
+  scene is built.
 - `render/pixelSprites/cast`'s `setCast({ civilians, staff })` dresses every
   figure the scene draws (the ten civilians, the staff roles and the
   housekeeping crew, who keep their faces), and `setCast(null)` puts the
