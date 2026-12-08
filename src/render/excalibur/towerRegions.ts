@@ -142,6 +142,15 @@ function materialize(engine: TowerEngine, key: number): RegionRec {
     painted: new Map<number, PaintedRect>(),
   } as RegionRec;
   rec.cv = new RegionCanvas(r.w, r.h, (ctx) => paintPending(engine, key, rec, ctx));
+  // A browser can drop an accelerated 2D canvas's backing store (a GPU reset,
+  // memory pressure) and hand it back blank. The texture keeps the old pixels
+  // until the next upload, so queue a repaint of every member room.
+  rec.cv.canvas.addEventListener("contextrestored", () => {
+    if (engine.regions.get(key) !== rec) return;
+    rec.painted.clear();
+    for (const id of rec.units) rec.pending.add(id);
+    engine.regionDirty.add(key);
+  });
   rec.actor = new ex.Actor({ pos: ex.vec(r.x, r.y), width: r.w, height: r.h, anchor: ex.vec(0, 0), z: Z.room });
   rec.actor.graphics.use(rec.cv);
   engine.engine.add(rec.actor);

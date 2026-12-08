@@ -49,12 +49,15 @@ vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
   const ctx = recordingCtx();
   ctxs.push(ctx);
   const attrs: Record<string, string> = {};
+  const listeners: Record<string, (() => void)[]> = {};
   const cnv = {
     width: 0,
     height: 0,
     getContext: () => ctx,
     setAttribute: (k: string, v: string) => (attrs[k] = v),
     getAttribute: (k: string) => attrs[k] ?? null,
+    addEventListener: (type: string, fn: () => void) => (listeners[type] ??= []).push(fn),
+    dispatch: (type: string) => listeners[type]?.forEach((fn) => fn()),
     attrs,
   };
   canvases.push(cnv);
@@ -183,6 +186,26 @@ describe("region repaints", () => {
     draw(engine);
     expect(engine.roomSig.has(2)).toBe(false);
     expect([...engine.roomSig.keys()]).toEqual([1, 3]);
+  });
+
+  it("repaints every room after the browser hands the canvas back blank", () => {
+    const { engine } = sceneWith(ROOMS);
+    for (const u of ROOMS) markRegionUnit(engine, u);
+    draw(engine);
+    markRegionUnit(engine, ROOMS[1]);
+    const rec = engine.regions.get(KEY)!;
+    (rec.cv.canvas as unknown as { dispatch(type: string): void }).dispatch("contextrestored");
+    expect(engine.regionDirty.has(KEY)).toBe(true);
+    drainRegions(engine);
+    const ops = draw(engine);
+    expect(
+      ops
+        .filter((op) => op[0] === "paint")
+        .map((op) => op[1])
+        .sort(),
+    ).toEqual([1, 2, 3]);
+    // Nothing is left over to clear: the blank canvas held no painted rects.
+    expect(ops.filter((op) => op[0] === "clear")).toHaveLength(3);
   });
 
   it("empties out: the last room leaving kills the region", () => {

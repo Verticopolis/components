@@ -61,7 +61,8 @@ builds against.
   redraws only the rooms marked since its last paint. Whole-region
   rasterization redrew every room of two regions each frame at top speed,
   where occupant counts keep the queue full, and that was most of the frame
-  in a big tower.
+  in a big tower. A `contextrestored` event (the browser handed a 2D canvas
+  back blank) queues a repaint of every room in that region.
 
 ## Reconcile and lifecycle wiring
 
