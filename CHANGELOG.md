@@ -21,6 +21,17 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.3.1 (2026-12-08)
+
+- **patch**: A room-region repaint now redraws only the rooms whose look changed since
+  that region last painted, into the region's kept canvas, instead of every
+  room in the region. At top speed in a big tower, where occupant counts
+  change all the time, this cuts the room drawing per frame several times
+  over.
+- **patch**: A queued repaint that finds a room changed since the scene sync that marked
+  it has the next sync mark it again, so a room can no longer keep a look
+  it has since left.
+
 ## 3.3.0 (2026-12-08)
 
 - **minor**: `windows/roomEditor` exports `roomEditorTemplate`, a room's editor card on
