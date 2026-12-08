@@ -22,7 +22,8 @@ import {
 import { climbDrawX, leaveFlight, type Climber } from "../render/climbPath";
 import { advanceGlide, gliding, newGlide, shuffling, type Glide as StepGlide } from "../render/excalibur/crowdLook";
 import type { RenderPerson, RenderTransport } from "../render/renderModel";
-import { castIndex, crewIndex, drawPerson, LOOKS, type Pose } from "../render/pixelSprites/people";
+import { castIndex, crewIndex, LOOKS } from "../render/pixelSprites/cast";
+import { drawPerson, type Pose } from "../render/pixelSprites/people";
 import { FLOOR, TILE } from "../render/scale";
 import { DEPTH, STORY } from "./bandGeometry";
 import type { Orbit } from "./camera3d";
