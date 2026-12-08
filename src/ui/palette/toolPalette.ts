@@ -64,10 +64,15 @@ export interface PaletteTool {
   readonly unaffordable?: boolean;
 }
 
-/** The swatch's inline style: its color, and its picture when it has one. */
+/** The swatch's inline style: its color, and its picture when it has one.
+ *  The URL goes in a quoted CSS string as it is (a percent-encoded URL stays
+ *  as encoded), with only what could end the string escaped. */
 function swatchStyle(tool: PaletteTool): string {
   if (!tool.swatchImage) return `background: ${tool.color}`;
-  return `background: ${tool.color} url("${encodeURI(tool.swatchImage)}") center / contain no-repeat`;
+  const url = tool.swatchImage.replace(/["\\\n\r\f]/g, (c) =>
+    c === '"' || c === "\\" ? `\\${c}` : `\\${c.charCodeAt(0).toString(16)} `,
+  );
+  return `background: ${tool.color} url("${url}") center / contain no-repeat`;
 }
 
 /** A build category: its title (one word) and its tools in order. */
