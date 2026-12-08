@@ -1,8 +1,8 @@
 import type { SkylinePiece } from "./skylineCity";
 
 /**
- * A game's own look for the scenery behind the tower: the sky's color, the
- * clouds' fill and the city's buildings. A game registers one
+ * A game's own look for the scenery around the tower: the sky's color, the
+ * clouds' fill, the city's buildings and the rooftop crane. A game registers one
  * {@link SceneryLook}; each part it leaves out is drawn as before, and with
  * nothing registered nothing here runs.
  */
@@ -51,13 +51,28 @@ export interface SceneryLook {
    *  buildings, so the city's own roofs, window grids and beacons are left
    *  out; a building it answers undefined for keeps the plain body. */
   building?(body: Readonly<SkylinePiece>): readonly CityPart[] | undefined;
+  /** Draws the rooftop crane in place of the tower crane, on the
+   *  {@link CRANE_GRID_W} by {@link CRANE_GRID_H} grid (the context is
+   *  already scaled to it, and the picture is cleared before each call).
+   *  `t` is the decorative clock in seconds, which stops while the game is
+   *  paused or motion is reduced, and `lit` says the evening lights are on.
+   *  Called on each frame the clock moves, so keep it cheap. */
+  crane?(ctx: CanvasRenderingContext2D, t: number, lit: boolean): void;
 }
+
+/** The grid a crane look draws on, in base pixels: the crane's picture is
+ *  this grid blown up by the crane's own scale. The roof line is the grid's
+ *  bottom edge, and the mast stands at {@link CRANE_GRID_MAST_X}, over the
+ *  roof the crane is perched on. */
+export const CRANE_GRID_W = 128;
+export const CRANE_GRID_H = 76;
+export const CRANE_GRID_MAST_X = 56;
 
 let active: SceneryLook | null = null;
 
 /** Register the look, or null for none. Set it before the tower scene is
- *  built: the city is built once per scene, and the sky and clouds read the
- *  look every frame. */
+ *  built: the city is built once per scene, and the sky, the clouds and the
+ *  crane read the look every frame. */
 export function setSceneryLook(look: SceneryLook | null): void {
   active = look;
 }

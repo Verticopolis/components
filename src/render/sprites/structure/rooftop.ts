@@ -6,11 +6,13 @@
  */
 
 import { TILE } from "../../scale";
+import { CRANE_GRID_H, CRANE_GRID_MAST_X, CRANE_GRID_W, sceneryLook } from "../../sceneryLook";
 
 /** The hand-tuned base raster of the crane drawing (every coordinate in
- *  drawCrane is authored against this grid; scale, never retune). */
-const CRANE_BASE_W = 128;
-const CRANE_BASE_H = 76;
+ *  drawCrane is authored against this grid; scale, never retune). A game's
+ *  crane look draws on the same grid. */
+const CRANE_BASE_W = CRANE_GRID_W;
+const CRANE_BASE_H = CRANE_GRID_H;
 /** How much the base raster is blown up when rendered. The base crane stands
  *  1.7 floors tall, which reads fine against an empty sky but collapses next
  *  to the city skyline (10-36 floor buildings) and the street-level plaza:
@@ -24,7 +26,7 @@ export const CRANE_H = CRANE_BASE_H * CRANE_SCALE;
 /** Where the mast stands across the base raster, and the width of the roof
  *  pad under it, in base pixels. The jib reaches right, so the mast is left
  *  of the drawing's middle. */
-const CRANE_BASE_MAST_X = 56;
+const CRANE_BASE_MAST_X = CRANE_GRID_MAST_X;
 const CRANE_BASE_PAD_W = 14;
 /** How far the counter-jib reaches left of the mast on the base grid. */
 const CRANE_BASE_COUNTER_JIB = 26;
@@ -102,9 +104,18 @@ export function craneMastTile(roof: { center: number; width: number }, lotWidth:
  * original). Drawn fresh each frame into a CRANE_W×CRANE_H rect: the trolley
  * rides the jib, the hook reels a girder up and down, and a red aircraft
  * beacon blinks at the apex after dark, all on the decorative clock, so
- * pause/reduced-motion freezes it with everything else.
+ * pause/reduced-motion freezes it with everything else. A game's scenery
+ * look with a crane draws its own in place of this one.
  */
 export function drawCrane(ctx: CanvasRenderingContext2D, t: number, lit: boolean): void {
+  const look = sceneryLook()?.crane;
+  if (look) {
+    ctx.save();
+    ctx.scale(CRANE_SCALE, CRANE_SCALE);
+    look(ctx, t, lit);
+    ctx.restore();
+    return;
+  }
   // Every coordinate below is authored on the 128x76 base grid; the scale
   // transform blows the whole drawing up uniformly, line widths included. An
   // INTEGER scale keeps every edge on the pixel grid (fully chunky-crisp); a

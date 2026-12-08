@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   CRANE_MAST_ANCHOR_X,
   CRANE_MIN_ROOF_TILES,
@@ -9,6 +9,7 @@ import {
   drawCrane,
 } from "./rooftop";
 import { FLOOR, TILE } from "../../scale";
+import { CRANE_GRID_H, CRANE_GRID_W, setSceneryLook } from "../../sceneryLook";
 
 /**
  * Guards from the crane-rescale review (spec-crane-scale): the scale is a
@@ -70,5 +71,62 @@ describe("where the crane stands", () => {
     expect(craneRoof([84])).toEqual({ center: 84.5, width: 1 });
     expect(craneRoof([84]).width).toBeLessThan(CRANE_MIN_ROOF_TILES);
     expect(craneRoof([1, 2, 10, 11, 12, 13, 14])).toEqual({ center: 12.5, width: 5 });
+  });
+});
+
+/**
+ * A game's scenery look can draw its own crane: it gets the context scaled to
+ * the crane's grid, the clock and the lights, and the tower crane is left out.
+ * Without one, or with a look that has no crane, the tower crane is drawn.
+ */
+describe("a game's crane look", () => {
+  afterEach(() => setSceneryLook(null));
+
+  function recordingCtx() {
+    const calls: string[] = [];
+    const rec =
+      (name: string) =>
+      (...args: unknown[]) =>
+        calls.push(`${name}(${args.join(",")})`);
+    const ctx = {
+      save: rec("save"),
+      restore: rec("restore"),
+      scale: rec("scale"),
+      beginPath: rec("beginPath"),
+      moveTo: rec("moveTo"),
+      lineTo: rec("lineTo"),
+      stroke: rec("stroke"),
+      fillRect: rec("fillRect"),
+    } as unknown as CanvasRenderingContext2D;
+    return { ctx, calls };
+  }
+
+  it("draws the look's crane on the scaled grid in place of the tower crane", () => {
+    const { ctx, calls } = recordingCtx();
+    const crane = vi.fn((c: CanvasRenderingContext2D) => c.fillRect(0, 0, CRANE_GRID_W, CRANE_GRID_H));
+    setSceneryLook({ crane });
+    drawCrane(ctx, 7.5, true);
+    expect(crane).toHaveBeenCalledWith(ctx, 7.5, true);
+    expect(calls).toEqual([
+      "save()",
+      `scale(${CRANE_SCALE},${CRANE_SCALE})`,
+      `fillRect(0,0,${CRANE_GRID_W},${CRANE_GRID_H})`,
+      "restore()",
+    ]);
+  });
+
+  it("keeps the crane's grid the size of the crane's picture", () => {
+    expect(CRANE_GRID_W * CRANE_SCALE).toBe(CRANE_W);
+    expect(CRANE_GRID_H * CRANE_SCALE).toBe(CRANE_H);
+  });
+
+  it("draws the tower crane with no look, and with a look that has no crane", () => {
+    const plain = recordingCtx();
+    drawCrane(plain.ctx, 7.5, true);
+    setSceneryLook({ sky: () => "#000000" });
+    const skyOnly = recordingCtx();
+    drawCrane(skyOnly.ctx, 7.5, true);
+    expect(plain.calls.length).toBeGreaterThan(20);
+    expect(skyOnly.calls).toEqual(plain.calls);
   });
 });
