@@ -21,6 +21,32 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.3.0 (2026-12-08)
+
+- **minor**: `windows/roomEditor` exports `roomEditorTemplate`, a room's editor card on
+  the `windows/editorCard` frame: its facts, what it charges, and the buttons
+  the game offers (rename, price, Set all, films, ticket price, variety,
+  sell). The game words what its catalog prices.
+- **minor**: `windows/rungPicker` exports `rungPickerTemplate` and `syncRungSelects`, the
+  price ladder's picker.
+- **minor**: `windows/batchPricing` and `windows/batchPricingDialog` export the Set all
+  dialog (`showBatchPricingDialog`), which prices every room of a kind in a
+  game's modal from the game's preview and apply.
+- **minor**: Fix: the room card's rename field shrinks to fit (`min-width: 0` in
+  `styles/game/editor-sidebar.css`), so in a wide font the Rename button no
+  longer sticks out past the card.
+- **minor**: Fix: Set all's summary names one room in the singular ("Set 1 office to
+  $10,000."), where it said "1 offices".
+- **minor**: `render/roomSheet` lets a game draw its settled rooms from its own image
+  sheet (`setRoomSheet`): a room the sheet claims draws from its pages, a
+  claimed room with no frame draws a loud placeholder, and every other room
+  draws as before. With nothing registered nothing changes.
+- **minor**: `render/pixelSprites/cast` holds the cast, the staff and `LOOKS` (moved out of
+  `render/pixelSprites/people`, which keeps the drawing) and adds `setCast`, which
+  dresses every figure in a game's own clothes. Looks gain `fedora`, `bowler`,
+  `cloche` and `newsboy` hats (`hat`, `hatBand`), `longSkirt`, `coat`, `apron`,
+  a `newspaper` to carry, and a vacuum bag in the carry color.
+
 ## 3.2.1 (2026-12-06)
 
 - **patch**: `styles/game/elevator-schedule.css` sits in its own `vc.windows.elevator-schedule` layer, like the other sheets a window module imports. The copy the Schedule dialog's template imports could land after the page sheets and undo the touch sizes `media-tablet-touch.css` gives the dialog (34px car chips, 40px rows, 36px hour bars in a scrolling well), so on a phone the chips shrank to 22 by 20.
