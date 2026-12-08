@@ -28,6 +28,7 @@ import {
 import { lampAlpha } from "./towerSceneryDraw";
 import { SkylineLayer } from "./skylineLayer";
 import { drawsInSoftware } from "./softwareRenderer";
+import { sceneryLook, type CityBuilding } from "../sceneryLook";
 
 const BODY_Z: Record<SkylineDepth, number> = { 0: Z.skylineFar - 1, 1: Z.skylineFar, 2: Z.skylineNear };
 /** Windows sit just in front of their own band's bodies. */
@@ -68,16 +69,21 @@ function windowTexture(depth: SkylineDepth, variant: number, lit: boolean): ex.I
       }
     }
   }
-  // The canvas is the image itself, so the texture is ready before the first
-  // draw. fromHtmlCanvasElement would decode a copy through toBlob first, and
-  // the windows would pop in a few frames after the city. An image's size
-  // reads as naturalWidth and naturalHeight, which a canvas lacks.
+  return canvasImage(canvas, ex.ImageWrapping.Repeat);
+}
+
+/** A canvas as an image the GPU samples by pixel. The canvas is the image
+ *  itself, so the texture is ready before the first draw. fromHtmlCanvasElement
+ *  would decode a copy through toBlob first, and the picture would pop in a few
+ *  frames after the city. An image's size reads as naturalWidth and
+ *  naturalHeight, which a canvas lacks. */
+function canvasImage(canvas: HTMLCanvasElement, wrap: ex.ImageWrapping): ex.ImageSource {
   Object.defineProperties(canvas, {
-    naturalWidth: { value: canvas.width },
-    naturalHeight: { value: canvas.height },
+    naturalWidth: { value: canvas.width, configurable: true },
+    naturalHeight: { value: canvas.height, configurable: true },
   });
   return ex.ImageSource.fromHtmlImageElement(canvas as unknown as HTMLImageElement, {
-    wrapping: { x: ex.ImageWrapping.Repeat, y: ex.ImageWrapping.Repeat },
+    wrapping: { x: wrap, y: wrap },
     filtering: ex.ImageFiltering.Pixel,
   });
 }
@@ -96,12 +102,6 @@ interface Stretch {
 
 /** Build the city for `seed`; returns its actors. */
 export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
-  const actors: ex.Actor[] = [];
-  const add = (a: ex.Actor): ex.Actor => {
-    engine.engine.add(a);
-    actors.push(a);
-    return a;
-  };
   const stretches = new Map<string, Stretch>();
   /** Puts `graphic` at world (x, y), drawn w by h after its (sx, sy) stretch,
    *  into the layer for its plane and stretch of city. */
@@ -128,6 +128,48 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
   const city = plain
     ? { pieces: full.pieces.filter((p) => p.depth !== 0), beacons: full.beacons.filter((b) => b.depth !== 0) }
     : full;
+  const building = sceneryLook()?.building;
+  if (building) {
+    // A game's look draws whole buildings (`sceneryLook.ts`): no roofs,
+    // window grids or beacons of the city's own.
+    const images = new Map<HTMLCanvasElement, ex.ImageSource>();
+    const image = (c: HTMLCanvasElement): ex.ImageSource => {
+      let i = images.get(c);
+      if (!i) images.set(c, (i = canvasImage(c, ex.ImageWrapping.Clamp)));
+      return i;
+    };
+    for (const p of city.pieces) {
+      if (!p.body) continue;
+      const pic: CityBuilding | undefined = building(p);
+      const x = p.tile * TILE;
+      const bottom = -(p.base * FLOOR);
+      if (!pic) {
+        const w = p.w * TILE;
+        const h = p.hFloors * FLOOR;
+        put(BODY_Z[p.depth], false, fills[p.depth], x, bottom - h, w / 2, h / 2, w, h);
+        continue;
+      }
+      for (const [c, nightly] of [
+        [pic.day, false],
+        [pic.night, true],
+      ] as const) {
+        if (!c) continue;
+        const sprite = new ex.Sprite({ image: image(c) });
+        put(
+          BODY_Z[p.depth] + (nightly ? WINDOW_LIFT : 0),
+          nightly,
+          sprite,
+          x,
+          bottom - c.height,
+          1,
+          1,
+          c.width,
+          c.height,
+        );
+      }
+    }
+    return place(engine, stretches);
+  }
   for (const p of city.pieces) {
     const w = p.w * TILE;
     const h = p.hFloors * FLOOR;
@@ -170,7 +212,18 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
     const y = -Math.round(b.floors * FLOOR) - 2;
     put(BODY_Z[b.depth] + WINDOW_LIFT, true, beacon, x, y, scale, scale, 2 * scale, 2 * scale);
   }
+  return place(engine, stretches);
+}
 
+/** Puts each stretch on its own layer actor, and fades the night layers with
+ *  the street lamps; returns the actors. */
+function place(engine: TowerEngine, stretches: Map<string, Stretch>): ex.Actor[] {
+  const actors: ex.Actor[] = [];
+  const add = (a: ex.Actor): ex.Actor => {
+    engine.engine.add(a);
+    actors.push(a);
+    return a;
+  };
   const nightly: ex.Actor[] = [];
   for (const s of stretches.values()) {
     const left = Math.floor(Math.min(...s.pieces.map((p) => p.x)));

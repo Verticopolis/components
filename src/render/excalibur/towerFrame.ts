@@ -1,6 +1,7 @@
 import * as ex from "excalibur";
 import type { TowerEngine } from "./TowerEngine";
 import { skyColor } from "../sprites/sky";
+import { sceneryLook } from "../sceneryLook";
 import * as overlayFx from "./towerOverlay";
 import { displayLit, drainSceneSync } from "./towerSyncSchedule";
 
@@ -49,5 +50,6 @@ export function beginFrame(engine: TowerEngine, elapsedMs: number): void {
   // a paused structural edit), which rebuilds once. The queue render that draws
   // from it is a follow-up story.
   engine.d.elevatorQueue = engine.sim.crowd.queueView();
-  engine.engine.backgroundColor = ex.Color.fromHex(skyColor(c.hour));
+  const sky = sceneryLook()?.sky;
+  engine.engine.backgroundColor = ex.Color.fromHex(sky ? sky(c.hour) : skyColor(c.hour));
 }

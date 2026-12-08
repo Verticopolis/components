@@ -46,6 +46,9 @@ export interface PaletteTool {
   readonly cost?: string;
   /** The swatch's color. */
   readonly color: string;
+  /** A picture drawn on the swatch over its color (an image URL, such as a
+   *  data URL), scaled to fit with crisp pixels. */
+  readonly swatchImage?: string;
   /** An icon before the name. */
   readonly icon?: IconName;
   /** What the tool does: the button's accessible description and the status
@@ -59,6 +62,12 @@ export interface PaletteTool {
   readonly locked?: boolean;
   /** Unlocked but out of reach of the funds: dimmed. */
   readonly unaffordable?: boolean;
+}
+
+/** The swatch's inline style: its color, and its picture when it has one. */
+function swatchStyle(tool: PaletteTool): string {
+  if (!tool.swatchImage) return `background: ${tool.color}`;
+  return `background: ${tool.color} url("${encodeURI(tool.swatchImage)}") center / contain no-repeat`;
 }
 
 /** A build category: its title (one word) and its tools in order. */
@@ -206,7 +215,7 @@ export class ToolPalette {
     return html`<div class=${classMap({ "pal-item": true, "pal-mod": !!tool.modern, active: this.view.active === tool.key, locked: !!tool.locked, unaffordable: !tool.locked && !!tool.unaffordable })} data-kind=${tool.attr === "kind" ? tool.key : nothing} data-tool=${tool.attr === "tool" ? tool.key : nothing} data-group=${group ?? nothing} tabindex="0" role="button" aria-label=${tool.label} aria-describedby=${descriptionId(tool.key)} @click=${() => pick(tool)} @keydown=${keys.keydown} @keyup=${keys.keyup} @blur=${() => {
       keys.blur();
       hint?.(null);
-    }} @focus=${() => hint?.(tool)} @pointerenter=${enter} @pointerleave=${leave}><span class="pal-swatch" style="background: ${tool.color}"></span><span class="pal-name">${tool.icon ? iconTemplate(tool.icon, { size: 14, className: "pal-ic" }) : nothing}${tool.name}</span>${tool.cost ? html`<span class="pal-cost">${tool.cost}</span>` : nothing}<span class="pal-desc" id=${descriptionId(tool.key)} hidden>${tool.description}</span></div>`;
+    }} @focus=${() => hint?.(tool)} @pointerenter=${enter} @pointerleave=${leave}><span class="pal-swatch" style=${swatchStyle(tool)}></span><span class="pal-name">${tool.icon ? iconTemplate(tool.icon, { size: 14, className: "pal-ic" }) : nothing}${tool.name}</span>${tool.cost ? html`<span class="pal-cost">${tool.cost}</span>` : nothing}<span class="pal-desc" id=${descriptionId(tool.key)} hidden>${tool.description}</span></div>`;
   }
 
   /** The tool under `key` in the view drawn last. */

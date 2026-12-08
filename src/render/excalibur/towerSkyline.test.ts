@@ -1,10 +1,12 @@
-import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import * as ex from "excalibur";
 import { skylineCity, windowGrid } from "../skylineCity";
 import { buildSkyline } from "./towerSkyline";
 import { SkylineLayer, type LayerPiece } from "./skylineLayer";
 import type { TowerEngine } from "./TowerEngine";
 import { Z } from "../depthPlanes";
+import { setSceneryLook, type CityBuilding } from "../sceneryLook";
+import { FLOOR, TILE } from "../scale";
 
 /**
  * The skyline against a stub engine: every piece drawn once, by a few layer
@@ -180,5 +182,62 @@ describe("towerSkyline", () => {
     tick(actors);
     for (const a of night) expect(a.graphics.opacity).toBeCloseTo(0.5);
     for (const a of day) expect(a.graphics.opacity).toBe(1);
+  });
+
+  describe("with a game's scenery look", () => {
+    afterEach(() => setSceneryLook(null));
+
+    /** A picture the size of `w` by `h` pixels. */
+    const picture = (w: number, h: number): HTMLCanvasElement => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      return c;
+    };
+
+    it("draws the look's buildings on each body's base, with no roofs, windows or beacons of the city's own", () => {
+      const city = skylineCity(SEED);
+      const bodies = city.pieces.filter((p) => p.body);
+      // The near bodies get a day and a night picture, the rest stay plain.
+      const pics = new Map<(typeof bodies)[number], CityBuilding>();
+      const building = vi.fn((p: (typeof bodies)[number]) => {
+        if (p.depth !== 2) return undefined;
+        const w = p.w * TILE;
+        const pic = { day: picture(w, p.hFloors * FLOOR + 6), night: picture(w, p.hFloors * FLOOR + 6) };
+        pics.set(p, pic);
+        return pic;
+      });
+      setSceneryLook({ building });
+      const { eng, clock } = fakeEngine(12 * 60);
+      const actors = buildSkyline(eng, SEED);
+      expect(building).toHaveBeenCalledTimes(bodies.length);
+      const near = bodies.filter((p) => p.depth === 2);
+      expect(near.length).toBeGreaterThan(0);
+      expect(near.length).toBeLessThan(bodies.length);
+      const pieces = allPieces(actors);
+      expect(pieces.length).toBe(bodies.length + near.length);
+      // Each picture stands on its body's base, as wide as the body and as
+      // tall as the game drew it.
+      const placed = layers(actors).flatMap((a) =>
+        piecesOf(a).map((p) => ({ graphic: p.graphic, x: a.pos.x + p.x, y: a.pos.y + p.y })),
+      );
+      for (const [p, pic] of pics) {
+        for (const c of [pic.day, pic.night!]) {
+          const at = placed.filter((q) => q.graphic instanceof ex.Sprite && (q.graphic.image.image as unknown) === c);
+          expect(at).toHaveLength(1);
+          expect(at[0].x).toBe(p.tile * TILE);
+          expect(at[0].y).toBe(-(p.base * FLOOR) - c.height);
+        }
+      }
+      // Only the lit pictures fade with the street lamps.
+      expect(nightLayers(actors, clock).flatMap(piecesOf).length).toBe(near.length);
+    });
+
+    it("keeps a city with no building hook as it was", () => {
+      const { eng } = fakeEngine(600);
+      const plain = allPieces(buildSkyline(eng, SEED)).length;
+      setSceneryLook({ sky: () => "#000000" });
+      expect(allPieces(buildSkyline(fakeEngine(600).eng, SEED)).length).toBe(plain);
+    });
   });
 });

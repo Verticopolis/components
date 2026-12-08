@@ -160,6 +160,18 @@ describe("ToolPalette", () => {
     expect(item("inspect").querySelector<HTMLElement>(".pal-swatch")?.style.background).toBe("#123456");
   });
 
+  it("draws a tool's picture over its swatch color, quoted so it cannot end the style early", () => {
+    const pic = 'data:image/png;base64,AAAA"; color: red';
+    make().update({ ...view(1), pinned: [{ ...PINNED[0], color: "#123456", swatchImage: pic }, PINNED[1]] });
+    const swatch = item("inspect").querySelector<HTMLElement>(".pal-swatch")!;
+    const style = swatch.getAttribute("style")!;
+    expect(style).toContain("#123456");
+    expect(style).toContain(`url("${encodeURI(pic)}")`);
+    expect(style).not.toContain("color: red");
+    expect(style).toContain("contain");
+    expect(item("bulldoze").querySelector<HTMLElement>(".pal-swatch")!.getAttribute("style")).not.toContain("url(");
+  });
+
   it("picks a tool on a click, on Enter, and on a Space release that began on it", () => {
     make().update(view(2));
     item("shop").click();
