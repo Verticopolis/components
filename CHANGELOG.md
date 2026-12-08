@@ -21,6 +21,15 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.4.0 (2026-12-08)
+
+- **minor**: `render/transportSheet` exports `setTransportSheet`, `transportSheet`,
+  `transportSheetGeneration` and the `TransportSheet` and `ShaftSheet` types:
+  a game may draw its elevator shafts, cabs and straight one-story flights
+  from its own image sheet. With none registered, nothing draws differently.
+- **minor**: `drawCarFront` takes the cab's kind as a last, optional argument, and the
+  cab parts' `front` takes the kind first.
+
 ## 3.3.1 (2026-12-08)
 
 - **patch**: A room-region repaint now redraws only the rooms whose look changed since
