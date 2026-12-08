@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import * as ex from "excalibur";
-import { skylineCity, windowGrid } from "../skylineCity";
+import { skylineCity, windowGrid, type SkylinePiece } from "../skylineCity";
 import { buildSkyline } from "./towerSkyline";
 import { SkylineLayer, type LayerPiece } from "./skylineLayer";
 import type { TowerEngine } from "./TowerEngine";
 import { Z } from "../depthPlanes";
-import { setSceneryLook, type CityBuilding } from "../sceneryLook";
+import { setSceneryLook, type CityPart } from "../sceneryLook";
 import { FLOOR, TILE } from "../scale";
 
 /**
@@ -187,50 +187,68 @@ describe("towerSkyline", () => {
   describe("with a game's scenery look", () => {
     afterEach(() => setSceneryLook(null));
 
-    /** A picture the size of `w` by `h` pixels. */
+    /** A picture `w` by `h` pixels. */
     const picture = (w: number, h: number): HTMLCanvasElement => {
       const c = document.createElement("canvas");
       c.width = w;
       c.height = h;
       return c;
     };
+    const wall = picture(2, 2);
+    const windows = picture(8, 9);
+    const crown = picture(12, 20);
+    /** A near body: a wall, a window grid repeated up it, a crown on its roof
+     *  and lit windows at night. The rest stay plain. */
+    const parts = (p: SkylinePiece): CityPart[] | undefined => {
+      if (p.depth !== 2) return undefined;
+      const w = Math.round(p.w * TILE);
+      const h = Math.round(p.hFloors * FLOOR);
+      return [
+        { image: wall, x: 0, y: -h, w, h },
+        { image: windows, source: { x: 0, y: 0, w, h }, x: 0, y: -h, w, h },
+        { image: crown, x: 4, y: -h - 20, w: 12, h: 20 },
+        { image: windows, source: { x: 0, y: 0, w, h }, x: 0, y: -h, w, h, night: true },
+      ];
+    };
+    /** Each drawn piece with its world spot. */
+    const placed = (actors: ex.Actor[]) =>
+      layers(actors).flatMap((a) =>
+        piecesOf(a).map((p) => ({ sprite: p.graphic as ex.Sprite, x: a.pos.x + p.x, y: a.pos.y + p.y, layer: a })),
+      );
 
-    it("draws the look's buildings on each body's base, with no roofs, windows or beacons of the city's own", () => {
+    it("draws the look's pieces from each body's bottom-left corner, with no roofs, windows or beacons of the city's own", () => {
       const city = skylineCity(SEED);
       const bodies = city.pieces.filter((p) => p.body);
-      // The near bodies get a day and a night picture, the rest stay plain.
-      const pics = new Map<(typeof bodies)[number], CityBuilding>();
-      const building = vi.fn((p: (typeof bodies)[number]) => {
-        if (p.depth !== 2) return undefined;
-        const w = p.w * TILE;
-        const pic = { day: picture(w, p.hFloors * FLOOR + 6), night: picture(w, p.hFloors * FLOOR + 6) };
-        pics.set(p, pic);
-        return pic;
-      });
+      const near = bodies.filter((p) => p.depth === 2);
+      expect(near.length).toBeGreaterThan(0);
+      const building = vi.fn(parts);
       setSceneryLook({ building });
       const { eng, clock } = fakeEngine(12 * 60);
       const actors = buildSkyline(eng, SEED);
       expect(building).toHaveBeenCalledTimes(bodies.length);
-      const near = bodies.filter((p) => p.depth === 2);
-      expect(near.length).toBeGreaterThan(0);
-      expect(near.length).toBeLessThan(bodies.length);
-      const pieces = allPieces(actors);
-      expect(pieces.length).toBe(bodies.length + near.length);
-      // Each picture stands on its body's base, as wide as the body and as
-      // tall as the game drew it.
-      const placed = layers(actors).flatMap((a) =>
-        piecesOf(a).map((p) => ({ graphic: p.graphic, x: a.pos.x + p.x, y: a.pos.y + p.y })),
-      );
-      for (const [p, pic] of pics) {
-        for (const c of [pic.day, pic.night!]) {
-          const at = placed.filter((q) => q.graphic instanceof ex.Sprite && (q.graphic.image.image as unknown) === c);
-          expect(at).toHaveLength(1);
-          expect(at[0].x).toBe(p.tile * TILE);
-          expect(at[0].y).toBe(-(p.base * FLOOR) - c.height);
-        }
+      const drawn = placed(actors);
+      expect(drawn.length).toBe(bodies.length - near.length + 4 * near.length);
+      const crowns = drawn.filter((d) => d.sprite.image?.image === (crown as unknown));
+      expect(crowns).toHaveLength(near.length);
+      for (const [i, p] of near.entries()) {
+        expect(crowns[i].x).toBe(Math.round(p.tile * TILE) + 4);
+        expect(crowns[i].y).toBe(-Math.round(p.hFloors * FLOOR) - 20);
       }
-      // Only the lit pictures fade with the street lamps.
+      // A window grid repeats its small picture up the whole wall.
+      const grid = drawn.find((d) => d.sprite.image?.image === (windows as unknown))!;
+      expect(grid.sprite.sourceView.width).toBeGreaterThan(windows.width);
+      // Three pictures, three textures, however many buildings.
+      expect(new Set(drawn.map((d) => d.sprite.image).filter(Boolean)).size).toBe(3);
+      // Only the night pieces fade with the street lamps.
       expect(nightLayers(actors, clock).flatMap(piecesOf).length).toBe(near.length);
+    });
+
+    it("leaves out the repeating pieces without a graphics card, as it does the city's own windows", () => {
+      setSceneryLook({ building: parts });
+      const canvas2d = Object.create(ex.ExcaliburGraphicsContext2DCanvas.prototype) as unknown;
+      const drawn = placed(buildSkyline(fakeEngine(600, canvas2d).eng, SEED));
+      expect(drawn.some((d) => d.sprite.image?.image === (windows as unknown))).toBe(false);
+      expect(drawn.some((d) => d.sprite.image?.image === (crown as unknown))).toBe(true);
     });
 
     it("keeps a city with no building hook as it was", () => {

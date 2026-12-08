@@ -187,13 +187,15 @@ own clothes, without forking the painters:
 - `render/sceneryLook`'s `setSceneryLook(look)` registers a `SceneryLook`:
   `sky(hour)` answering the sky's `#rrggbb` fill for an in-game hour (read
   every frame), `cloud(weather)` answering the clouds' fill on a cloudy or
-  rainy day, and `building(body)` answering a city building's picture (a
-  `day` canvas and an optional lit `night` canvas drawn as the street lamps
-  come on) for each building body as the city is built, set on the body's
-  base and as wide as it. With `building` set the city's own roofs, window
-  grids and beacons are left out, and a body it answers `undefined` for stays
-  a plain silhouette. Each part left out draws as before; set it before the
-  scene is built.
+  rainy day, and `building(body)` answering a city building's pieces, once
+  per building body as the city is built. A piece (`CityPart`) is a rect of
+  a canvas the game drew, set from the body's bottom-left corner and drawn in
+  order; a rect past the picture's edge repeats it (window grids), and a
+  `night` piece fades in with the street lamps. Pieces share their pictures,
+  one texture each, so a whole city stays a few textures. With `building` set
+  the city's own roofs, window grids and beacons are left out, and a body it
+  answers `undefined` for stays a plain silhouette. Each part left out draws
+  as before; set it before the scene is built.
 - `render/pixelSprites/cast`'s `setCast({ civilians, staff })` dresses every
   figure the scene draws (the ten civilians, the staff roles and the
   housekeeping crew, who keep their faces), and `setCast(null)` puts the

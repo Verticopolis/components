@@ -24,11 +24,12 @@ import {
   skylineCity,
   windowGrid,
   type SkylineDepth,
+  type SkylinePiece,
 } from "../skylineCity";
 import { lampAlpha } from "./towerSceneryDraw";
 import { SkylineLayer } from "./skylineLayer";
 import { drawsInSoftware } from "./softwareRenderer";
-import { sceneryLook, type CityBuilding } from "../sceneryLook";
+import { sceneryLook, type SceneryLook } from "../sceneryLook";
 
 const BODY_Z: Record<SkylineDepth, number> = { 0: Z.skylineFar - 1, 1: Z.skylineFar, 2: Z.skylineNear };
 /** Windows sit just in front of their own band's bodies. */
@@ -105,17 +106,7 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
   const stretches = new Map<string, Stretch>();
   /** Puts `graphic` at world (x, y), drawn w by h after its (sx, sy) stretch,
    *  into the layer for its plane and stretch of city. */
-  const put = (
-    z: number,
-    nightly: boolean,
-    graphic: ex.Graphic,
-    x: number,
-    y: number,
-    sx: number,
-    sy: number,
-    w: number,
-    h: number,
-  ): void => {
+  const put: Put = (z, nightly, graphic, x, y, sx, sy, w, h) => {
     const key = `${z}/${nightly}/${Math.floor(x / STRETCH)}`;
     let s = stretches.get(key);
     if (!s) stretches.set(key, (s = { z, nightly, pieces: [] }));
@@ -130,44 +121,7 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
     : full;
   const building = sceneryLook()?.building;
   if (building) {
-    // A game's look draws whole buildings (`sceneryLook.ts`): no roofs,
-    // window grids or beacons of the city's own.
-    const images = new Map<HTMLCanvasElement, ex.ImageSource>();
-    const image = (c: HTMLCanvasElement): ex.ImageSource => {
-      let i = images.get(c);
-      if (!i) images.set(c, (i = canvasImage(c, ex.ImageWrapping.Clamp)));
-      return i;
-    };
-    for (const p of city.pieces) {
-      if (!p.body) continue;
-      const pic: CityBuilding | undefined = building(p);
-      const x = p.tile * TILE;
-      const bottom = -(p.base * FLOOR);
-      if (!pic) {
-        const w = p.w * TILE;
-        const h = p.hFloors * FLOOR;
-        put(BODY_Z[p.depth], false, fills[p.depth], x, bottom - h, w / 2, h / 2, w, h);
-        continue;
-      }
-      for (const [c, nightly] of [
-        [pic.day, false],
-        [pic.night, true],
-      ] as const) {
-        if (!c) continue;
-        const sprite = new ex.Sprite({ image: image(c) });
-        put(
-          BODY_Z[p.depth] + (nightly ? WINDOW_LIFT : 0),
-          nightly,
-          sprite,
-          x,
-          bottom - c.height,
-          1,
-          1,
-          c.width,
-          c.height,
-        );
-      }
-    }
+    putLookCity(building, city.pieces, plain, fills, put);
     return place(engine, stretches);
   }
   for (const p of city.pieces) {
@@ -213,6 +167,63 @@ export function buildSkyline(engine: TowerEngine, seed: number): ex.Actor[] {
     put(BODY_Z[b.depth] + WINDOW_LIFT, true, beacon, x, y, scale, scale, 2 * scale, 2 * scale);
   }
   return place(engine, stretches);
+}
+
+type Put = (
+  z: number,
+  nightly: boolean,
+  graphic: ex.Graphic,
+  x: number,
+  y: number,
+  sx: number,
+  sy: number,
+  w: number,
+  h: number,
+) => void;
+
+/** Puts a game's own buildings (`sceneryLook.ts`): no roofs, window grids or
+ *  beacons of the city's own. Each picture becomes one texture however many
+ *  pieces are cut from it. */
+function putLookCity(
+  building: NonNullable<SceneryLook["building"]>,
+  pieces: readonly SkylinePiece[],
+  plain: boolean,
+  fills: readonly ex.Graphic[],
+  put: Put,
+): void {
+  const images = new Map<HTMLCanvasElement, ex.ImageSource>();
+  const image = (c: HTMLCanvasElement): ex.ImageSource => {
+    let i = images.get(c);
+    if (!i) images.set(c, (i = canvasImage(c, ex.ImageWrapping.Repeat)));
+    return i;
+  };
+  for (const p of pieces) {
+    if (!p.body) continue;
+    const parts = building(p);
+    if (!parts) {
+      const w = p.w * TILE;
+      const h = p.hFloors * FLOOR;
+      put(BODY_Z[p.depth], false, fills[p.depth], p.tile * TILE, -(p.base * FLOOR) - h, w / 2, h / 2, w, h);
+      continue;
+    }
+    const left = Math.round(p.tile * TILE);
+    const ground = -Math.round(p.base * FLOOR);
+    for (const part of parts) {
+      const { width, height } = part.image;
+      const src = part.source ?? { x: 0, y: 0, w: width, h: height };
+      // A source past the picture's edge repeats on the GPU (the texture
+      // wraps); Canvas 2D would clip it instead, so software leaves it out.
+      const repeats = src.x < 0 || src.y < 0 || src.x + src.w > width || src.y + src.h > height;
+      if (repeats && plain) continue;
+      const sprite = new ex.Sprite({
+        image: image(part.image),
+        sourceView: { x: src.x, y: src.y, width: src.w, height: src.h },
+        destSize: { width: part.w, height: part.h },
+      });
+      const z = BODY_Z[p.depth] + (part.night ? WINDOW_LIFT : 0);
+      put(z, !!part.night, sprite, left + part.x, ground + part.y, 1, 1, part.w, part.h);
+    }
+  }
 }
 
 /** Puts each stretch on its own layer actor, and fades the night layers with

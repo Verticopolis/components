@@ -7,15 +7,36 @@ import type { SkylinePiece } from "./skylineCity";
  * nothing registered nothing here runs.
  */
 
-/** One building of the city, drawn by the game: its pictures sit on the
- *  building's base, as wide as the building and as tall as the game drew
- *  them (roof and all). */
-export interface CityBuilding {
-  /** The building by day. */
-  readonly day: HTMLCanvasElement;
-  /** Drawn over the day picture as the street lamps come on (lit windows),
-   *  the same size; none for a building that stays dark. */
-  readonly night?: HTMLCanvasElement;
+/** A rect of a picture, in its pixels. */
+export interface CityRect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/** One piece of a city building, cut from a picture the game drew. Pieces
+ *  share their pictures: each distinct picture is one texture however many
+ *  pieces use it, so a city stays a handful of textures. */
+export interface CityPart {
+  /** The picture the piece is cut from. */
+  readonly image: HTMLCanvasElement;
+  /** The rect of `image` to draw (all of it when left out). A rect that
+   *  reaches past the picture's edge repeats it across the piece, the way the
+   *  city's own window grids repeat; on a renderer without a graphics card
+   *  such a piece is left out, as the window grids are. */
+  readonly source?: CityRect;
+  /** Where the piece goes, in pixels from the body's bottom-left corner on
+   *  the ground: y grows downward, so a piece above the base has a negative
+   *  y. */
+  readonly x: number;
+  readonly y: number;
+  /** The piece's drawn size; the source rect is stretched to it. */
+  readonly w: number;
+  readonly h: number;
+  /** Shown only while the street lamps are on, fading with them (lit
+   *  windows, a night wash over the walls). */
+  readonly night?: boolean;
 }
 
 export interface SceneryLook {
@@ -24,12 +45,12 @@ export interface SceneryLook {
   sky?(hour: number): string;
   /** The clouds' fill for the weather (`"cloudy"` or `"rain"`), a CSS color. */
   cloud?(weather: string): string;
-  /** The picture for a building of the city: called once per building body
-   *  as the city is built, with its spot and size in tiles and floors. With
-   *  this set the look draws whole buildings, so the city's own roofs,
-   *  window grids and beacons are left out; a building it answers undefined
-   *  for keeps the plain body. */
-  building?(body: Readonly<SkylinePiece>): CityBuilding | undefined;
+  /** The pieces of a building of the city, drawn in order (later pieces over
+   *  earlier ones): called once per building body as the city is built, with
+   *  its spot and size in tiles and floors. With this set the look draws whole
+   *  buildings, so the city's own roofs, window grids and beacons are left
+   *  out; a building it answers undefined for keeps the plain body. */
+  building?(body: Readonly<SkylinePiece>): readonly CityPart[] | undefined;
 }
 
 let active: SceneryLook | null = null;
