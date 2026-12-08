@@ -38,8 +38,11 @@
     margin-top: 8px;
     font-size: 11px;
   }
+  /* min-width: 0 lets the rename field shrink below its intrinsic width,
+   so a wide font keeps the Rename button inside the card. */
   #editor .ed-row .field {
     flex: 2;
+    min-width: 0;
     padding: 4px 6px;
     font-size: 11px;
   }

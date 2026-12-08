@@ -190,7 +190,7 @@ frames the player's manual, the title screen on the desk, and
 `deskPocket.ts` for phones and tablets), the title screen
 (`src/ui/titleScreen/`), the Information bar and status bar (`src/ui/bars/`),
 the Tools window (`src/ui/palette/`), the Map window
-(`overviewMapWindow.ts`), the inspect card (`inspectCard.ts`, `inspectPanel.ts`, and its problem lines in `problemLines.ts`, `serviceLines.ts` and `problemCopy.ts`), the editor card (`editorCard.ts`, and `shaftEditor.ts` for a shaft), the
+(`overviewMapWindow.ts`), the inspect card (`inspectCard.ts`, `inspectPanel.ts`, and its problem lines in `problemLines.ts`, `serviceLines.ts` and `problemCopy.ts`), the editor card (`editorCard.ts`, `shaftEditor.ts` for a shaft, `roomEditor.ts` for a room with its `rungPicker.ts`, and the Set all dialog in `batchPricing.ts` and `batchPricingDialog.ts`), the
 elevator Schedule dialog that the shaft editor's Schedule… opens (`src/ui/elevatorSchedule/`), the Open and Save As windows (`src/ui/fileDialog/`),
 the scenario lists and the New Scenario dialog (`scenarioList.ts`, `newScenario.ts`),
 the screen savers (`src/ui/screenSaver/`), the Appearance dialog, the alert
