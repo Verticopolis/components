@@ -158,7 +158,7 @@ Each tower's catalog and rules are set with
 catalog with a kind this build has no art for, and `presentation/clockOf`
 words the header's date and the clock for the panels.
 
-### A game's own room and transport art and cast
+### A game's own room, transport and scenery art and cast
 
 A game can draw its rooms from its own image sheet and dress the crowd in its
 own clothes, without forking the painters:
@@ -184,6 +184,18 @@ own clothes, without forking the painters:
   FULL bar and the direction lantern over the sheet's picture. Set it before
   the scene is built: shafts redraw at the next structural sync and new cabs
   take the new pictures. With nothing registered nothing changes.
+- `render/sceneryLook`'s `setSceneryLook(look)` registers a `SceneryLook`:
+  `sky(hour)` answering the sky's `#rrggbb` fill for an in-game hour (read
+  every frame), `cloud(weather)` answering the clouds' fill on a cloudy or
+  rainy day, and `building(body)` answering a city building's pieces, once
+  per building body as the city is built. A piece (`CityPart`) is a rect of
+  a canvas the game drew, set from the body's bottom-left corner and drawn in
+  order; a rect past the picture's edge repeats it (window grids), and a
+  `night` piece fades in with the street lamps. Pieces share their pictures,
+  one texture each, so a whole city stays a few textures. With `building` set
+  the city's own roofs, window grids and beacons are left out, and a body it
+  answers `undefined` for stays a plain silhouette. Each part left out draws
+  as before; set it before the scene is built.
 - `render/pixelSprites/cast`'s `setCast({ civilians, staff })` dresses every
   figure the scene draws (the ten civilians, the staff roles and the
   housekeeping crew, who keep their faces), and `setCast(null)` puts the
@@ -387,8 +399,8 @@ bundle to one copy of each.
 - `windows/palette/toolPalette` is the game's Tools window: `ToolPalette`
   draws the pinned tools and a section per category into the game's
   `.palette-scroll`, and the phone's category tabs into its `.palette-tabs`.
-  The game hands in each tool's name, price, swatch and description and which
-  are locked, out of reach of the funds or picked (`update(view)`); the window
+  The game hands in each tool's name, price, swatch (a color, and optionally
+  a `swatchImage` picture drawn over it) and description and which are locked, out of reach of the funds or picked (`update(view)`); the window
   keeps the open tab, the "new" pips and the folds (stored under a key the
   game names). `windows/palette/paletteFit` (`PaletteFit`) fits the desktop
   window's tools without a scrollbar, and `windows/palette/paletteCollapse`

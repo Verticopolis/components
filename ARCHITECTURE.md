@@ -160,9 +160,10 @@ archive, the manifest, depth layers and how it is checked.
 A game may register its own room sheet (`render/roomSheet`): every settled
 room asks it first, inside the same region bake, and a room it does not
 claim falls through to the painters. Shafts, cabs and straight one-story
-flights ask a transport sheet the same way (`render/transportSheet`). A game
-may also dress the crowd in its own cast (`render/pixelSprites/cast`'s
-`setCast`). With none of them set, the scene draws exactly what it drew
+flights ask a transport sheet the same way (`render/transportSheet`). The
+sky's color, the clouds' fill and the city's buildings ask a scenery look
+(`render/sceneryLook`). A game may also dress the crowd in its own cast
+(`render/pixelSprites/cast`'s `setCast`). With none of them set, the scene draws exactly what it drew
 before.
 
 ```mermaid

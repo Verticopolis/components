@@ -36,6 +36,7 @@ import { clearLongPress } from "./longPress";
 import { NOT_BAKED } from "./sceneBake";
 import { bakePeople } from "./peopleGfx";
 import { FLOOR, TILE } from "../scale";
+import { sceneryLook } from "../sceneryLook";
 import * as overlayFx from "./towerOverlay";
 import * as crowd from "./towerCrowd";
 import { clearHallDoors } from "./towerHallDoors";
@@ -337,7 +338,7 @@ function drawClouds(engine: TowerEngine, ctx: CanvasRenderingContext2D): void {
   const W = engine.viewWidth;
   const H = engine.viewHeight;
   const t = engine.d.anim;
-  ctx.fillStyle = cloudFill(w);
+  ctx.fillStyle = sceneryLook()?.cloud?.(w) ?? cloudFill(w);
   for (let i = 0; i < CLOUD_COUNT; i++) {
     const seed = cloudSeed(i);
     const { speed, row, offset } = cloudMotion(seed);

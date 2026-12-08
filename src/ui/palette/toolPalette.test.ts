@@ -160,6 +160,24 @@ describe("ToolPalette", () => {
     expect(item("inspect").querySelector<HTMLElement>(".pal-swatch")?.style.background).toBe("#123456");
   });
 
+  it("draws a tool's picture over its swatch color, quoted so it cannot end the style early", () => {
+    const pic = 'data:image/png;base64,AAAA"; color: red';
+    make().update({ ...view(1), pinned: [{ ...PINNED[0], color: "#123456", swatchImage: pic }, PINNED[1]] });
+    const style = item("inspect").querySelector<HTMLElement>(".pal-swatch")!.getAttribute("style")!;
+    expect(style).toContain("#123456");
+    expect(style).toContain('url("data:image/png;base64,AAAA\\"; color: red")');
+    expect(style).toContain("contain");
+    expect(item("bulldoze").querySelector<HTMLElement>(".pal-swatch")!.getAttribute("style")).not.toContain("url(");
+  });
+
+  it("keeps a percent-encoded picture URL as it is", () => {
+    const pic = "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2F%3E";
+    make().update({ ...view(1), pinned: [{ ...PINNED[0], swatchImage: pic }, PINNED[1]] });
+    const style = item("inspect").querySelector<HTMLElement>(".pal-swatch")!.getAttribute("style")!;
+    expect(style).toContain(`url("${pic}")`);
+    expect(style).not.toContain("%25");
+  });
+
   it("picks a tool on a click, on Enter, and on a Space release that began on it", () => {
     make().update(view(2));
     item("shop").click();
