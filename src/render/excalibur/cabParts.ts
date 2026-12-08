@@ -2,6 +2,7 @@ import type { FacilityKind } from "../renderModel";
 import { drawPerson } from "../pixelSprites/people";
 import { LOOKS } from "../pixelSprites/cast";
 import { drawCarBack, drawCarFront } from "../sprites/transport";
+import { transportSheet, transportSheetGeneration } from "../transportSheet";
 import type { CarArrow } from "../carIndicator";
 import { FLOOR } from "../scale";
 import { figureOf } from "./crowdLook";
@@ -15,7 +16,7 @@ import { figureOf } from "./crowdLook";
  */
 export interface CabParts {
   back(kind: FacilityKind, w: number): HTMLCanvasElement;
-  front(w: number, arrow: CarArrow, full: boolean): HTMLCanvasElement;
+  front(kind: FacilityKind, w: number, arrow: CarArrow, full: boolean): HTMLCanvasElement;
   /** A cab with nobody aboard, its back and front in one picture, so the
    *  most common cab costs one image to draw. */
   empty(kind: FacilityKind, w: number, arrow: CarArrow, full: boolean): HTMLCanvasElement;
@@ -67,10 +68,13 @@ export function canvasCabParts(): CabParts {
       if (!cv) backs.set(key, (cv = picture(cabW(w), FLOOR, (ctx) => drawCarBack(ctx, w, FLOOR, kind))));
       return cv;
     },
-    front(w, arrow, full) {
-      const key = `${w}:${arrow ?? "x"}:${full ? "f" : "e"}`;
+    front(kind, w, arrow, full) {
+      // Today's fronts are the same for every kind, so the kind joins the key
+      // only when a game's transport sheet draws that kind's front.
+      const k = transportSheet()?.shaft(kind) ? kind : "";
+      const key = `${k}:${w}:${arrow ?? "x"}:${full ? "f" : "e"}`;
       let cv = fronts.get(key);
-      if (!cv) fronts.set(key, (cv = picture(cabW(w), FLOOR, (ctx) => drawCarFront(ctx, w, FLOOR, arrow, full))));
+      if (!cv) fronts.set(key, (cv = picture(cabW(w), FLOOR, (ctx) => drawCarFront(ctx, w, FLOOR, arrow, full, kind))));
       return cv;
     },
     empty(kind, w, arrow, full) {
@@ -79,7 +83,7 @@ export function canvasCabParts(): CabParts {
       if (!cv) {
         const paint = (ctx: CanvasRenderingContext2D) => {
           drawCarBack(ctx, w, FLOOR, kind);
-          drawCarFront(ctx, w, FLOOR, arrow, full);
+          drawCarFront(ctx, w, FLOOR, arrow, full, kind);
         };
         empties.set(key, (cv = picture(cabW(w), FLOOR, paint)));
       }
@@ -94,9 +98,15 @@ export function canvasCabParts(): CabParts {
 }
 
 let shared: CabParts | undefined;
+let sharedSheet = 0;
 
-/** The one set of parts every cab in the game shares. */
+/** The one set of parts every cab in the game shares, made afresh when a
+ *  game's transport sheet changes so new cabs take its pictures. */
 export function cabParts(): CabParts {
-  shared ??= canvasCabParts();
+  const gen = transportSheetGeneration();
+  if (!shared || sharedSheet !== gen) {
+    shared = canvasCabParts();
+    sharedSheet = gen;
+  }
   return shared;
 }

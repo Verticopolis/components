@@ -7,6 +7,7 @@ import { RIDER_STEP, type CarArrow } from "../carIndicator";
 import { shade, shadeAlpha } from "./common";
 import { drawEscalatorHalfTurn, drawEscalatorRun, drawEscalatorSwitchback } from "./escalator";
 import { drawSpiralStair } from "./spiralStair";
+import { paintSheetCab, paintSheetTransport, transportSheet } from "../transportSheet";
 
 // ---- Transport ----------------------------------------------------------
 
@@ -23,6 +24,9 @@ export function drawTransport(
    *  which winds anyway. */
   winds = false,
 ): void {
+  // A game's transport sheet draws the kinds it claims (`transportSheet.ts`).
+  const sheet = transportSheet();
+  if (sheet && paintSheetTransport(ctx, sheet, t, sx, topY, w, floorH, winds)) return;
   const color = facilityColor(t.kind);
   const height = (t.top - t.bottom + 1) * floorH;
 
@@ -285,7 +289,7 @@ export function drawCar(
     personRider(ctx, rx, cabRiderFoot(floorH), (p * 13 + seed) | 0);
   }
   layerEnd(ctx);
-  drawCarFront(ctx, w, floorH, arrow, full);
+  drawCarFront(ctx, w, floorH, arrow, full, kind);
 }
 
 /** Where rider `p` of `rc` stands in a cab `cw` pixels wide: one per
@@ -310,6 +314,8 @@ export function drawCarBack(
   floorH: number,
   kind: FacilityKind = "elevatorStandard",
 ): void {
+  const sheet = transportSheet();
+  if (sheet && paintSheetCab(ctx, sheet, kind, "cabBack", w, floorH)) return;
   // Per-kind cab dressing, keyed to the catalog palette so the cab echoes its
   // shaft and toolbar identity. All three cabs share the warm brass-and-walnut
   // read; the kind cue is carried by the interior tint and a distinct
@@ -371,8 +377,18 @@ export function drawCarFront(
   floorH: number,
   arrow: CarArrow = null,
   full = false,
+  kind: FacilityKind = "elevatorStandard",
 ): void {
   const cw = Math.max(1, Math.round(w));
+  const sheet = transportSheet();
+  if (!sheet || !paintSheetCab(ctx, sheet, kind, "cabFront", w, floorH)) {
+    drawDoors(ctx, cw, floorH);
+  }
+  drawSignals(ctx, cw, arrow, full);
+}
+
+/** The procedural cab front: door frames and the center seam. */
+function drawDoors(ctx: CanvasRenderingContext2D, cw: number, floorH: number): void {
   // Door frames + the central seam, drawn over the riders so the cab reads as
   // an enclosed car.
   ctx.fillStyle = "rgba(40,44,54,0.24)";
@@ -380,6 +396,11 @@ export function drawCarFront(
   ctx.fillRect(cw - 3, 2, 1, floorH - 4);
   ctx.fillStyle = "rgba(40,44,54,0.5)";
   ctx.fillRect(cw / 2 - 0.5, 3, 1, floorH - 5);
+}
+
+/** The FULL bar and the direction lantern every cab front carries, drawn or
+ *  sheet. */
+function drawSignals(ctx: CanvasRenderingContext2D, cw: number, arrow: CarArrow, full: boolean): void {
   // FULL: a red bar across the top edge when the cab is at capacity.
   if (full) {
     ctx.fillStyle = "#ff4d4d";

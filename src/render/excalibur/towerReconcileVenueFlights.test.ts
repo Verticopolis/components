@@ -6,6 +6,7 @@ import { emptyStructPass } from "./towerStructTiles";
 import { HallDoorLayer } from "./towerHallDoors";
 import { emptyFlightPass } from "../venueFlights";
 import { drawTransport } from "../sprites";
+import { setTransportSheet } from "../transportSheet";
 
 // Flights beside a venue (venueFlights.ts): the reconcile gathers the venues
 // on its walk of the rooms and restyles a flight the sync a venue appears or
@@ -238,5 +239,21 @@ describe("a flight beside a venue restyles with the venue", () => {
     vi.mocked(drawTransport).mockClear();
     rasterOf(engine, 40);
     expect(vi.mocked(drawTransport).mock.calls[0][6]).toBe(true);
+  });
+});
+
+describe("a game's transport sheet", () => {
+  it("redraws every shaft at the next structural sync once a sheet is set", () => {
+    const engine = fakeEngine([]);
+    syncScene(engine);
+    const before = engine.transportActors.get(41)!;
+    expect(engine.transportSig.get(41)).not.toMatch(/:s\d/);
+    setTransportSheet({ pages: [], shaft: () => undefined, flight: () => undefined });
+    engine.sim.tower.revision++;
+    syncScene(engine);
+    expect(engine.transportSig.get(41)).toMatch(/:s1$/);
+    expect(before.kill).toHaveBeenCalled();
+    expect(engine.transportActors.get(41)).not.toBe(before);
+    setTransportSheet(null);
   });
 });

@@ -104,7 +104,7 @@ export class CabGraphic extends ex.Graphic {
     this.cabW = cab.w;
     this.cw = cw;
     this.back = parts.back(cab.kind, cab.w);
-    this.front = parts.front(cab.w, ind.arrow, ind.full);
+    this.front = parts.front(cab.kind, cab.w, ind.arrow, ind.full);
     this.ind = ind;
     this.show(ind);
   }
@@ -113,7 +113,7 @@ export class CabGraphic extends ex.Graphic {
    *  cab. Looks up kept parts only; nothing is painted here. */
   show(ind: CarIndicator): void {
     this.ind = ind;
-    this.front = this.parts.front(this.cabW, ind.arrow, ind.full);
+    this.front = this.parts.front(this.kind, this.cabW, ind.arrow, ind.full);
     const rc = Math.min(ind.riders, ind.figures.length);
     let n = 0;
     for (let p = 0; p < rc; p++) {
