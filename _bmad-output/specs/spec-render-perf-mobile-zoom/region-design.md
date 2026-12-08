@@ -45,10 +45,24 @@ builds against.
   first presented frame.
 - **I3 Repaints read live state at drain time** (no captured snapshots):
   dirty marks coalesce for free, and a cleared-on-dispose queue can never
-  paint stale-tower pixels.
-- **I4 Queue-empty means region content equals f(current unit states)**,
-  reached within dirtyCount/budget frames. The visual-baseline harness
-  steps frames until queue-empty, then captures.
+  paint stale-tower pixels. A repaint can run frames after the sync that
+  marked it, so the paint rebuilds the room's signature from what it just
+  drew and, when that differs from the one the sync recorded, forgets the
+  recorded one: the next sync marks the room again. Without that, a room
+  that moved on and then changed back to its recorded look kept the newer
+  pixels for good.
+- **I4 Queue-empty after a sync means region content equals f(current unit
+  states)**, reached within dirtyCount/budget frames. The visual-baseline
+  harness steps frames until queue-empty, then captures. A look that
+  changes between syncs (a hotel room cleaned mid-hour) shows at the next
+  sync, which is the signature's contract.
+- **Per-room repaint (2026-12-08):** a region keeps its canvas
+  (`RegionCanvas`) and its rooms' painted rects, and a repaint clears and
+  redraws only the rooms marked since its last paint. Whole-region
+  rasterization redrew every room of two regions each frame at top speed,
+  where occupant counts keep the queue full, and that was most of the frame
+  in a big tower. A `contextrestored` event (the browser handed a 2D canvas
+  back blank) queues a repaint of every room in that region.
 
 ## Reconcile and lifecycle wiring
 
