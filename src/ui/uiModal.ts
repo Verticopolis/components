@@ -13,6 +13,7 @@ import { html, nothing, render, type TemplateResult } from "lit-html";
 import { keyed } from "lit-html/directives/keyed.js";
 import "../styles/window.css"; // the window frame and title bar (with its ✕ button) a modal wears
 import { ModalPrecedence, type ModalOpts, type NoticeKind } from "./modalPrecedence";
+import { wrapTab } from "./tabWrap";
 
 /** Id of the span around the modal's title TEXT, which the dialog's
  *  `aria-labelledby` points at. It wraps the text alone, never the h2: the h2
@@ -56,10 +57,12 @@ export function noticeTemplate(text: string, kind: NoticeKind): TemplateResult {
 }
 
 /** The window grammar around a view: the box, the title bar with its title
- *  span and (once `closeShown`) the ✕, the notice, then the body. */
+ *  span and (once `closeShown`) the ✕, the notice, then the body. The ✕ is
+ *  out of the Tab order, as a window's close box is on the desktop: Esc does
+ *  what it does from the keyboard. */
 function modalTemplate(view: ModalView, notice: Notice | null, closeShown: boolean, onClose: () => void) {
   const close = closeShown
-    ? html`<button type="button" class="modal-x btn xs" aria-label="Close" @click=${onClose}>✕</button>`
+    ? html`<button type="button" class="modal-x btn xs" aria-label="Close" tabindex="-1" @click=${onClose}>✕</button>`
     : nothing;
   const line = notice ? keyed(notice.serial, noticeTemplate(notice.text, notice.kind)) : nothing;
   return html`<div class="modal-box win win-closable"><h2 class="win-title"><span id=${MODAL_TITLE_ID}>${view.title}</span>${close}</h2>${line}${view.body}</div>`;
@@ -77,7 +80,10 @@ export class ModalShell {
   constructor(
     readonly dialog: HTMLDialogElement,
     private readonly deps: ModalShellDeps,
-  ) {}
+  ) {
+    // Tab stays inside the window (`tabWrap.ts`).
+    dialog.addEventListener("keydown", (e) => wrapTab(dialog, e));
+  }
 
   /** Open `view` in the dialog, replacing whatever it showed, and return its
    *  box. Every open draws fresh elements, so nothing a player typed into the
