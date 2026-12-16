@@ -30,6 +30,16 @@ describe("tabStops", () => {
     (byId("r2") as HTMLInputElement).checked = false;
     expect(tabStops(el).map((e) => e.id)).toEqual(["a", "r1", "s", "b"]);
   });
+
+  it("skips a control CSS hides, and the controls of a disabled fieldset", () => {
+    const el = root();
+    byId("b").checkVisibility = () => false;
+    const set = document.createElement("fieldset");
+    set.disabled = true;
+    set.innerHTML = `<input id="inset" />`;
+    el.append(set);
+    expect(tabStops(el).map((e) => e.id)).toEqual(["a", "r2", "s"]);
+  });
 });
 
 describe("wrapTab", () => {
@@ -53,6 +63,15 @@ describe("wrapTab", () => {
     wrapTab(el, forward);
     expect(forward.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(byId("a"));
+  });
+
+  it("leaves a Tab another handler took", () => {
+    const el = root();
+    byId("b").focus();
+    const taken = tab();
+    taken.preventDefault();
+    wrapTab(el, taken);
+    expect(document.activeElement).toBe(byId("b"));
   });
 
   it("brings the focus in when it is outside, and ignores other keys", () => {

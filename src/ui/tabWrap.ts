@@ -18,10 +18,16 @@ const TABBABLE = [
   "[tabindex]",
 ].join(", ");
 
-/** Whether Tab stops on `el`: not hidden, not taken out of the order, and,
- *  for a radio button, the one its group's Tab stop lands on. */
+/** Whether Tab stops on `el`: not disabled (a disabled fieldset's controls
+ *  included), not hidden (by `hidden`, `inert` or CSS), not taken out of the
+ *  order, and, for a radio button, the one its group's Tab stop lands on. */
 function stopsTab(el: HTMLElement, root: HTMLElement): boolean {
   if (el.tabIndex < 0 || el.closest("[hidden], [inert]")) return false;
+  const set = el.closest("fieldset[disabled]");
+  if (set && !set.querySelector(":scope > legend")?.contains(el)) return false;
+  // CSS can hide a control (`display: none`, a closed <details>); the browser
+  // skips it, so a lap must not end on it.
+  if (typeof el.checkVisibility === "function" && !el.checkVisibility()) return false;
   if (el instanceof HTMLInputElement && el.type === "radio" && el.name !== "") {
     const group = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
       (r) => r.name === el.name && r.form === el.form && !r.disabled,
