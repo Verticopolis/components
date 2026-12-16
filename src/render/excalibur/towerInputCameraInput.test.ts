@@ -251,7 +251,7 @@ describe("pointer up routing", () => {
     e.arrowDrag = { end: "up", shaft: 5 };
     e.moved = 0;
     handlers.up(ptr({ sx: 400, sy: 300 }));
-    expect(e.onExtendTo).toHaveBeenCalledWith("up", 21); // top + 1
+    expect(e.onExtendTo).toHaveBeenCalledWith("up", 21, 5); // top + 1
     expect(e.onExtendEnd).toHaveBeenCalledTimes(1);
     expect(e.arrowDrag).toBeNull();
   });

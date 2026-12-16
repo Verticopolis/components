@@ -141,7 +141,7 @@ flowchart LR
     Pointer["pointer · touch · keyboard"] --> TE["TowerEngine<br/>Excalibur input"]
     TE --> Cam["towerInputCamera<br/>pan, zoom"]
     TE --> Press["pressLifecycle · longPress<br/>pinchTracker · pointerButtonGuard"]
-    Press --> Hooks["onTap · onActionDown/Move/Up<br/>onHover · onLongPress · onSecondary<br/>onExtendTo"]
+    Press --> Hooks["onTap · onActionDown/Move/Up<br/>onHover · onLongPress · onSecondary<br/>onExtendTo (arrows or shaft handles)"]
     Cam --> Hooks
     Hooks -->|"pick(), when asked"| Pick["towerPick<br/>hit test"]
     Hooks --> Game["the game's controllers"]

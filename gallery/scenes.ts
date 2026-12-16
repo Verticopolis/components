@@ -23,6 +23,7 @@ interface Draft {
   rooms?: SceneRoom[];
   /** Kinds to fill each floor's open columns with, cycled left to right. */
   fill?: Record<number, FacilityKind[]>;
+  handles?: Scene["handles"];
 }
 
 /** Turn a draft into a scene, filling each listed floor's open columns (not
@@ -78,6 +79,7 @@ function build(facts: Facts, draft: Draft): Scene {
     halls,
     rooms,
     shafts,
+    handles: draft.handles,
   };
 }
 
@@ -253,6 +255,22 @@ export function elevatorScenes(facts: Facts): Scene[] {
         { kind: "elevatorStandard", x: 24, bottom: 15, top: 22, cars: [{ at: 16.5, riders: 1, dir: -1 }] },
       ],
       fill: { 13: OFFICES, 14: OFFICES, 16: HOTEL, 17: HOTEL },
+    },
+    {
+      title: "Elevator handles",
+      caption:
+        "With the shaft handles on, a box sits on every elevator and a pit under it: drag either to stretch the shaft. The box's lamp glows while a car runs, and the handle under the mouse brightens.",
+      width: 16,
+      bottom: 1,
+      top: 7,
+      halls: [{ floor: 1, x0: 0, x1: 15, height: 1 }],
+      shafts: [
+        { kind: "elevatorStandard", x: 1, bottom: 3, top: 6, cars: [{ at: 4, riders: 0, dir: 0 }] },
+        { kind: "elevatorService", x: 6, bottom: 3, top: 6, cars: [{ at: 4.5, riders: 2, dir: 1 }] },
+        { kind: "elevatorExpress", x: 10, bottom: 3, top: 6, cars: [{ at: 5, riders: 0, dir: 0 }] },
+      ],
+      fill: { 2: OFFICES, 3: OFFICES, 4: OFFICES, 5: HOTEL, 6: HOTEL },
+      handles: { lit: 2 },
     },
   ];
   return drafts.map((d) => build(facts, d));

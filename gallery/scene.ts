@@ -10,6 +10,7 @@ import type { FacilityKind, RenderFacility, RenderTransport, UnitState } from ".
 import { FLOOR, TILE } from "../lib/render/scale.js";
 import { drawCar, drawTransport, drawUnit, type DrawCtx } from "../lib/render/sprites.js";
 import { drawFloor } from "../lib/render/sprites/structure/shell.js";
+import { shaftHandleCanvas } from "../lib/render/sprites/shaftHandle.js";
 import {
   drawLobbyEntrance,
   drawLobbyTile,
@@ -74,6 +75,8 @@ export interface Scene {
   halls: SceneHall[];
   rooms: SceneRoom[];
   shafts: SceneShaft[];
+  /** Draw each elevator's drag handles; `lit` is the one under the mouse. */
+  handles?: { lit?: number };
 }
 
 export type Facts = (kind: FacilityKind) => RenderFacility;
@@ -108,6 +111,28 @@ export function paintScene(d: DrawCtx, scene: Scene, facts: Facts): void {
   }
   for (const s of scene.shafts) paintShaft(ctx, s, facts, yTop, id++);
   paintDoors(d, scene, yTop);
+  if (scene.handles) paintHandles(ctx, scene, facts, yTop, scene.handles.lit);
+}
+
+/** The box above and the pit below each elevator, at the shaft's width, as
+ *  the tower draws them with its shaft handles on. */
+function paintHandles(
+  ctx: CanvasRenderingContext2D,
+  scene: Scene,
+  facts: Facts,
+  yTop: (floor: number) => number,
+  lit?: number,
+): void {
+  scene.shafts.forEach((s, i) => {
+    if (facts(s.kind).maxCars == null) return;
+    const w = facts(s.kind).width * TILE;
+    const running = (s.cars ?? []).some((c) => c.dir !== 0);
+    const room = shaftHandleCanvas("top", i === lit, running);
+    const pit = shaftHandleCanvas("pit", i === lit, running);
+    if (room)
+      ctx.drawImage(room, s.x * TILE, yTop(s.top) - (w * room.height) / room.width, w, (w * room.height) / room.width);
+    if (pit) ctx.drawImage(pit, s.x * TILE, yTop(s.bottom) + FLOOR, w, (w * pit.height) / pit.width);
+  });
 }
 
 function paintHalls(d: DrawCtx, scene: Scene, yTop: (floor: number) => number): void {
