@@ -95,10 +95,8 @@ function pointerDown(engine: TowerEngine, ev: ex.PointerEvent): void {
   if (isFirstContact(ev.nativeEvent)) cancelPress(engine);
   const contact = engine.tracker.down(stablePointerId(ev.pointerId, ev.nativeEvent), ev.screenPos.x, ev.screenPos.y);
   if (contact === "pinch-start") {
-    // A second finger is a camera gesture: end the press it interrupts (an
-    // extend drag pointerMove would resume with a jump, a pending or showing
-    // peek, a tool press that never releases), so the pinch takes over and the
-    // survivor's release seeds a pan, never a swallowed tap.
+    // A second finger is a camera gesture: end the press it interrupts (an extend drag, a peek,
+    // a tool press that never releases), so the pinch takes over and the survivor's release pans.
     endPress(engine);
     engine.preview = null;
     engine.transportPreview = null;
@@ -117,8 +115,7 @@ function pointerDown(engine: TowerEngine, ev: ex.PointerEvent): void {
   const native = ev.nativeEvent as (Event & { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) | undefined;
   const panKey =
     engine.spacePanKey?.(native) === true || (native?.shiftKey === true && !native.ctrlKey && !native.metaKey);
-  // Left-click on a selected elevator's extend arrow grows the shaft. A held
-  // pan key skips the arrow: the modifier promises the drag only pans.
+  // Left-click on an extend arrow or shaft handle grows the shaft; a held pan key only pans.
   if (buttonNum(ev) === 0 && !panKey && engine.onExtendTo) {
     const ps = ev.screenPos;
     const inRect = (r?: ScreenRect) => !!r && ps.x >= r.x && ps.x <= r.x + r.w && ps.y >= r.y && ps.y <= r.y + r.h;
@@ -126,7 +123,7 @@ function pointerDown(engine: TowerEngine, ev: ex.PointerEvent): void {
     let shaft = engine.selectedId;
     if (inRect(engine.arrowHit.up)) end = "up";
     else if (inRect(engine.arrowHit.down)) end = "down";
-    else if (engine.shaftHandles) {
+    else if (handlesFree(engine, touch, panKey)) {
       const h = handleAt(engine.handleHit, ps.x, ps.y);
       if (h) ({ end, shaft } = h);
     }
@@ -204,9 +201,7 @@ function pointerMove(engine: TowerEngine, ev: ex.PointerEvent): void {
   } else if (engine.gesture === "action") {
     engine.onActionMove?.(tile, floor, lazyPick(engine, ev.worldPos));
   } else if (ev.pointerType !== "Touch") {
-    // Hover is a mouse/pen concept. A touch move reaches here only in odd
-    // gestureless states; letting it hover would strand a build-preview ghost
-    // that no later touch event clears.
+    // Hover is mouse/pen only: a gestureless touch hover would strand a build ghost nothing clears.
     hoverHandle(engine, ev.screenPos.x, ev.screenPos.y);
     engine.onHover?.(tile, floor, lazyPick(engine, ev.worldPos));
   }
@@ -216,9 +211,13 @@ function shaftOf(engine: TowerEngine, shaft: number | null) {
   return shaft == null ? undefined : engine.sim.tower.getTransport(shaft);
 }
 
+/** Handles take a press only when the armed tool would not act on it (a build or bulldoze wins). */
+const handlesFree = (engine: TowerEngine, touch: boolean, panKey: boolean) =>
+  engine.shaftHandles && engine.classifyDown?.(0, touch, panKey) !== "action";
+
 /** Light the handle under the mouse and show the up-down resize pointer over it. */
 function hoverHandle(engine: TowerEngine, x: number, y: number): void {
-  const h = engine.shaftHandles ? handleAt(engine.handleHit, x, y) : null;
+  const h = handlesFree(engine, false, false) ? handleAt(engine.handleHit, x, y) : null;
   const was = engine.handleHover;
   engine.handleHover = h && { shaft: h.shaft, end: h.end };
   const canvas = engine.engine.canvas as HTMLCanvasElement | undefined;

@@ -265,6 +265,18 @@ describe("preview and selection painters", () => {
     expect(s.log).toContain(`fillRect:${JSON.stringify([cx - tabW / 2, bottom + 3, tabW, 11])}`);
   });
 
+  it("drops the extend arrows when every elevator has its own handles", () => {
+    const s = spyCtx();
+    const e = eng({ selectedId: 7, shaftHandles: true, handleHit: [], arrowDrag: null, handleHover: null });
+    e.sim.tower.getUnit = () => undefined;
+    e.sim.tower.getTransport = () => ({ kind: "elevatorStandard", x: 100, width: 4, top: 20, bottom: 4 });
+    drawOverlay(e, s.ctx);
+    expect(e.arrowHit).toEqual({});
+    const cx = 100 + (4 * TILE) / 2;
+    const tabW = Math.min(4 * TILE, 18);
+    expect(s.log).not.toContain(`fillRect:${JSON.stringify([cx - tabW / 2, 300 - 20 - 11 - 3, tabW, 11])}`);
+  });
+
   it("selecting a non-elevator shaft outlines it but grows no arrows", () => {
     const s = spyCtx();
     const e = eng({ selectedId: 9 });

@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bindViewKinds } from "../../presentation/viewKinds";
 import { catalogFor } from "../../tests/catalogFixture";
 import { FLOOR, TILE } from "../scale";
-import { BUFFER_PIT, MACHINE_ROOM, handlePixel } from "../sprites/shaftHandle";
-import { handleAt, handlesOf, visibleHandles } from "./shaftHandles";
+import { BUFFER_PIT, MACHINE_ROOM, handlePixel, shaftHandleCanvas } from "../sprites/shaftHandle";
+import { drawShaftHandles, handleAt, handlesOf, visibleHandles } from "./shaftHandles";
 import { inputEng, ptr } from "./towerInputCamera.fixture";
 import type { TowerEngine } from "./TowerEngine";
 
@@ -35,6 +35,12 @@ function view(transports: unknown[], over: Record<string, unknown> = {}): TowerE
     ...over,
   } as unknown as TowerEngine;
 }
+
+// The baked art is recorded, not painted: the tests below read which handle asked for lit art.
+vi.mock("../sprites/shaftHandle", async (real) => ({
+  ...(await real<typeof import("../sprites/shaftHandle")>()),
+  shaftHandleCanvas: vi.fn(() => ({})),
+}));
 
 beforeEach(() => bindViewKinds(catalogFor("modern")));
 
@@ -100,6 +106,28 @@ describe("the art", () => {
   });
 });
 
+describe("drawing the handles", () => {
+  const ctx = () => ({ save: vi.fn(), restore: vi.fn(), drawImage: vi.fn() }) as unknown as CanvasRenderingContext2D;
+  const lit = () => vi.mocked(shaftHandleCanvas).mock.calls.map(([part, on]) => `${part}:${on}`);
+  beforeEach(() => vi.mocked(shaftHandleCanvas).mockClear());
+
+  it("lights the handle under the mouse and leaves the other end dark", () => {
+    const e = view([lift(9, 10, 2, 5)], { shaftHandles: true, arrowDrag: null, handleHover: { shaft: 9, end: "up" } });
+    drawShaftHandles(e, ctx());
+    expect(lit()).toEqual(["top:true", "pit:false"]);
+  });
+
+  it("keeps the dragged handle lit wherever the mouse is", () => {
+    const e = view([lift(9, 10, 2, 5)], {
+      shaftHandles: true,
+      arrowDrag: { shaft: 9, end: "down" },
+      handleHover: { shaft: 9, end: "up" },
+    });
+    drawShaftHandles(e, ctx());
+    expect(lit()).toEqual(["top:false", "pit:true"]);
+  });
+});
+
 describe("dragging a handle", () => {
   const hit = (shaft: number, end: "up" | "down") => ({
     shaft,
@@ -152,6 +180,25 @@ describe("dragging a handle", () => {
     handlers.down(ptr({ sx: 400, sy: 300 }));
     expect(e.arrowDrag).toBeNull();
     expect(e.gesture).toBe("pan");
+  });
+
+  it("lets an armed build or bulldoze tool have the press, the drag and the hover", () => {
+    const canvas = { style: { cursor: "" } };
+    const { e, handlers } = inputEng({
+      shaftHandles: true,
+      handleHit: [hit(9, "up")],
+      sim: shafts(true),
+      classifyDown: () => "action",
+    });
+    e.engine.canvas = canvas;
+    handlers.move(ptr({ sx: 400, sy: 300 }));
+    expect([e.handleHover, canvas.style.cursor]).toEqual([null, ""]);
+    handlers.down(ptr({ sx: 400, sy: 300 }));
+    expect(e.arrowDrag).toBeNull();
+    expect(e.gesture).toBe("action");
+    expect(e.onActionDown).toHaveBeenCalledTimes(1);
+    handlers.up(ptr({ sx: 400, sy: 300 }));
+    expect(e.onExtendTo).not.toHaveBeenCalled();
   });
 
   it("lights the handle under the mouse with the resize pointer, and lets go off it", () => {
