@@ -42,6 +42,7 @@ export function inputEng(over: Record<string, unknown> = {}) {
     preview: { kind: "office" },
     transportPreview: { kind: "elevatorStandard" },
     classifyDown: () => "pan",
+    handleBeatsTool: null,
     onTap: vi.fn(),
     onActionDown: vi.fn(),
     onActionMove: vi.fn(),

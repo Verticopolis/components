@@ -123,8 +123,8 @@ function pointerDown(engine: TowerEngine, ev: ex.PointerEvent): void {
     let shaft = engine.selectedId;
     if (inRect(engine.arrowHit.up)) end = "up";
     else if (inRect(engine.arrowHit.down)) end = "down";
-    else if (handlesFree(engine, panKey)) {
-      const h = handleAt(engine.handleHit, ps.x, ps.y);
+    else {
+      const h = handleUnder(engine, ps.x, ps.y, panKey);
       if (h) ({ end, shaft } = h);
     }
     if (end) {
@@ -181,9 +181,7 @@ function pointerMove(engine: TowerEngine, ev: ex.PointerEvent): void {
     engine.onExtendTo?.(end, engine.screenToFloor(ev.screenPos.y), shaft);
     return;
   }
-  // A fired peek is an absorbing state: it owns the gesture to release, so a
-  // move neither pans nor re-drives the tool (that would strand a re-armed ghost
-  // or paint tiles with no undo capture open).
+  // A fired peek owns the gesture to release: a move neither pans nor re-drives the tool.
   if (engine.longPressFired) return;
   // While a peek is still PENDING, a within-slop jitter must not drive the tool
   // (TILE 11 < slop 14, so a jitter can cross a tile and a paint tool would seed
@@ -211,14 +209,17 @@ function shaftOf(engine: TowerEngine, shaft: number | null) {
   return shaft == null ? undefined : engine.sim.tower.getTransport(shaft);
 }
 
-/** Handles take a press only when the armed tool would not act on a mouse click there (a build or
- *  bulldoze wins). Asked as a mouse press: a touch "pan" may still run the tool from onTap. */
-const handlesFree = (engine: TowerEngine, panKey: boolean) =>
-  engine.shaftHandles && engine.classifyDown?.(0, false, panKey) !== "action";
+/** The handle at (x, y) that takes a press there: one the armed tool would not act on as a mouse click
+ *  (a touch "pan" may still run the tool from onTap), or one the host lets beat the tool. */
+function handleUnder(engine: TowerEngine, x: number, y: number, panKey: boolean) {
+  const h = engine.shaftHandles ? handleAt(engine.handleHit, x, y) : null;
+  if (!h || engine.classifyDown?.(0, false, panKey) !== "action") return h;
+  return engine.handleBeatsTool?.(h.shaft) ? h : null;
+}
 
 /** Light the handle under the mouse and show the up-down resize pointer over it. */
 function hoverHandle(engine: TowerEngine, x: number, y: number): void {
-  const h = handlesFree(engine, false) ? handleAt(engine.handleHit, x, y) : null;
+  const h = handleUnder(engine, x, y, false);
   const was = engine.handleHover;
   engine.handleHover = h && { shaft: h.shaft, end: h.end };
   const canvas = engine.engine.canvas as HTMLCanvasElement | undefined;
@@ -228,8 +229,7 @@ function hoverHandle(engine: TowerEngine, x: number, y: number): void {
 function pointerUp(engine: TowerEngine, ev: ex.PointerEvent, how: "release" | "cancel"): void {
   if (isUnusedMouseButton(ev)) return; // nor its release (#2073)
   const pid = stablePointerId(ev.pointerId, ev.nativeEvent);
-  // Same ownership rule as pointerMove: a release from a pointer that never
-  // pressed here (a mouse press begun off-canvas) must not end the tracked
+  // As in pointerMove: a release from a pointer that never pressed here must not end the tracked
   // contact's peek or fire its gesture at the mouse position.
   if (engine.tracker.size > 0 && !engine.tracker.tracks(pid)) return;
   const r = engine.tracker.up(pid);

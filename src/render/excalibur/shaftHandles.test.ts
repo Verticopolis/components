@@ -201,6 +201,29 @@ describe("dragging a handle", () => {
     expect(e.onExtendTo).not.toHaveBeenCalled();
   });
 
+  it("lets the game hand an armed tool's press over a handle to the handle", () => {
+    const canvas = { style: { cursor: "" } };
+    const beats = vi.fn((shaft: number) => shaft === 9);
+    const { e, handlers } = inputEng({
+      shaftHandles: true,
+      handleHit: [hit(9, "up")],
+      sim: shafts(true),
+      classifyDown: () => "action",
+      handleBeatsTool: beats,
+    });
+    e.engine.canvas = canvas;
+    handlers.move(ptr({ sx: 400, sy: 300 }));
+    expect([e.handleHover, canvas.style.cursor]).toEqual([{ shaft: 9, end: "up" }, "ns-resize"]);
+    handlers.down(ptr({ sx: 400, sy: 300 }));
+    expect(e.arrowDrag).toEqual({ end: "up", shaft: 9 });
+    expect(e.onActionDown).not.toHaveBeenCalled();
+    expect(beats).toHaveBeenLastCalledWith(9);
+    beats.mockReturnValue(false);
+    handlers.up(ptr({ sx: 400, sy: 300 }));
+    handlers.down(ptr({ sx: 400, sy: 300 }));
+    expect(e.onActionDown).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves a touch on a handle to a tool that pans on touch but acts on a mouse click", () => {
     const { e, handlers } = inputEng({
       shaftHandles: true,

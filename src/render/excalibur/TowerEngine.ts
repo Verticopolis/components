@@ -117,6 +117,7 @@ export class TowerEngine {
   // Controller-supplied input hooks (the controller owns tool semantics). `pick()` finds the entity only when
   // a hook asks; `panKey` is a held pan key. With shaftHandles on, classifyDown is also asked on mouse hover.
   classifyDown: ((button: number, touch: boolean, panKey: boolean) => "pan" | "action") | null = null;
+  handleBeatsTool: ((shaft: number) => boolean) | null = null; // a shaft handle wins over an armed tool
   spacePanKey: ((press?: Event) => boolean) | null = null; // the game's Space hold as `press` went down
   onTap: ((tile: number, floor: number, touch: boolean, pick: PickAt, world: ex.Vector) => void) | null = null;
   onActionDown: ((tile: number, floor: number, touch: boolean, pick: PickAt) => void) | null = null;
@@ -130,9 +131,8 @@ export class TowerEngine {
   onLongPressEnd: (() => void) | null = null;
   /** Right-click: inspect whatever is under the cursor, regardless of tool. */
   onSecondary: ((pick: PickAt) => void) | null = null;
-  /** A drag on an extend arrow or handle grows or shrinks `shaft`'s dragged end toward a floor; onExtendEnd
-   *  ends the gesture. With shaftHandles on, every elevator draws a box above and a pit below to drag
-   *  (#660); off, the selected one shows small arrows. The rest is @internal (input, overlay, scene). */
+  /** A drag on an extend arrow or handle grows or shrinks `shaft`'s end toward a floor (onExtendEnd ends it).
+   *  shaftHandles: a box above and pit below every elevator; off, arrows on the selected one. @internal below. */
   onExtendTo: ((end: "up" | "down", targetFloor: number, shaft: number | null) => void) | null = null;
   onExtendEnd: (() => void) | null = null;
   shaftHandles = false;
