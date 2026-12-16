@@ -95,8 +95,9 @@
    column scrolls from the newest line. A reversed column would scroll from
    its bottom and open the window on the oldest line. The game keeps a
    scrolled reader's place itself (renderLog), so the browser's anchoring
-   is off. */
-  #log {
+   is off. `.bulletin-log` is the well `windows/bulletinLog` draws. */
+  #log,
+  .bulletin-log {
     flex: 1;
     overflow-y: auto;
     font-size: 11px;
@@ -111,11 +112,15 @@
     padding: 1px 6px;
     color: var(--ink);
   }
+  /* Each kind colors its text as well as its edge; every pair passes WCAG
+     AA (4.5:1) on the well in each scheme. */
   .log-line.good {
     border-color: var(--good);
+    color: var(--good);
   }
   .log-line.bad {
     border-color: var(--bad);
+    color: var(--bad-ink);
   }
   .log-line.money {
     border-color: var(--money);
