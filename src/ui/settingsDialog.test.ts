@@ -184,6 +184,16 @@ describe("the Settings dialog", () => {
     ]);
   });
 
+  it("shows the renderer the game kept when it keeps another", () => {
+    const c = controls({ setRenderer: vi.fn(() => "auto" as const) });
+    const { q } = open({ graphics: { renderer: "auto", frameCap: 0 } }, c);
+    const renderer = q<HTMLSelectElement>("#set-renderer");
+    renderer.value = "hardware";
+    renderer.dispatchEvent(new Event("change"));
+    expect(c.setRenderer).toHaveBeenCalledWith("hardware");
+    expect(q<HTMLSelectElement>("#set-renderer").value).toBe("auto");
+  });
+
   it("shows the value the game kept when it keeps another", () => {
     const c = controls({ setFrameCap: vi.fn(() => 0 as const) });
     const { q } = open({ graphics: { renderer: null, frameCap: 0 } }, c);

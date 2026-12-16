@@ -14,6 +14,7 @@ import * as crowd from "./towerCrowd";
 import * as camera from "./towerInputCamera";
 import { clearLongPress } from "./longPress";
 import { guardPointerButtons } from "./pointerButtonGuard";
+import { frameCapOptions } from "./frameCap";
 import { keyboardHost } from "./keyboardHost";
 import * as overlayFx from "./towerOverlay";
 import { displayLit, runSceneSync } from "./towerSyncSchedule";
@@ -334,7 +335,7 @@ export class TowerEngine {
       // the frame once a tower reaches ~1000 actors (profiled at >25% of frame
       // time on a big save), driving phones into a sub-2fps "freeze".
       physics: false,
-      ...(opts.maxFps ? { maxFps: opts.maxFps } : {}),
+      ...frameCapOptions(opts.maxFps),
       handleContextLost: (e) => {
         e.preventDefault(); // spec: signals the browser we own recovery
         this.engine.stop(); // every GL call is dead now: stop the loop and the texture collector
