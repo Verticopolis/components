@@ -1,6 +1,7 @@
 /**
  * The player's settings that are not part of a tower: sound levels, the
- * mute, reduced motion, the steady clock and the passers-by. They are kept
+ * mute, reduced motion, the steady clock, the passers-by and the graphics
+ * choices. They are kept
  * on the device, never in a save, so they never travel with a shared tower
  * or touch the simulation. A missing, foreign or unreadable field reads as
  * its default.
@@ -14,6 +15,16 @@
 
 /** Where the settings are kept. */
 export const SETTINGS_KEY = "vc.prefs";
+
+/** How a desktop shell draws the tower: the graphics card with a software
+ *  fallback, the graphics card only, or software only (no hardware
+ *  acceleration). */
+export type Renderer = "auto" | "hardware" | "software";
+/** The frame rate limit: 0 is none. */
+export type FrameCap = 0 | 30 | 60;
+
+const RENDERER_VALUES: readonly Renderer[] = ["auto", "hardware", "software"];
+const FRAME_CAP_VALUES: readonly FrameCap[] = [0, 30, 60];
 
 export interface Prefs {
   /** Force reduced motion even when the device does not ask for it. */
@@ -34,6 +45,10 @@ export interface Prefs {
   ambienceVolume?: number;
   /** Action-jingle loudness 0..1. */
   sfxVolume?: number;
+  /** How a desktop shell draws the tower. Absent means "auto". */
+  renderer?: Renderer;
+  /** The frame rate limit. Absent means none. */
+  frameCap?: FrameCap;
 }
 
 const FLAGS = ["reducedMotion", "colorblindCue", "steadyClock", "passersBy", "muted"] as const;
@@ -57,6 +72,8 @@ export function readPrefs(raw: string | null | undefined): Prefs {
     const v = volumeOrNull(src[level]);
     if (v !== null) out[level] = v;
   }
+  if (RENDERER_VALUES.includes(src.renderer as Renderer)) out.renderer = src.renderer as Renderer;
+  if (FRAME_CAP_VALUES.includes(src.frameCap as FrameCap)) out.frameCap = src.frameCap as FrameCap;
   return out;
 }
 

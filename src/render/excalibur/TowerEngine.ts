@@ -14,6 +14,7 @@ import * as crowd from "./towerCrowd";
 import * as camera from "./towerInputCamera";
 import { clearLongPress } from "./longPress";
 import { guardPointerButtons } from "./pointerButtonGuard";
+import { frameCapOptions } from "./frameCap";
 import { keyboardHost } from "./keyboardHost";
 import * as overlayFx from "./towerOverlay";
 import { displayLit, runSceneSync } from "./towerSyncSchedule";
@@ -311,8 +312,9 @@ export class TowerEngine {
   skyCanvas!: ex.Canvas;
 
   /** `start()` takes the saved camera, the hour and the revisions from
-   *  `sim`. */
-  constructor(canvas: HTMLCanvasElement, sim: RenderSim) {
+   *  `sim`. `maxFps` caps the frame rate (the player's frame rate limit);
+   *  absent or 0, the tower draws at the display's rate. */
+  constructor(canvas: HTMLCanvasElement, sim: RenderSim, opts: { readonly maxFps?: number } = {}) {
     this.sim = sim;
     scene.bindSceneWorld(sim);
     guardPointerButtons(canvas); // before Excalibur's own listeners; see the module
@@ -333,6 +335,7 @@ export class TowerEngine {
       // the frame once a tower reaches ~1000 actors (profiled at >25% of frame
       // time on a big save), driving phones into a sub-2fps "freeze".
       physics: false,
+      ...frameCapOptions(opts.maxFps),
       handleContextLost: (e) => {
         e.preventDefault(); // spec: signals the browser we own recovery
         this.engine.stop(); // every GL call is dead now: stop the loop and the texture collector

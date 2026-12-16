@@ -39,6 +39,15 @@ describe("the settings kept on the device", () => {
     expect(readPrefs(raw)).toEqual({ musicVolume: 1, sfxVolume: 0 });
   });
 
+  it("reads the graphics choices only when they are ones the dialog offers", () => {
+    expect(readPrefs(JSON.stringify({ renderer: "software", frameCap: 30 }))).toEqual({
+      renderer: "software",
+      frameCap: 30,
+    });
+    expect(readPrefs(JSON.stringify({ renderer: "vulkan", frameCap: 45 }))).toEqual({});
+    expect(readPrefs(JSON.stringify({ renderer: 1, frameCap: "60" }))).toEqual({});
+  });
+
   it("reads nothing from missing, broken or non-object JSON", () => {
     for (const raw of [null, "", "{", "[]", "7", "null"]) expect(readPrefs(raw)).toEqual({});
   });

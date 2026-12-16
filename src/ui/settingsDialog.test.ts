@@ -154,4 +154,54 @@ describe("the Settings dialog", () => {
     close.click();
     expect(dialog.open).toBe(false);
   });
+
+  it("shows no Graphics section where the game offers no choices", () => {
+    expect(open().box.querySelector("#set-frame-cap")).toBeNull();
+    expect(open({ graphics: null }).box.textContent).not.toContain("Graphics");
+  });
+
+  it("shows the renderer and the frame rate limit at the kept values, and keeps a pick", () => {
+    const c = controls({ setRenderer: vi.fn(() => "software" as const), setFrameCap: vi.fn(() => 30 as const) });
+    const { q } = open({ graphics: { renderer: "hardware", frameCap: 60 } }, c);
+    const renderer = q<HTMLSelectElement>("#set-renderer");
+    const cap = q<HTMLSelectElement>("#set-frame-cap");
+    expect([...renderer.options].map((o) => [o.value, o.textContent])).toEqual([
+      ["auto", "Automatic (recommended)"],
+      ["hardware", "Graphics card"],
+      ["software", "Software (compatibility)"],
+    ]);
+    expect([renderer.value, cap.value]).toEqual(["hardware", "60"]);
+    expect(q("#note-renderer").textContent!.replace(/\s+/g, " ")).toContain("next time the game starts");
+    renderer.value = "software";
+    renderer.dispatchEvent(new Event("change"));
+    expect(c.setRenderer).toHaveBeenCalledWith("software");
+    cap.value = "30";
+    cap.dispatchEvent(new Event("change"));
+    expect(c.setFrameCap).toHaveBeenCalledWith(30);
+    expect([q<HTMLSelectElement>("#set-renderer").value, q<HTMLSelectElement>("#set-frame-cap").value]).toEqual([
+      "software",
+      "30",
+    ]);
+  });
+
+  it("shows the renderer the game kept when it keeps another", () => {
+    const c = controls({ setRenderer: vi.fn(() => "auto" as const) });
+    const { q } = open({ graphics: { renderer: "auto", frameCap: 0 } }, c);
+    const renderer = q<HTMLSelectElement>("#set-renderer");
+    renderer.value = "hardware";
+    renderer.dispatchEvent(new Event("change"));
+    expect(c.setRenderer).toHaveBeenCalledWith("hardware");
+    expect(q<HTMLSelectElement>("#set-renderer").value).toBe("auto");
+  });
+
+  it("shows the value the game kept when it keeps another", () => {
+    const c = controls({ setFrameCap: vi.fn(() => 0 as const) });
+    const { q } = open({ graphics: { renderer: null, frameCap: 0 } }, c);
+    expect(q("#set-renderer")).toBeNull();
+    const cap = q<HTMLSelectElement>("#set-frame-cap");
+    cap.value = "60";
+    cap.dispatchEvent(new Event("change"));
+    expect(c.setFrameCap).toHaveBeenCalledWith(60);
+    expect(q<HTMLSelectElement>("#set-frame-cap").value).toBe("0");
+  });
 });
