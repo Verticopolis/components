@@ -21,6 +21,20 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.9.0 (2026-12-16)
+
+- **minor**: `ui/settingsDialog` adds a Graphics section, shown when the state carries
+  `graphics`: a frame rate limit (Off, 60, 30) and, where the game can choose
+  (`graphics.renderer` set), how the tower is drawn (Automatic, Graphics card,
+  Software). `SettingsControls` gains optional `setRenderer` and `setFrameCap`.
+- **minor**: `ui/settingsPrefs` keeps `renderer` and `frameCap`, with the `Renderer` and
+  `FrameCap` types.
+- **minor**: `TowerEngine` takes an optional third argument, `{ maxFps }`, which caps the
+  frame rate.
+- **minor**: `windows/bulletinLog` exports `BulletinLog`, the Bulletin's news log (newest line on top, a fixed cap, a scrolled-back reader kept in place), with `bulletinWellTemplate` for the well it draws in.
+- **minor**: Good and bad Bulletin lines now color their text as well as their edge (`--good`, `--bad-ink`), as money lines already did; each pair passes WCAG AA in every scheme.
+- **patch**: `SharedSettings` no longer loses a change the desktop shell did not keep. A send that fails or gets any answer but a 2xx leaves its key owed under `vc.settings.unsent`, and the next `SharedSettings.open` lets the page's value win for that key (field by field) and sends it again, instead of folding the shell's older copy over it. A change made while the shell could not be asked is owed the same way. The note clears once the newest send is kept.
+
 ## 3.8.0 (2026-12-14)
 
 - **minor**: `windows/settingsDialog` is the Settings dialog, moved here from the web
