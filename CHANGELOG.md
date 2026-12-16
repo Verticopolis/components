@@ -21,6 +21,18 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.11.0 (2026-12-16)
+
+- **minor**: `TowerEngine.handleBeatsTool(shaft)`, when the game sets it, lets a shaft
+  handle take a press, and its hover, even while a tool that acts on a click
+  is armed: a game can let the Elevator tool's press on a shaft's box or pit
+  extend that shaft instead of building a new one.
+- **patch**: `ui/uiModal`: Tab stays inside the open window. From its last control Tab
+  goes to the first, and Shift+Tab from the first goes to the last; a native
+  modal `<dialog>` let the focus out to the page once per lap. The title
+  bar's ✕ is out of the Tab order, as a window's close box is on the
+  desktop; Esc still closes the window.
+
 ## 3.10.0 (2026-12-16)
 
 - **minor**: `TowerEngine.shaftHandles` (off by default) draws a machine room box above
