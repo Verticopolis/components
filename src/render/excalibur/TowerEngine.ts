@@ -26,6 +26,7 @@ import type { CabActor } from "./cabGraphics";
 import type { MetroTrain } from "./towerMetro";
 import type { PeopleGraphics } from "./peopleGfx";
 import type { ViewFocus, ScreenRect } from "./towerInputCamera";
+import type { ShaftHandle } from "./shaftHandles";
 import { pickEntityAt, type PickAt, type Picked } from "./towerPick";
 import type { ThiefSpan } from "./thiefSpan";
 
@@ -103,10 +104,9 @@ export class TowerEngine {
    *  not be called again); the last drawn scene stays on screen. */
   halted = false;
 
-  /** The GPU dropped the WebGL context (mobile browsers reset it under memory
-   *  pressure or after backgrounding). Excalibur can't rebuild its textures in
-   *  place, so the controller must recover, else its default handler paints a
-   *  dead-end "please refresh the page" overlay. The clock is already stopped. */
+  /** The GPU dropped the WebGL context (memory pressure, backgrounding). Excalibur can't rebuild its textures
+   *  in place, so the controller recovers, else its default handler paints a dead-end "please refresh the
+   *  page" overlay. The clock is already stopped. */
   onContextLost: (() => void) | null = null;
 
   /** The browser restored the GPU context (we `preventDefault()` the loss, so
@@ -130,15 +130,15 @@ export class TowerEngine {
   onLongPressEnd: (() => void) | null = null;
   /** Right-click: inspect whatever is under the cursor, regardless of tool. */
   onSecondary: ((pick: PickAt) => void) | null = null;
-  /** Drag/click an in-world extend arrow on the selected elevator (#12).
-   *  onExtendTo grows/shrinks the dragged end toward a target floor; onExtendEnd
-   *  marks the gesture done so cost accounting can reset. */
-  onExtendTo: ((end: "up" | "down", targetFloor: number) => void) | null = null;
+  /** A drag on an extend arrow or handle grows or shrinks `shaft`'s dragged end toward a floor; onExtendEnd
+   *  ends the gesture. With shaftHandles on, every elevator draws a box above and a pit below to drag
+   *  (#660); off, the selected one shows small arrows. The rest is @internal (input, overlay, scene). */
+  onExtendTo: ((end: "up" | "down", targetFloor: number, shaft: number | null) => void) | null = null;
   onExtendEnd: (() => void) | null = null;
-  /** Screen rects of the selected elevator's extend arrows, for hit-testing.
-   *  @internal friend-module access (towerInputCamera / towerOverlay). */
+  shaftHandles = false;
   arrowHit: { up?: ScreenRect; down?: ScreenRect } = {};
-  /** Active extend-arrow drag end. @internal (towerInputCamera/towerScene). */
+  handleHit: readonly ShaftHandle[] = [];
+  handleHover: { shaft: number; end: "up" | "down" } | null = null;
   arrowDrag: { end: "up" | "down"; shaft: number | null } | null = null;
 
   // Excalibur pointer gesture state. Contacts are tracked by their NATIVE

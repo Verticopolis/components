@@ -17,6 +17,7 @@ import { drawShaftNumbers } from "./towerShaftNumbers";
 import { drawHaloRings } from "./towerHaloRings";
 import { drawNoiseReach } from "./towerNoiseReach";
 import { drawGhostLabel } from "./towerGhostLabel";
+import { drawShaftHandles } from "./shaftHandles";
 import { renderFireResponse } from "./towerFireResponse";
 import { guardPosition } from "./guardPosition";
 
@@ -160,6 +161,7 @@ export function drawOverlay(engine: TowerEngine, ctx: CanvasRenderingContext2D):
   renderVip(engine, ctx);
   renderThief(engine, ctx);
   drawPreview(engine, ctx);
+  drawShaftHandles(engine, ctx);
   drawSelection(engine, ctx);
   drawTrafficSpotlight(engine, ctx);
   drawPersonRing(engine, ctx);
@@ -418,7 +420,8 @@ function drawTransportSelection(engine: TowerEngine, ctx: CanvasRenderingContext
   const top = engine.worldToScreenY(t.top);
   const bottom = top + (t.top - t.bottom + 1) * FLOOR * z;
   strokeSelection(ctx, sx, top, sw, bottom - top);
-  if (!isElevatorKind(t.kind)) return; // only lifts extend by a tappable arrow
+  // Only lifts extend by a tappable arrow, and not when every lift has its own handles.
+  if (!isElevatorKind(t.kind) || engine.shaftHandles) return;
 
   // Small, subtle tabs centered on the shaft, discoverable without dominating
   // the view. The hit rect is a touch larger than the drawn tab for easy use.
