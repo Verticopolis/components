@@ -1,8 +1,8 @@
 /**
  * Screenshot and behavior tests over the gallery's Settings page
  * (gallery/settingsDialog.ts): the window with every row in each color
- * scheme, the window of a game with a fixed pace, and a switch reaching the
- * page.
+ * scheme, the window of a game with a fixed pace, a switch reaching the
+ * page, and the Graphics choices a desktop shell offers.
  */
 import { test, expect, type Page } from "@playwright/test";
 import { SCHEMES, openPage, pickScheme } from "./site";
@@ -44,4 +44,17 @@ test("a switch reaches the page, and the window shows its answer", async ({ page
   await box.locator("#set-auto-bridge").check();
   await expect(page.getByRole("status").filter({ hasText: "Bridging on." })).toBeVisible();
   await expect(box.locator("#set-auto-bridge")).toBeChecked();
+});
+
+test("a game in a desktop shell shows the Graphics choices, and a pick reaches the page", async ({ page }) => {
+  await openPage(page, PAGE);
+  const box = await openWindow(page, "Settings (desktop shell)…");
+  await expect(box.locator("#set-renderer")).toHaveValue("auto");
+  await expect(box.locator("#set-frame-cap")).toHaveValue("0");
+  await expect(box.locator(".modal-box")).toHaveScreenshot("settings-graphics.png");
+  await box.locator("#set-renderer").selectOption("software");
+  await expect(page.getByRole("status").filter({ hasText: "Draw with Software." })).toBeVisible();
+  await box.locator("#set-frame-cap").selectOption("30");
+  await expect(page.getByRole("status").filter({ hasText: "Frame rate limit 30." })).toBeVisible();
+  await expect(box.locator("#set-frame-cap")).toHaveValue("30");
 });

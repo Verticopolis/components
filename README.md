@@ -343,7 +343,9 @@ bundle to one copy of each.
   (`openSettingsDialog(shell, state, controls, { about })`): sound levels,
   reduced motion, the steady clock (shown on and greyed, with the game's own
   line, where a game always runs it), the passers-by and the tower's bridging
-  (each left out where the tower has none). `windows/settingsPrefs` reads and
+  (each left out where the tower has none), and a Graphics section where the
+  game offers one: a frame rate limit, and how the tower is drawn where a
+  desktop shell lets the player choose. `windows/settingsPrefs` reads and
   writes the settings it shows under `vc.prefs`. `windows/sharedSettings`
   shares those, the appearance scheme (`vc.appearance`) and the screen
   saver's choices (`vc.screensaver`) between the games in one desktop shell:

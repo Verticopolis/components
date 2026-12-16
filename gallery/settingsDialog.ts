@@ -1,13 +1,15 @@
 /**
  * The Settings dialog (`windows/settingsDialog`) opened in the package's
  * modal over made-up values that live only on this page: a game where the
- * player picks every switch, and one that always runs an even pace, draws no
- * passers-by and keeps its tower's bridging. Each switch answers at once and
+ * player picks every switch, one that always runs an even pace, draws no
+ * passers-by and keeps its tower's bridging, and one in a desktop shell that
+ * offers the Graphics choices. Each switch answers at once and
  * a line says what changed; nothing is kept anywhere.
  */
 import { html, render, type TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
 import { openSettingsDialog, type SettingsState, type VolumeKind } from "../lib/ui/settingsDialog.js";
+import type { FrameCap, Renderer } from "../lib/ui/settingsPrefs.js";
 import { ModalShell } from "../lib/ui/uiModal.js";
 
 const NAMES: Record<VolumeKind, string> = { music: "Music", ambience: "Ambience", sfx: "Effects" };
@@ -29,7 +31,10 @@ const FIXED_PACE: SettingsState = {
   autoBridge: null,
 };
 
-/** The two buttons, the line saying what changed, and the dialog. */
+const IN_A_SHELL: SettingsState = { ...FIXED_PACE, graphics: { renderer: "auto", frameCap: 0 } };
+const RENDERER_NAMES: Record<Renderer, string> = { auto: "Automatic", hardware: "Graphics card", software: "Software" };
+
+/** The three buttons, the line saying what changed, and the dialog. */
 export function settingsDialogDemo(): TemplateResult {
   let shell: ModalShell | null = null;
   let line: HTMLElement | null = null;
@@ -56,6 +61,14 @@ export function settingsDialogDemo(): TemplateResult {
         toggleSteadyClock: () => flip("Steady clock", (now.steadyClock = !now.steadyClock)),
         togglePassersBy: () => flip("Passers-by", (now.passersBy = !now.passersBy)),
         toggleAutoBridge: async () => flip("Bridging", (now.autoBridge = !now.autoBridge)),
+        setRenderer: (renderer: Renderer) => {
+          say(`Draw with ${RENDERER_NAMES[renderer]}.`);
+          return renderer;
+        },
+        setFrameCap: (cap: FrameCap) => {
+          say(cap ? `Frame rate limit ${cap}.` : "No frame rate limit.");
+          return cap;
+        },
       },
       { about },
     );
@@ -64,6 +77,9 @@ export function settingsDialogDemo(): TemplateResult {
       <button type="button" class="btn" @click=${() => open(EVERY_ROW, "Every row, v1.0")}>Settings…</button>
       <button type="button" class="btn" @click=${() => open(FIXED_PACE, "An even pace, v1.0")}>
         Settings (fixed pace)…
+      </button>
+      <button type="button" class="btn" @click=${() => open(IN_A_SHELL, "In a desktop shell, v1.0")}>
+        Settings (desktop shell)…
       </button>
       <span class="g-settings-said" role="status" ${ref((el) => (line = (el as HTMLElement) ?? null))}
         >Open the window.</span

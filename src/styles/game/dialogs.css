@@ -288,6 +288,18 @@
     color: var(--muted);
     font-size: 12px;
   }
+  /* A pick from a short list (Graphics): the name over its select, and the
+   note under them both, not indented past a switch. */
+  .set-pick label {
+    display: block;
+    margin-bottom: 3px;
+  }
+  .set-pick select {
+    font: inherit;
+  }
+  .set-pick .set-note {
+    margin-left: 0;
+  }
   /* Read-only build echo at the foot of Settings: muted, small, centered, and set
    apart by a hairline so it never reads as a control. Sourced from the same
    __APP_VERSION__ as the splash and About this game's line. */

@@ -14,6 +14,10 @@
  * - The passers-by switch shows only where the tower's mode draws them, and
  *   the Building section only where the tower lets the player switch
  *   bridging (both null otherwise).
+ * - The Graphics section shows only where the game hands in `graphics`: the
+ *   frame rate limit, and how the tower is drawn where the game can choose
+ *   (a desktop shell; null otherwise). Both apply on the game's next start
+ *   or the next tower it opens, so the notes say so.
  * - The footer line (`about`, the game and its version) sits above the
  *   Close row: the pinned action strip must be the dialog's last child, or
  *   scrolled content shows under it on a phone.
@@ -23,6 +27,7 @@
  */
 import { html, nothing, type TemplateResult } from "lit-html";
 import { live } from "lit-html/directives/live.js";
+import type { FrameCap, Renderer } from "./settingsPrefs";
 import type { ModalShell, ModalView } from "./uiModal";
 
 /** A sound level the dialog sets. */
@@ -42,6 +47,15 @@ export interface SettingsState {
   readonly passersBy: boolean | null;
   /** The tower's bridging, or null where the player cannot switch it. */
   readonly autoBridge: boolean | null;
+  /** The Graphics section, or none where the game offers no choices. */
+  readonly graphics?: GraphicsState | null;
+}
+
+/** What the Graphics section shows. */
+export interface GraphicsState {
+  /** How the tower is drawn, or null where the game cannot choose (a browser). */
+  readonly renderer: Renderer | null;
+  readonly frameCap: FrameCap;
 }
 
 /** What the controls do. Each switch's handler answers the live value. */
@@ -53,7 +67,64 @@ export interface SettingsHandlers {
   /** Answers the tower's bridging after the switch; a rejection shows the
    *  value from before and is passed on. */
   onAutoBridge(): Promise<boolean>;
+  onRenderer(renderer: Renderer): void;
+  onFrameCap(cap: FrameCap): void;
   onClose(): void;
+}
+
+const RENDERERS: readonly { readonly value: Renderer; readonly label: string }[] = [
+  { value: "auto", label: "Automatic (recommended)" },
+  { value: "hardware", label: "Graphics card" },
+  { value: "software", label: "Software (compatibility)" },
+];
+
+const FRAME_CAPS: readonly { readonly value: FrameCap; readonly label: string }[] = [
+  { value: 0, label: "Off" },
+  { value: 60, label: "60 per second" },
+  { value: 30, label: "30 per second" },
+];
+
+/** The Graphics section for `g`. */
+function graphicsTemplate(g: GraphicsState, h: SettingsHandlers): TemplateResult {
+  const renderer =
+    g.renderer === null
+      ? nothing
+      : html`
+          <div class="set-row set-pick">
+            <label for="set-renderer">Draw the tower with</label>
+            <select
+              id="set-renderer"
+              aria-describedby="note-renderer"
+              .value=${live(g.renderer)}
+              @change=${(e: Event) => h.onRenderer((e.target as HTMLSelectElement).value as Renderer)}
+            >
+              ${RENDERERS.map((r) => html`<option value=${r.value} ?selected=${r.value === g.renderer}>${r.label}</option>`)}
+            </select>
+            <p class="set-note" id="note-renderer">
+              Automatic uses the graphics card, and software when the card can't draw. Software (compatibility) turns
+              hardware acceleration off: try it if the tower flickers, goes black or freezes. Applies the next time the
+              game starts.
+            </p>
+          </div>
+        `;
+  return html`
+    <h3>Graphics</h3>
+    ${renderer}
+    <div class="set-row set-pick">
+      <label for="set-frame-cap">Frame rate limit</label>
+      <select
+        id="set-frame-cap"
+        aria-describedby="note-frame-cap"
+        .value=${live(String(g.frameCap))}
+        @change=${(e: Event) => h.onFrameCap(Number((e.target as HTMLSelectElement).value) as FrameCap)}
+      >
+        ${FRAME_CAPS.map((c) => html`<option value=${c.value} ?selected=${c.value === g.frameCap}>${c.label}</option>`)}
+      </select>
+      <p class="set-note" id="note-frame-cap">
+        A limit saves battery on laptops and handhelds. Applies the next time a tower opens.
+      </p>
+    </div>
+  `;
 }
 
 const VOLUMES: readonly { readonly id: string; readonly kind: VolumeKind; readonly label: string }[] = [
@@ -172,7 +243,7 @@ export function settingsTemplate(
         }
       </p>
     </div>
-    ${passersBy} ${building}
+    ${passersBy} ${building} ${state.graphics ? graphicsTemplate(state.graphics, h) : nothing}
     <p class="set-version">${about}</p>
     <div class="modal-actions modal-footer">
       <button class="btn primary" data-act="close" autofocus @click=${h.onClose}>Close</button>
@@ -201,6 +272,12 @@ export interface SettingsControls {
   toggleSteadyClock(): boolean;
   togglePassersBy(): boolean;
   toggleAutoBridge(): Promise<boolean>;
+  /** Keep the renderer choice and answer the one kept (only called where the
+   *  state's `graphics.renderer` is set). */
+  setRenderer?(renderer: Renderer): Renderer;
+  /** Keep the frame rate limit and answer the one kept (only called where the
+   *  state has `graphics`). */
+  setFrameCap?(cap: FrameCap): FrameCap;
 }
 
 /**
@@ -249,6 +326,16 @@ export function openSettingsDialog(
         draw({ ...now, autoBridge: before });
         throw e;
       }
+    },
+    onRenderer: (renderer) => {
+      const g = now.graphics;
+      if (!g || !controls.setRenderer) return;
+      draw({ ...now, graphics: { ...g, renderer: controls.setRenderer(renderer) } });
+    },
+    onFrameCap: (cap) => {
+      const g = now.graphics;
+      if (!g || !controls.setFrameCap) return;
+      draw({ ...now, graphics: { ...g, frameCap: controls.setFrameCap(cap) } });
     },
     onClose: () => shell.close(),
   };
