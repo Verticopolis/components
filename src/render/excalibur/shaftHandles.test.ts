@@ -201,6 +201,18 @@ describe("dragging a handle", () => {
     expect(e.onExtendTo).not.toHaveBeenCalled();
   });
 
+  it("leaves a touch on a handle to a tool that pans on touch but acts on a mouse click", () => {
+    const { e, handlers } = inputEng({
+      shaftHandles: true,
+      handleHit: [hit(9, "up")],
+      sim: shafts(true),
+      classifyDown: (_button: number, touch: boolean) => (touch ? "pan" : "action"),
+    });
+    handlers.down(ptr({ sx: 400, sy: 300, touch: true }));
+    expect(e.arrowDrag).toBeNull();
+    expect(e.gesture).toBe("pan");
+  });
+
   it("lights the handle under the mouse with the resize pointer, and lets go off it", () => {
     const canvas = { style: { cursor: "" } };
     const { e, handlers } = inputEng({ shaftHandles: true, handleHit: [hit(9, "up")], sim: shafts(true) });

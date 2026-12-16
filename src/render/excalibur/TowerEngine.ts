@@ -114,8 +114,8 @@ export class TowerEngine {
    *  FRESH engine can be built now, which the recovery path listens for. */
   onContextRestored: (() => void) | null = null;
 
-  // Controller-supplied input hooks (the controller owns tool semantics). `pick()` finds the entity under
-  // the pointer (or null) only when a hook asks for it; `panKey` is a held pan modifier (Space or Shift).
+  // Controller-supplied input hooks (the controller owns tool semantics). `pick()` finds the entity only when
+  // a hook asks; `panKey` is a held pan key. With shaftHandles on, classifyDown is also asked on mouse hover.
   classifyDown: ((button: number, touch: boolean, panKey: boolean) => "pan" | "action") | null = null;
   spacePanKey: ((press?: Event) => boolean) | null = null; // the game's Space hold as `press` went down
   onTap: ((tile: number, floor: number, touch: boolean, pick: PickAt, world: ex.Vector) => void) | null = null;

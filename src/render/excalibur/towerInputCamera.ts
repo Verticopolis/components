@@ -123,7 +123,7 @@ function pointerDown(engine: TowerEngine, ev: ex.PointerEvent): void {
     let shaft = engine.selectedId;
     if (inRect(engine.arrowHit.up)) end = "up";
     else if (inRect(engine.arrowHit.down)) end = "down";
-    else if (handlesFree(engine, touch, panKey)) {
+    else if (handlesFree(engine, panKey)) {
       const h = handleAt(engine.handleHit, ps.x, ps.y);
       if (h) ({ end, shaft } = h);
     }
@@ -211,13 +211,14 @@ function shaftOf(engine: TowerEngine, shaft: number | null) {
   return shaft == null ? undefined : engine.sim.tower.getTransport(shaft);
 }
 
-/** Handles take a press only when the armed tool would not act on it (a build or bulldoze wins). */
-const handlesFree = (engine: TowerEngine, touch: boolean, panKey: boolean) =>
-  engine.shaftHandles && engine.classifyDown?.(0, touch, panKey) !== "action";
+/** Handles take a press only when the armed tool would not act on a mouse click there (a build or
+ *  bulldoze wins). Asked as a mouse press: a touch "pan" may still run the tool from onTap. */
+const handlesFree = (engine: TowerEngine, panKey: boolean) =>
+  engine.shaftHandles && engine.classifyDown?.(0, false, panKey) !== "action";
 
 /** Light the handle under the mouse and show the up-down resize pointer over it. */
 function hoverHandle(engine: TowerEngine, x: number, y: number): void {
-  const h = handlesFree(engine, false, false) ? handleAt(engine.handleHit, x, y) : null;
+  const h = handlesFree(engine, false) ? handleAt(engine.handleHit, x, y) : null;
   const was = engine.handleHover;
   engine.handleHover = h && { shaft: h.shaft, end: h.end };
   const canvas = engine.engine.canvas as HTMLCanvasElement | undefined;
