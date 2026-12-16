@@ -41,6 +41,18 @@ describe("ModalShell", () => {
     expect(h2.nextElementSibling!.className).toBe("body");
   });
 
+  it("keeps the ✕ out of the Tab order, and Tab inside the window (a native modal lets it out once a lap)", () => {
+    const { modal, dialog } = shell();
+    modal.open(view("Saves"));
+    expect(dialog.querySelector<HTMLButtonElement>(".modal-x")!.tabIndex).toBe(-1);
+    const ok = dialog.querySelector<HTMLButtonElement>(".ok")!;
+    ok.focus();
+    const forward = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    ok.dispatchEvent(forward);
+    expect(forward.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(ok);
+  });
+
   it("draws the ✕ only after showModal, so the focus lands on the dialog's own control", () => {
     const { modal, dialog } = shell();
     const seen: Array<Element | null> = [];
