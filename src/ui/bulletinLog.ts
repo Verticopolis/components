@@ -14,7 +14,8 @@ import { messageWithIcons } from "./icons";
  * `cap` lines however long a session runs. A reader scrolled back through
  * older lines keeps their place as new ones arrive above them.
  *
- * Cost: one keyed diff of at most `cap` lines per batch, and a batch comes
+ * Cost: one keyed diff of at most `cap` lines per batch (and two layout
+ * reads when the reader has scrolled back), and a batch comes
  * only when the game's news moves, never per frame.
  */
 
@@ -75,16 +76,21 @@ export class BulletinLog {
     if (oldestFirst.length === 0) return;
     const well = this.#well;
     // A reader at the top sees the new lines; one scrolled back keeps the
-    // lines they were reading by moving down as far as the new lines grew.
-    const heightBefore = well.scrollTop > 0 ? well.scrollHeight : -1;
+    // lines they were reading by following the line that was on top, which
+    // the keyed render keeps. At the cap the oldest lines drop as the new
+    // ones arrive, so the well's height says nothing about the shift.
+    const anchor = well.scrollTop > 0 ? (well.firstElementChild as HTMLElement | null) : null;
+    const before = anchor?.offsetTop ?? 0;
     this.#put(oldestFirst);
     render(bulletinLinesTemplate(this.#lines), well);
-    if (heightBefore >= 0) well.scrollTop += well.scrollHeight - heightBefore;
+    // A batch as long as the cap drops the anchor too; the reader stays put.
+    if (anchor?.parentNode === well) well.scrollTop += anchor.offsetTop - before;
   }
 
   /** The newest line, or undefined while the log is empty. */
   get newest(): BulletinEntry | undefined {
-    return this.#lines[0];
+    const top = this.#lines[0];
+    return top && { text: top.text, kind: top.kind };
   }
 
   /** How many lines are drawn. */
