@@ -21,6 +21,19 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.10.0 (2026-12-16)
+
+- **minor**: `TowerEngine.shaftHandles` (off by default) draws a machine room box above
+  every elevator shaft and a buffer pit below it. Dragging either one grows or
+  shrinks that shaft, and a click adds one floor, with no need to select the
+  shaft first. The handle under the mouse brightens and shows the up-down
+  resize pointer, and the box's lamp glows while a car of the shaft moves.
+  A press the game classifies as an action (an armed build or bulldoze tool)
+  goes to the tool, not the handle.
+  While it is on, the selected elevator's small extend arrows are not drawn.
+- **minor**: `onExtendTo` gets the shaft's id as a third argument, for the arrows and
+  the handles alike.
+
 ## 3.9.0 (2026-12-16)
 
 - **minor**: `ui/settingsDialog` adds a Graphics section, shown when the state carries
