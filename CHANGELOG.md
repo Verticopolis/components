@@ -21,6 +21,10 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.12.1 (2026-12-21)
+
+- **patch**: `styles/game/desk.css`: the desk's open Start menu now draws over a game's Getting Started card and the overview map. Before, it opened under the card, so the items the card covered could not be seen or clicked.
+
 ## 3.12.0 (2026-12-21)
 
 - **minor**: `render/touchBuild` routes and aims a touch build for every game that draws
