@@ -115,7 +115,8 @@ export class TowerEngine {
   onContextRestored: (() => void) | null = null;
 
   // Controller-supplied input hooks (the controller owns tool semantics). `pick()` finds the entity only when
-  // a hook asks; `panKey` is a held pan key. With shaftHandles on, classifyDown is also asked on mouse hover.
+  // a hook asks; `panKey` is a held pan key. With shaftHandles on, classifyDown is also asked on mouse hover,
+  // outside any press, so state a host keeps there must not assume a press follows.
   classifyDown: ((button: number, touch: boolean, panKey: boolean) => "pan" | "action") | null = null;
   handleBeatsTool: ((shaft: number) => boolean) | null = null; // a shaft handle wins over an armed tool
   spacePanKey: ((press?: Event) => boolean) | null = null; // the game's Space hold as `press` went down

@@ -134,17 +134,32 @@ classifies the gesture (tap, drag, long press, pinch, a secondary press) and
 calls the game back through a hook with the tile, the floor and a `pick()`
 that hit-tests the world (`towerPick.ts`) the first time the hook asks, so a
 hover or a drag that never needs the entity under the pointer scans nothing.
-The game decides what the press means.
+The game decides what the press means. The renderer ends an open press (an
+action through `onActionCancel`, a pan with no tap, a peek) when the window
+loses focus or the page is hidden, so a release the page never sees cannot
+build later.
+
+For the build tools, every game asks the same DOM-free helpers in
+`render/touchBuild` from its `classifyDown` and its action hooks:
+`classifyToolGesture` routes a press by the pressing pointer's own type (a
+finger pans with Inspect, Bulldoze, Sky Bridge and the fixed flights, and owns
+the drag for rooms, painted runs and drag-sized shafts), `startRoomAim` and
+`moveRoomAim` lift a touch room's ghost about a fingertip above the finger once
+the drag is deliberate, and `secondTapLays` decides when a second touch tap
+lays the bridge a first tap showed. `render/touchBuildVectors` holds the shared
+cases as data, which each game runs through its own adapter.
 
 ```mermaid
 flowchart LR
     Pointer["pointer · touch · keyboard"] --> TE["TowerEngine<br/>Excalibur input"]
     TE --> Cam["towerInputCamera<br/>pan, zoom"]
     TE --> Press["pressLifecycle · longPress<br/>pinchTracker · pointerButtonGuard"]
+    Blur["window blur · page hidden"] -->|"cancel the press"| Press
     Press --> Hooks["onTap · onActionDown/Move/Up<br/>onHover · onLongPress · onSecondary<br/>onExtendTo (arrows or shaft handles)"]
     Cam --> Hooks
     Hooks -->|"pick(), when asked"| Pick["towerPick<br/>hit test"]
     Hooks --> Game["the game's controllers"]
+    Game -->|"classifyDown, room aim,<br/>bridge second tap"| Touch["touchBuild<br/>(shared, DOM-free)"]
     Game -->|"ghost, selection"| Overlay["towerOverlay"]
 ```
 
