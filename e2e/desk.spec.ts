@@ -189,3 +189,36 @@ test("message boxes", async ({ page }) => {
     await expect(box).toBeHidden();
   }
 });
+
+test("the Start menu opens over the Getting Started card", async ({ page }) => {
+  await openPage(page, DESK);
+  await taskbar(page).getByRole("button", { name: "Start" }).click();
+  const menu = page.getByRole("menu", { name: "Start" });
+  await expect(menu).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  // A game's Getting Started card is a fixed window at z-index 25 in the
+  // same stacking context as the taskbar (onboarding.css). This one is laid
+  // right over the menu, as a short window makes it in the game.
+  await desk(page).evaluate((root, b) => {
+    const card = document.createElement("div");
+    card.className = "win";
+    card.textContent = "Getting Started";
+    Object.assign(card.style, {
+      position: "fixed",
+      zIndex: "25",
+      left: `${b.x}px`,
+      top: `${b.y}px`,
+      width: `${b.width}px`,
+      height: `${b.height}px`,
+    });
+    root.append(card);
+  }, box);
+  for (const item of await menu.getByRole("menuitem").all()) {
+    const at = (await item.boundingBox())!;
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest('[role="menu"]')?.getAttribute("aria-label") ?? null,
+      [at.x + at.width / 2, at.y + at.height / 2],
+    );
+    expect(hit, (await item.textContent()) ?? "").toBe("Start");
+  }
+});
