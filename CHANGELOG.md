@@ -21,6 +21,10 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.12.2 (2026-12-21)
+
+- **patch**: `styles/game/desk.css`: opening the Start menu on the title screen's taskbar no longer hides the taskbar and the menu. 3.12.1's rule that lifts an open Start menu over the Getting Started card also lowered the title screen's taskbar from layer 41 to 30, under the title screen's desktop (39); that taskbar now keeps its own layer.
+
 ## 3.12.1 (2026-12-21)
 
 - **patch**: `styles/game/desk.css`: the desk's open Start menu now draws over a game's Getting Started card and the overview map. Before, it opened under the card, so the items the card covered could not be seen or clicked.
