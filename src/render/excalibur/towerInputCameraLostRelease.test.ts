@@ -77,4 +77,28 @@ describe("a press whose release was lost", () => {
     expect(e.onActionCancel).not.toHaveBeenCalled();
     expect(e.gesture).toBe("action");
   });
+
+  it("a window that loses focus cancels the open tool press, and the next press runs", () => {
+    const { e, handlers } = inputEng({ classifyDown: () => "action" });
+    handlers.down(ptr({ tile: 2, floor: 3, touch: true, primary: true }));
+    handlers["window:blur"]({});
+    expect(e.onActionCancel).toHaveBeenCalledOnce();
+    handlers.up(ptr({ tile: 2, floor: 3, touch: true }));
+    expect(e.onActionUp, "the late release builds nothing").not.toHaveBeenCalled();
+    handlers.down(ptr({ tile: 6, floor: 3, touch: true, primary: true }));
+    handlers.up(ptr({ tile: 6, floor: 3, touch: true }));
+    expect(e.onActionUp).toHaveBeenCalledWith(6, 3, expect.any(Function));
+  });
+
+  it("a page that hides ends a pan press without a tap; one that shows again ends nothing", () => {
+    const { e, handlers } = inputEng({ classifyDown: () => "pan" });
+    handlers.down(ptr({ tile: 2, floor: 3, touch: true, primary: true }));
+    handlers["document:visibilitychange"]({});
+    expect(e.gesture, "a visible page keeps the press").toBe("pan");
+    e.engine.browser.document.nativeComponent.hidden = true;
+    handlers["document:visibilitychange"]({});
+    expect(e.gesture).toBeNull();
+    handlers.up(ptr({ tile: 2, floor: 3, touch: true }));
+    expect(e.onTap, "the release after the hide taps nothing").not.toHaveBeenCalled();
+  });
 });

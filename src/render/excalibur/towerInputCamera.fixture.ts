@@ -60,6 +60,14 @@ export function inputEng(over: Record<string, unknown> = {}) {
       input: {
         pointers: { on: (name: string, cb: (ev: unknown) => void) => (handlers[name] = cb) },
       },
+      // The window's and the document's listeners, captured as `window:<name>` and `document:<name>`.
+      browser: {
+        window: { on: (name: string, cb: (ev: unknown) => void) => (handlers[`window:${name}`] = cb) },
+        document: {
+          nativeComponent: { hidden: false },
+          on: (name: string, cb: (ev: unknown) => void) => (handlers[`document:${name}`] = cb),
+        },
+      },
     },
     screenToWorld(sx: number, sy: number) {
       return ex.vec(

@@ -79,6 +79,14 @@ export function bindInput(engine: TowerEngine): void {
   ptr.on("up", (ev) => pointerUp(engine, ev as ex.PointerEvent, "release"));
   // A canceled pointer (the OS took the touch) ends its gesture without acting.
   ptr.on("cancel", (ev) => pointerUp(engine, ev as ex.PointerEvent, "cancel"));
+  // A window that loses focus (Alt+Tab, a dialog of the OS's, an edge swipe) or a page that hides
+  // (minimized) may never send the canvas a release: end the open press as a cancel, so no build,
+  // bulldoze or tap lands after the player comes back.
+  const browser = engine.engine.browser;
+  browser.window.on("blur", () => cancelPress(engine));
+  browser.document.on("visibilitychange", () => {
+    if (browser.document.nativeComponent.hidden) cancelPress(engine);
+  });
   ptr.on("wheel", (ev) => {
     const w = ev as ex.WheelEvent;
     // The native deltas, as Excalibur's own deltaY zooms on a sideways swipe; under Shift, deltaX zooms.
