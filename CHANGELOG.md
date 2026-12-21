@@ -21,6 +21,19 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.12.0 (2026-12-21)
+
+- **minor**: `render/touchBuild` routes and aims a touch build for every game that draws
+  a tower: `classifyToolGesture` (pan or act, per tool, per pressing pointer,
+  with `touchRole`), `isPaintKind` (floor, lobby and parking), the touch room
+  lift (`touchLiftFloors`, `startRoomAim`, `moveRoomAim`: 46 screen px, one or
+  two floors, latched once the drag is deliberate) and the sky bridge's second
+  tap (`secondTapLays`). `render/touchBuildVectors` holds the shared cases a
+  game runs through its own input wiring.
+- **minor**: The tower ends an open press as a cancel when the window loses focus or the
+  page hides, so a release the canvas never hears places, bulldozes or taps
+  nothing.
+
 ## 3.11.0 (2026-12-16)
 
 - **minor**: `TowerEngine.handleBeatsTool(shaft)`, when the game sets it, lets a shaft
