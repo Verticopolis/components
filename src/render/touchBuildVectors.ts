@@ -65,6 +65,8 @@ export const LIFT_VECTORS: readonly { readonly zoom: number; readonly floors: nu
   { zoom: 0.25, floors: 2 },
   { zoom: 0.5, floors: 2 },
   { zoom: 0.68, floors: 2 },
+  // The threshold itself: 46 / (45 * z) is exactly 1.5, which rounds up.
+  { zoom: 46 / 67.5, floors: 2 },
   { zoom: 0.69, floors: 1 },
   { zoom: 1, floors: 1 },
   { zoom: 2, floors: 1 },
