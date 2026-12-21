@@ -137,3 +137,22 @@ test("the title screen on the pocket desk with a news line, upright and sideways
   await expect(page.getByRole("button", { name: "Another Game" })).toBeVisible();
   await expect(page).toHaveScreenshot("desk-title-pocket-news-sideways.png", { animations: "disabled" });
 });
+
+test("the Start menu opens over the title screen's desk", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "the desk title screen is a computer's");
+  await openDeskTitle(page, SCHEMES[0]);
+  const taskbar = page.locator(".desk-taskbar-title");
+  await taskbar.getByRole("button", { name: "Start" }).click();
+  const menu = page.getByRole("menu", { name: "Start" });
+  await expect(menu).toBeVisible();
+  // The title screen draws its own desktop over the game (z-index 39), so
+  // the taskbar and its menu have to stay above it to be seen and pressed.
+  for (const target of [taskbar.getByRole("button", { name: "Start" }), ...(await menu.getByRole("menuitem").all())]) {
+    const at = (await target.boundingBox())!;
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest(".desk-taskbar-title") !== null,
+      [at.x + at.width / 2, at.y + at.height / 2],
+    );
+    expect(hit, (await target.textContent()) ?? "").toBe(true);
+  }
+});
