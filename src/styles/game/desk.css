@@ -329,6 +329,12 @@
     font-size: 11px;
     color: var(--r-ink);
   }
+  /* An open Start menu comes up over everything on the page, the Getting
+   Started card (z-index 25, onboarding.css) and the overview map included,
+   as a menu always did. */
+  .desk-taskbar:has(.desk-start-menu:not([hidden])) {
+    z-index: 30;
+  }
   .desk-start,
   .desk-task {
     height: 22px;
