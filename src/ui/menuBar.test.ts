@@ -333,3 +333,78 @@ describe("MenuBar trips (the menu analytics' hooks)", () => {
     bar.close();
   });
 });
+
+describe("Link menu keyboard activation", () => {
+  function setupLinks() {
+    document.body.innerHTML = '<div id="host"></div>';
+    const picked = vi.fn((event: MouseEvent) => event.preventDefault());
+    const bar = new MenuBar(document.getElementById("host")!, {
+      label: "Link menu",
+      menus: [
+        {
+          id: "t-links",
+          label: "Links",
+          items: [
+            { id: "link", label: "Link", href: "#link", onPick: picked },
+            { id: "disabled-link", label: "Disabled", href: "#disabled", disabled: true, onPick: picked },
+            { id: "button-item", label: "Button", onPick: picked },
+            {
+              kind: "submenu",
+              id: "more",
+              label: "More",
+              items: [{ id: "nested-link", label: "Nested", href: "#nested", onPick: picked }],
+            },
+          ],
+        },
+      ],
+    });
+    const helpers = finish(bar, vi.fn());
+    helpers.$("t-links").click();
+    return { ...helpers, picked };
+  }
+
+  it("Space activates a focused link once and closes the menu", () => {
+    const { $, key, picked } = setupLinks();
+    $("link").focus();
+    expect(key($("link"), " ")).toBe(false);
+    expect(picked).toHaveBeenCalledOnce();
+    expect($("t-links-menu").hidden).toBe(true);
+    expect(document.activeElement).toBe($("t-links"));
+    expect(key($("t-links"), " ", { repeat: true })).toBe(false);
+    expect($("t-links-menu").hidden).toBe(true);
+  });
+
+  it("Space activates a focused submenu link once", () => {
+    const { $, key, picked } = setupLinks();
+    $("more").focus();
+    key($("more"), "ArrowRight");
+    expect(document.activeElement).toBe($("nested-link"));
+    expect(key($("nested-link"), " ")).toBe(false);
+    expect(picked).toHaveBeenCalledOnce();
+    expect($("t-links-menu").hidden).toBe(true);
+  });
+
+  it("does not synthesize an activation for native buttons or Enter", () => {
+    const { $, key, picked } = setupLinks();
+    $("button-item").focus();
+    expect(key($("button-item"), " ")).toBe(true);
+    $("link").focus();
+    expect(key($("link"), "Enter")).toBe(true);
+    expect(picked).not.toHaveBeenCalled();
+    expect($("t-links-menu").hidden).toBe(false);
+  });
+
+  it("does not synthesize disabled, modified, or repeated link activations", () => {
+    const { $, key, picked } = setupLinks();
+    $("disabled-link").focus();
+    key($("disabled-link"), " ");
+    $("link").focus();
+    key($("link"), " ", { ctrlKey: true });
+    key($("link"), " ", { altKey: true });
+    key($("link"), " ", { metaKey: true });
+    key($("link"), " ", { shiftKey: true });
+    expect(key($("link"), " ", { repeat: true })).toBe(false);
+    expect(picked).not.toHaveBeenCalled();
+    expect($("t-links-menu").hidden).toBe(false);
+  });
+});
