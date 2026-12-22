@@ -208,10 +208,18 @@ comes up:
 Windows of one size take their own size, so only their corner counts. A
 saved place goes through `fitRect` when the desk opens: a window bigger than
 the desk shrinks to fit (never below its limits), and its title bar stays on
-the screen so it can always be dragged back. The browser window shrinking
-(leaving full screen, say) pulls each window in and shrinks it the same way;
-each window remembers the place and size it was given, so growing back
-(full screen again) puts it where it was. `parseLayout` reads a saved
+the screen so it can always be dragged back.
+
+When the browser window changes size (leaving or entering full screen, say),
+`DeskManager.refit` runs once per frame. A window still where the desk's own
+layout put it takes that layout's place for the new desk, so the windows
+share a smaller desk the way they would on a fresh one and grow back to the
+larger layout. A window the player moved or sized fits the desk from its
+home (`DeskWindow.home`: the spot it was put at and the size it was given):
+a shorter desk takes the height off its foot first, so its title bar stays
+put, and anything still too big is pulled in; growing back puts it where it
+was. A page whose layout depends on a window's measured size, such as a
+strip that wraps, calls `refit` itself once that size changes. `parseLayout` reads a saved
 layout and drops anything that is not a usable rectangle, so a damaged store
 opens that window's default place.
 

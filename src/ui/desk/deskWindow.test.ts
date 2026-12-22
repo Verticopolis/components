@@ -187,7 +187,7 @@ describe("DeskWindow", () => {
     expect(s.changed).not.toHaveBeenCalled();
   });
 
-  it("fits to a smaller desk and grows back to the size it was given when the desk grows again", () => {
+  it("fits to a smaller desk, shortened from its foot, and grows back to the size it was given when the desk grows again", () => {
     const el = frame();
     const w = new DeskWindow(spec(el, { limits: LIMITS }));
     const px = (v: string) => parseFloat(v) || 0;
@@ -199,7 +199,7 @@ describe("DeskWindow", () => {
     }
     w.place({ x: 200, y: 70, w: 1400, h: 960 });
     w.fit(1280, 770);
-    expect([el.style.width, el.style.height]).toEqual(["1280px", "770px"]);
+    expect([el.style.width, el.style.height]).toEqual(["1280px", "700px"]);
     w.fit(250, 150);
     expect([el.style.width, el.style.height]).toEqual(["300px", "200px"]);
     w.fit(1920, 1050);
