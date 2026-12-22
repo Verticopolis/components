@@ -84,6 +84,9 @@ export class DeskManager<Id extends string = DeskWindowId> {
   /** Whether each window was open when last seen, to notice the page's own opens and closes. */
   private readonly wasOpen = new Map<Id, boolean>();
   private readonly stepped = new Map<Id, Stepped>();
+  /** The place the desk's own layout gave each window that is still there,
+   *  so a desk that changes size lays it out afresh rather than squeezing it. */
+  private readonly laid = new Map<Id, DeskRect>();
   private current: DeskWindow<Id> | null = null;
   private z = 100;
   /** True while the saved maximize comes back, which is not the player's doing. */
@@ -148,11 +151,47 @@ export class DeskManager<Id extends string = DeskWindowId> {
       if (win.maximized) win.toggleMax();
       if (win.minimized) win.restore();
       const at = first[id];
-      if (at) win.place(fitRect(at, desk.clientWidth, desk.clientHeight, win.spec.limits));
+      if (!at) continue;
+      const fitted = fitRect(at, desk.clientWidth, desk.clientHeight, win.spec.limits);
+      win.place(fitted);
+      this.laid.set(id, fitted);
     }
     this.stepped.clear();
     this.save();
     this.focus(this.current);
+  }
+
+  /** Fit every open window to the desk as it is now. A window still where
+   *  the desk's own layout put it takes that layout's place for this desk
+   *  (`places`), so the windows share a smaller desk as they would on a fresh
+   *  one; a page whose layout depends on a window's measured size (a strip
+   *  that wraps) calls this once that size changes. Any other window fits
+   *  the desk from where the player left it: a shrink pulls it in and growing
+   *  back puts it back (DeskWindow.fit). A maximized window already fills the
+   *  desk. The browser window's resize runs it, once per frame at most. */
+  refit(): void {
+    const desk = this.opts.desk;
+    const w = desk.clientWidth;
+    const h = desk.clientHeight;
+    let fresh: Partial<Record<Id, DeskRect>> | null = null;
+    for (const [id, win] of this.wins) {
+      if (!win.spec.isOpen() || win.maximized) continue;
+      const laid = this.laid.get(id);
+      if (laid && sameHome(win, laid)) {
+        fresh ??= this.opts.places(w, h);
+        const at = fresh[id];
+        if (at) {
+          // A window the page sizes itself keeps its own size; the layout gives its corner.
+          const own = win.spec.limits ? at : { ...at, w: win.rect().w, h: win.rect().h };
+          const next = fitRect(own, w, h, win.spec.limits);
+          win.place(next);
+          this.laid.set(id, next);
+          continue;
+        }
+      }
+      this.laid.delete(id);
+      win.fit(w, h);
+    }
   }
 
   /** Bring window `id` up: opened the page's way if it is closed, back from
@@ -264,6 +303,7 @@ export class DeskManager<Id extends string = DeskWindowId> {
     this.wins.clear();
     this.wasOpen.clear();
     this.stepped.clear();
+    this.laid.clear();
     this.current = null;
   }
 
@@ -275,9 +315,13 @@ export class DeskManager<Id extends string = DeskWindowId> {
       ? parseLayout(read(memory.store, memory.layoutKey), this.opts.order)
       : {};
     const first = places(w, h);
+    this.laid.clear();
     for (const [id, win] of this.wins) {
-      const at = saved[id] ?? first[id];
-      if (at) win.place(fitRect(at, w, h, win.spec.limits));
+      const own = first[id] ? fitRect(first[id], w, h, win.spec.limits) : null;
+      const at = saved[id] ? fitRect(saved[id], w, h, win.spec.limits) : own;
+      if (!at) continue;
+      win.place(at);
+      if (own && sameHome(win, own)) this.laid.set(id, own);
     }
     const max = memory ? read(memory.store, memory.maxKey) : null;
     const win = max ? this.wins.get(max as Id) : undefined;
@@ -355,19 +399,21 @@ export class DeskManager<Id extends string = DeskWindowId> {
     this.stepped.clear();
   }
 
-  /** The browser window changed size: fit every window to the desk, once
-   *  per frame at most. A shrink pulls the windows in and grows back put
-   *  them where the player left them (DeskWindow.fit). A maximized window
-   *  already fills the desk. */
   private readonly onResize = (): void => {
     const view = this.opts.desk.ownerDocument.defaultView;
     if (!view || this.resizeFrame !== null) return;
     this.resizeFrame = view.requestAnimationFrame(() => {
       this.resizeFrame = null;
-      const desk = this.opts.desk;
-      for (const win of this.wins.values()) {
-        if (win.spec.isOpen()) win.fit(desk.clientWidth, desk.clientHeight);
-      }
+      this.refit();
     });
   };
+}
+
+/** Whether `win` is at `rect`: its corner, and its size where the desk sizes it. */
+function sameHome<Id extends string>(win: DeskWindow<Id>, rect: DeskRect): boolean {
+  const home = win.home();
+  if (home.x !== rect.x || home.y !== rect.y) return false;
+  const limits = win.spec.limits;
+  if (!limits) return true;
+  return home.h === rect.h && (!!win.spec.heightOnly || home.w === rect.w);
 }

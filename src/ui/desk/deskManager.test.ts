@@ -382,6 +382,60 @@ describe("DeskManager", () => {
     expect([r.els.goals.style.left, r.els.goals.style.top]).toEqual(["720px", "8px"]);
   });
 
+  it("lays a window still at the desk's own place out afresh for a desk that changes size, and back", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    const places = (w: number, h: number): Record<Id, DeskRect> => ({
+      tower: { x: 200, y: 40, w: w - 420, h: h - 48 },
+      build: { x: 8, y: 8, w: 180, h: 300 },
+      goals: { x: w - 210, y: 8, w: 200, h: 150 },
+    });
+    const r = rig({ places });
+    r.manager.start();
+    const resize = (w: number, h: number) => {
+      Object.defineProperties(r.desk, {
+        clientWidth: { value: w, configurable: true },
+        clientHeight: { value: h, configurable: true },
+      });
+      window.dispatchEvent(new Event("resize"));
+      frames.shift()!(0);
+    };
+    const tower = () => [r.els.tower.style.width, r.els.tower.style.height];
+    expect(tower()).toEqual(["580px", "552px"]);
+    resize(800, 500);
+    expect(tower()).toEqual(["380px", "452px"]);
+    expect(r.els.goals.style.left).toBe("590px");
+    resize(1000, 600);
+    expect(tower()).toEqual(["580px", "552px"]);
+    expect(r.els.goals.style.left).toBe("790px");
+  });
+
+  it("fits a window the player sized from where it was left, and keeps the desk's layout for the rest", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    const places = (w: number, h: number): Record<Id, DeskRect> => ({
+      tower: { x: 200, y: 40, w: w - 420, h: h - 48 },
+      build: { x: 8, y: 8, w: 180, h: 300 },
+      goals: { x: w - 210, y: 8, w: 200, h: 150 },
+    });
+    const r = rig({ places });
+    r.manager.start();
+    r.manager.get("tower")!.place({ x: 200, y: 40, w: 500, h: 500 });
+    const resize = (w: number, h: number) => {
+      Object.defineProperties(r.desk, {
+        clientWidth: { value: w, configurable: true },
+        clientHeight: { value: h, configurable: true },
+      });
+      window.dispatchEvent(new Event("resize"));
+      frames.shift()!(0);
+    };
+    resize(1000, 440);
+    expect([r.els.tower.style.width, r.els.tower.style.height]).toEqual(["500px", "400px"]);
+    expect(r.els.goals.style.left).toBe("790px");
+    resize(1000, 600);
+    expect([r.els.tower.style.width, r.els.tower.style.height]).toEqual(["500px", "500px"]);
+  });
+
   it("arranges every window back at its place and size", () => {
     const r = rig({}, { places: JSON.stringify({ build: { x: 300, y: 300, w: 150, h: 150 } }) });
     r.manager.start();

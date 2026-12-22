@@ -267,18 +267,30 @@ export class DeskWindow<Id extends string = DeskWindowId> {
     }
   }
 
+  /** Where the window belongs: the spot its mover keeps (a smaller desk
+   *  may draw it pulled in from there) and the size it was last given. */
+  home(): DeskRect {
+    const now = this.rect();
+    const spot = moverOf(this.spec.el)?.placedAt() ?? now;
+    const size = this.spec.limits ? (this.wanted ?? now) : now;
+    return { x: spot.x, y: spot.y, w: size.w, h: size.h };
+  }
+
   /** Fit the window to a desk `deskW` by `deskH` that changed size: no
-   *  bigger than the desk, from the size it was last given, so a window a
-   *  smaller desk shrank grows back once there is room. Its mover keeps its
-   *  spot the same way, pulled in and put back. A maximized window already
-   *  fills the desk. */
+   *  bigger than the desk, from its home (`home`), so a window a smaller
+   *  desk shrank grows back once there is room. A shorter desk takes the
+   *  height off the window's foot first, so its title bar stays where it
+   *  was. Its mover keeps its spot the same way, pulled in and put back. A
+   *  maximized window already fills the desk. */
   fit(deskW: number, deskH: number): void {
     if (this.maximized) return;
     const el = this.spec.el;
     const now = this.rect();
-    const size = this.spec.limits ? (this.wanted ?? now) : now;
-    const next = fitRect({ x: now.x, y: now.y, w: size.w, h: size.h }, deskW, deskH, this.spec.limits);
-    if (this.spec.limits) {
+    const home = this.home();
+    const limits = this.spec.limits;
+    const h = limits ? Math.max(limits.minH, Math.min(home.h, deskH - home.y)) : home.h;
+    const next = fitRect({ ...home, h }, deskW, deskH, limits);
+    if (limits) {
       if (!this.spec.heightOnly && next.w !== now.w) el.style.width = `${next.w}px`;
       if (next.h !== now.h) el.style.height = `${next.h}px`;
     }
