@@ -1,0 +1,10 @@
+---
+// The site's footer: Starlight's own, then the row of links every
+// Verticopolis site draws (SiteLinks.astro, styled by styles/site-links.css).
+import Default from "@astrojs/starlight/components/Footer.astro";
+import SiteLinks from "../../../lib/astro/SiteLinks.astro";
+import { GAME } from "../../site.mjs";
+---
+
+<Default />
+<SiteLinks current="components" game={GAME} />

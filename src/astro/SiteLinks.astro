@@ -1,0 +1,43 @@
+---
+// The row of links every Verticopolis site draws at the foot of its pages:
+// the game, the player's manual, the engine docs, this gallery and the
+// studio. A Starlight site draws it after Starlight's own Footer in a Footer
+// override; styles/site-links.css styles it. Plain links: no `noreferrer`
+// and no tracking tags, so a visit keeps its real source. The Play link
+// carries `data-game-link`, like the title bar's game button.
+
+interface Props {
+  /** Which site this is, so its own link is marked as the current page's site. */
+  current?: "play" | "help" | "docs" | "components";
+  /** Where the Play link goes; the game's own address unless given. */
+  game?: string;
+}
+
+const { current, game = "https://verticopolis.com/" } = Astro.props;
+
+const links = [
+  { id: "play", label: "Play", href: game, gameLink: true },
+  { id: "help", label: "Help", href: "https://help.verticopolis.com/" },
+  { id: "docs", label: "Docs", href: "https://docs.verticopolis.com/" },
+  { id: "components", label: "Components", href: "https://components.verticopolis.com/" },
+  { id: "gumlark", label: "Gumlark", href: "https://gumlark.com/" },
+];
+---
+
+<nav class="vc-site-links print:hidden" aria-label="Verticopolis sites">
+  <ul>
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            aria-current={link.id === current ? "true" : undefined}
+            data-game-link={link.gameLink ? "" : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

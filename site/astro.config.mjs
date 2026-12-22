@@ -23,7 +23,7 @@ export default defineConfig({
         "Every reusable piece of @verticopolis/components: windows, buttons, wells, the menu bar, message boxes, the desk, icons, sounds, the tower's lobbies, stairs, elevators and rooms.",
       logo: { src: "../assets/app-icon/pwa-192x192.png", alt: "Verticopolis" },
       favicon: "/favicon.png",
-      components: { Header: "./src/components/Header.astro" },
+      components: { Header: "./src/components/Header.astro", Footer: "./src/components/Footer.astro" },
       // The pages hold one demo each and no headings to list.
       tableOfContents: false,
       // Starlight's CSS sits in its `starlight` layer; the package's sits in
