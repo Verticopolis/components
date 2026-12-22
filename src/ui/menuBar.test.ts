@@ -396,8 +396,16 @@ describe("Link menu keyboard activation", () => {
 
   it("does not synthesize disabled, modified, or repeated link activations", () => {
     const { $, key, picked } = setupLinks();
-    $("disabled-link").focus();
-    key($("disabled-link"), " ");
+    const disabledLink = $("disabled-link");
+    disabledLink.focus();
+    expect(document.activeElement).toBe(disabledLink);
+    const disabledClick = vi.spyOn(disabledLink, "click").mockImplementation(() => {});
+    try {
+      key(disabledLink, " ");
+      expect(disabledClick).not.toHaveBeenCalled();
+    } finally {
+      disabledClick.mockRestore();
+    }
     $("link").focus();
     key($("link"), " ", { ctrlKey: true });
     key($("link"), " ", { altKey: true });
