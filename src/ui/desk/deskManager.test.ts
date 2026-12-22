@@ -361,6 +361,27 @@ describe("DeskManager", () => {
     expect(Number.parseFloat(r.els.goals.style.left)).toBeLessThanOrEqual(300);
   });
 
+  it("puts the windows back at their places and sizes when a desk that shrank grows again", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    const r = rig();
+    r.manager.start();
+    const resize = (w: number, h: number) => {
+      Object.defineProperties(r.desk, {
+        clientWidth: { value: w, configurable: true },
+        clientHeight: { value: h, configurable: true },
+      });
+      window.dispatchEvent(new Event("resize"));
+      frames.shift()!(0);
+    };
+    resize(400, 300);
+    expect([r.els.tower.style.width, r.els.tower.style.height]).toEqual(["400px", "300px"]);
+    expect(r.els.goals.style.left).toBe("300px");
+    resize(1000, 600);
+    expect([r.els.tower.style.width, r.els.tower.style.height]).toEqual(["500px", "400px"]);
+    expect([r.els.goals.style.left, r.els.goals.style.top]).toEqual(["720px", "8px"]);
+  });
+
   it("arranges every window back at its place and size", () => {
     const r = rig({}, { places: JSON.stringify({ build: { x: 300, y: 300, w: 150, h: 150 } }) });
     r.manager.start();

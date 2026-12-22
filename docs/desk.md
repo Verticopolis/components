@@ -208,7 +208,10 @@ comes up:
 Windows of one size take their own size, so only their corner counts. A
 saved place goes through `fitRect` when the desk opens: a window bigger than
 the desk shrinks to fit (never below its limits), and its title bar stays on
-the screen so it can always be dragged back. `parseLayout` reads a saved
+the screen so it can always be dragged back. The browser window shrinking
+(leaving full screen, say) pulls each window in and shrinks it the same way;
+each window remembers the place and size it was given, so growing back
+(full screen again) puts it where it was. `parseLayout` reads a saved
 layout and drops anything that is not a usable rectangle, so a damaged store
 opens that window's default place.
 

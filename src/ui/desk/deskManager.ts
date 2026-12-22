@@ -11,7 +11,8 @@ import { read, write, type Store } from "./deskStore";
  * stays under the small ones), runs a taskbar press and the window menu,
  * opens each window at its place (the saved one, or the page's own), keeps
  * the small windows off a maximized app window's menu bar, pulls the windows
- * back onto the desk when the browser window shrinks, and notices when the
+ * back onto the desk when the browser window shrinks (and puts them back
+ * when it grows again), and notices when the
  * page opens or closes one of them its own way.
  *
  * The page keeps what is its own: which elements become windows, how each
@@ -354,8 +355,10 @@ export class DeskManager<Id extends string = DeskWindowId> {
     this.stepped.clear();
   }
 
-  /** The browser window changed size: pull every window back onto the desk,
-   *  once per frame at most. A maximized window already fills it. */
+  /** The browser window changed size: fit every window to the desk, once
+   *  per frame at most. A shrink pulls the windows in and grows back put
+   *  them where the player left them (DeskWindow.fit). A maximized window
+   *  already fills the desk. */
   private readonly onResize = (): void => {
     const view = this.opts.desk.ownerDocument.defaultView;
     if (!view || this.resizeFrame !== null) return;
@@ -363,10 +366,7 @@ export class DeskManager<Id extends string = DeskWindowId> {
       this.resizeFrame = null;
       const desk = this.opts.desk;
       for (const win of this.wins.values()) {
-        if (win.maximized || !win.spec.isOpen()) continue;
-        const now = win.rect();
-        const fit = fitRect(now, desk.clientWidth, desk.clientHeight, win.spec.limits);
-        if (fit.x !== now.x || fit.y !== now.y || fit.w !== now.w || fit.h !== now.h) win.place(fit);
+        if (win.spec.isOpen()) win.fit(desk.clientWidth, desk.clientHeight);
       }
     });
   };

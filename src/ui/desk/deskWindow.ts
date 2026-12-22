@@ -2,7 +2,7 @@ import { html, nothing, type TemplateResult } from "lit-html";
 import { styleMap } from "lit-html/directives/style-map.js";
 import { renderDetached, type Detached } from "../detached";
 import { MovableWindow, WITHIN_PARENT, moverOf } from "../movableWindow";
-import { resizedTo, type DeskRect, type DeskWindowId, type SizeLimits } from "./deskGeometry";
+import { fitRect, resizedTo, type DeskRect, type DeskWindowId, type SizeLimits } from "./deskGeometry";
 
 /**
  * One window on the 1994 desk (option C, owner 2026-11-15): the tower, Info,
@@ -147,6 +147,9 @@ export class DeskWindow<Id extends string = DeskWindowId> {
   minimized = false;
   maximized = false;
   private before: DeskRect | null = null;
+  /** The size the window was last given (placed, or resized by the player),
+   *  which a smaller desk shrinks it from and a larger one gives back. */
+  private wanted: { readonly w: number; readonly h: number } | null = null;
   /** The check queued by the page's blur, cleared by dispose. */
   private blurTimer: number | undefined;
   /** What the desk drew into the window, taken off again by dispose. */
@@ -254,12 +257,37 @@ export class DeskWindow<Id extends string = DeskWindowId> {
     if (this.spec.limits) {
       if (!this.spec.heightOnly) el.style.width = `${rect.w}px`;
       el.style.height = `${rect.h}px`;
+      this.wanted = { w: rect.w, h: rect.h };
     }
     const mover = moverOf(el);
     if (mover) mover.moveTo({ x: rect.x, y: rect.y });
     else {
       el.style.left = `${rect.x}px`;
       el.style.top = `${rect.y}px`;
+    }
+  }
+
+  /** Fit the window to a desk `deskW` by `deskH` that changed size: no
+   *  bigger than the desk, from the size it was last given, so a window a
+   *  smaller desk shrank grows back once there is room. Its mover keeps its
+   *  spot the same way, pulled in and put back. A maximized window already
+   *  fills the desk. */
+  fit(deskW: number, deskH: number): void {
+    if (this.maximized) return;
+    const el = this.spec.el;
+    const now = this.rect();
+    const size = this.spec.limits ? (this.wanted ?? now) : now;
+    const next = fitRect({ x: now.x, y: now.y, w: size.w, h: size.h }, deskW, deskH, this.spec.limits);
+    if (this.spec.limits) {
+      if (!this.spec.heightOnly && next.w !== now.w) el.style.width = `${next.w}px`;
+      if (next.h !== now.h) el.style.height = `${next.h}px`;
+    }
+    const mover = moverOf(el);
+    if (mover?.isPlaced() || (next.x === now.x && next.y === now.y)) return;
+    if (mover) mover.moveTo({ x: next.x, y: next.y });
+    else {
+      el.style.left = `${next.x}px`;
+      el.style.top = `${next.y}px`;
     }
   }
 
