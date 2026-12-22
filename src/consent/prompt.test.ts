@@ -34,8 +34,20 @@ describe("showConsentPrompt", () => {
     expect(el.querySelector('[data-act="yes"]')!.textContent).toBe("OK");
     expect(el.querySelector('[data-act="no"]')!.textContent).toBe("No thanks");
     for (const act of ["yes", "no"]) {
-      expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minHeight).toBe("36px");
       expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minWidth).toBe("7em");
+      expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minHeight).toBe("");
+    }
+  });
+
+  it("makes both answers 44px tall on a touch screen", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
+    try {
+      showConsentPrompt(prompt(), document);
+      for (const act of ["yes", "no"]) {
+        expect(box()!.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minHeight).toBe("44px");
+      }
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 

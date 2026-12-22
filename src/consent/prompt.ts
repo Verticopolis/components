@@ -32,11 +32,15 @@ export interface ConsentPrompt {
 }
 
 /** The window's title bar, words and buttons. */
-/** Both answers share one size, wide and tall enough to tap: the sites that
- *  use this window carry no touch stylesheet of their own. */
-const ACTION_WIDTH = "min-width:7em;min-height:36px";
+/** Both answers share one width, and on a touch screen one 44px height, so OK
+ *  is as easy to tap as No thanks. */
+function actionSize(): string {
+  const touch = globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
+  return touch ? "min-width:7em;min-height:44px" : "min-width:7em";
+}
 
 export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer) => void): TemplateResult {
+  const size = actionSize();
   const titleId = `${p.id}-title`;
   return html`<section
     id=${p.id}
@@ -59,8 +63,8 @@ export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer
         <a style="margin-right:auto" href=${p.privacyHref} target="_blank" rel="noopener noreferrer"
           >Privacy<span class="visually-hidden"> (opens in a new tab)</span></a
         >
-        <button type="button" class="btn" style=${ACTION_WIDTH} data-act="yes" @click=${() => answer("yes")}>OK</button>
-        <button type="button" class="btn" style=${ACTION_WIDTH} data-act="no" @click=${() => answer("no")}>No thanks</button>
+        <button type="button" class="btn" style=${size} data-act="yes" @click=${() => answer("yes")}>OK</button>
+        <button type="button" class="btn" style=${size} data-act="no" @click=${() => answer("no")}>No thanks</button>
       </div>
     </div>
   </section>`;
