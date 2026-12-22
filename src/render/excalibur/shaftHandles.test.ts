@@ -59,6 +59,31 @@ describe("where the handles sit", () => {
     expect(pit.art.h / pit.art.w).toBeCloseTo(BUFFER_PIT.length / BUFFER_PIT[0]!.length);
   });
 
+  it("reaches over the whole floor past each end, as wide as the shaft", () => {
+    const e = view([]);
+    const [room, pit] = handlesOf(e, lift(7, 10, 2, 5) as never);
+    const shaftTop = 600 - 5 * FLOOR;
+    const shaftBottom = shaftTop + 4 * FLOOR;
+    expect(room.art.h).toBeLessThan(FLOOR);
+    expect(room.reach).toEqual({ x: 10 * TILE, y: shaftTop - FLOOR, w: 4 * TILE, h: FLOOR });
+    // The pit's finger-sized box is a little taller than the pit, so its reach starts just above it.
+    expect(pit.reach.y).toBeLessThanOrEqual(shaftBottom);
+    expect(pit.reach.y + pit.reach.h).toBe(shaftBottom + FLOOR);
+    expect([pit.reach.x, pit.reach.w]).toEqual([10 * TILE, 4 * TILE]);
+    expect(handleAt([room], room.art.x + 2, shaftTop - FLOOR + 2)).toBeNull();
+    expect(handleAt([room], room.art.x + 2, shaftTop - FLOOR + 2, "reach")).toMatchObject({ shaft: 7, end: "up" });
+  });
+
+  it("keeps the finger-sized box inside the reach when zoomed far out", () => {
+    const e = view([], { cam: { zoom: 0.2 } });
+    const [room] = handlesOf(e, lift(1, 0, 1, 3) as never);
+    const r = room.reach;
+    expect(r.x).toBeLessThanOrEqual(room.hit.x);
+    expect(r.y).toBeLessThanOrEqual(room.hit.y);
+    expect(r.x + r.w).toBeGreaterThanOrEqual(room.hit.x + room.hit.w);
+    expect(r.y + r.h).toBeGreaterThanOrEqual(room.hit.y + room.hit.h);
+  });
+
   it("keeps a finger-sized hit box when the camera zooms far out", () => {
     const e = view([], { cam: { zoom: 0.2 } });
     const [room] = handlesOf(e, lift(1, 0, 1, 3) as never);
@@ -134,6 +159,7 @@ describe("dragging a handle", () => {
     end,
     art: { x: 380, y: 280, w: 40, h: 40 },
     hit: { x: 380, y: 280, w: 40, h: 40 },
+    reach: { x: 380, y: 200, w: 40, h: 120 },
     running: false,
   });
   const shafts = (alive: boolean) => ({
@@ -222,6 +248,36 @@ describe("dragging a handle", () => {
     handlers.up(ptr({ sx: 400, sy: 300 }));
     handlers.down(ptr({ sx: 400, sy: 300 }));
     expect(e.onActionDown).toHaveBeenCalledTimes(1);
+  });
+
+  it("hands a press above the box to the handle when the game lets the tool grow shafts", () => {
+    const beats = vi.fn(() => true);
+    const { e, handlers } = inputEng({
+      shaftHandles: true,
+      handleHit: [hit(9, "up")],
+      sim: shafts(true),
+      classifyDown: () => "action",
+      handleBeatsTool: beats,
+    });
+    handlers.down(ptr({ sx: 400, sy: 230 }));
+    expect(e.arrowDrag).toEqual({ end: "up", shaft: 9 });
+    expect(e.onActionDown).not.toHaveBeenCalled();
+  });
+
+  it("leaves a press above the box to a tool the game does not let grow shafts, and to a plain click", () => {
+    const armed = inputEng({
+      shaftHandles: true,
+      handleHit: [hit(9, "up")],
+      sim: shafts(true),
+      classifyDown: () => "action",
+      handleBeatsTool: () => false,
+    });
+    armed.handlers.down(ptr({ sx: 400, sy: 230 }));
+    expect(armed.e.arrowDrag).toBeNull();
+    expect(armed.e.onActionDown).toHaveBeenCalledTimes(1);
+    const plain = inputEng({ shaftHandles: true, handleHit: [hit(9, "up")], sim: shafts(true) });
+    plain.handlers.down(ptr({ sx: 400, sy: 230 }));
+    expect(plain.e.arrowDrag).toBeNull();
   });
 
   it("leaves a touch on a handle to a tool that pans on touch but acts on a mouse click", () => {
