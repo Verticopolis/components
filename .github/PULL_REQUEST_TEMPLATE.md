@@ -1,6 +1,6 @@
 <!--
 Thanks for contributing to the Verticopolis components! Fill in the sections
-below. Every rule of the simulation lives in Verticopolis/engine:
+below. Every rule of the simulation lives in gumlark/verticopolis-engine:
 this package draws and plays, and decides nothing about how the game
 plays. Use American English and write no em-dashes.
 Keep every ## heading and write something under each one: "None" or
@@ -52,7 +52,7 @@ changelog entries (.changes/README.md).
 <!--
 A change to a hot path (rendering, the frame loop,
 UI, audio and the other surfaces in section 1 of
-https://github.com/Verticopolis/web/blob/main/docs/performance/hot-path-review.md)
+https://github.com/gumlark/verticopolis-web/blob/main/docs/performance/hot-path-review.md)
 fills in the note from section 5 of that page: hot paths and callers, sizes,
 complexity before and after, remaining scans and why, the caches and counters
 kept or replaced (HP-8), invalidation evidence, measurements. Any other change

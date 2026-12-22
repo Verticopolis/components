@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug! This repository holds what a frontend builds on: the renderer and Excalibur scene, the Windows 95 windows and menus, and the procedural sprites and audio. A rule of the simulation belongs on [Verticopolis/engine](https://github.com/Verticopolis/engine/issues/new/choose); if you're not sure, use [Verticopolis/web](https://github.com/Verticopolis/web/issues/new/choose).
+        Thanks for reporting a bug! This repository holds what a frontend builds on: the renderer and Excalibur scene, the Windows 95 windows and menus, and the procedural sprites and audio. A rule of the simulation belongs on [gumlark/verticopolis-engine](https://github.com/gumlark/verticopolis-engine/issues/new/choose); if you're not sure, use [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web/issues/new/choose).
   - type: input
     id: version
     attributes:

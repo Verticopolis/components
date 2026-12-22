@@ -22,7 +22,7 @@ here: `/gds-code-review` for the renderer, input, audio and the render model,
 `/bmad-code-review` for CI, packaging and tooling. Rendering, the frame
 loop, UI and audio are hot paths and also get the hot-path checklist
 (`docs/performance/hot-path-review.md`), which stays one page in
-[Verticopolis/web](https://github.com/Verticopolis/web); the review
+[gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web); the review
 overrides read it from there. Keeping the install in step with the other
 repositories is in CONTRIBUTING.md, "The BMAD setup".
 
@@ -31,7 +31,7 @@ repositories is in CONTRIBUTING.md, "The BMAD setup".
 - **No simulation rules, code or data.** Prices, sizes, caps and every
   other rule come from the game, through the render model's catalog and
   rules; a rule change lands in
-  [Verticopolis/engine](https://github.com/Verticopolis/engine). Nothing
+  [gumlark/verticopolis-engine](https://github.com/gumlark/verticopolis-engine). Nothing
   here imports `@verticopolis/engine` (lint refuses it), and the tests, the
   gallery and the atlas bake use hand-written fixtures, never a copy of the
   engine's catalog.

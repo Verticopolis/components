@@ -1,7 +1,7 @@
 import type { GameMode, RenderCatalog, RenderRules } from "./renderModel";
 
 /**
- * Each tower's source (Verticopolis/web#921): where the renderer reads the
+ * Each tower's source (gumlark/verticopolis-web#921): where the renderer reads the
  * tower's catalog and its simulation's rules, so the values come from whatever
  * runs the tower. The app sets one on every tower it runs (`useTowerSource`).
  * Kept beside the tower rather than on it: nothing here is saved, and the

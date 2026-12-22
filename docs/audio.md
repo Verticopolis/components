@@ -12,8 +12,8 @@ vocabulary and the ambient layer. Below, "the audio engine" means
 
 What fires a cue, what the player's settings are, and which sounds are
 planned next belong to the game that hosts the audio: the web game's side is
-[`SOUNDS.md`](https://github.com/Verticopolis/web/blob/main/SOUNDS.md) in
-Verticopolis/web. Issue numbers (`#N`) on this page are Verticopolis/web's,
+[`SOUNDS.md`](https://github.com/gumlark/verticopolis-web/blob/main/SOUNDS.md) in
+gumlark/verticopolis-web. Issue numbers (`#N`) on this page are gumlark/verticopolis-web's,
 where it lived until 2026-11-20.
 
 ## The goal

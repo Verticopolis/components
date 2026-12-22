@@ -34,7 +34,7 @@ function openCrashCard(): void {
       {
         label: html`Report a bug<span class="visually-hidden"> (opens in a new tab)</span>`,
         act: "report",
-        href: "https://github.com/Verticopolis/components/issues/new",
+        href: "https://github.com/gumlark/verticopolis-components/issues/new",
       },
       { label: "Close", act: "reload", primary: true, onPress: () => card?.close() },
     ],
@@ -74,7 +74,7 @@ const UPDATES: readonly { button: string; view: UpdateBoxView }[] = [
       version: "2.1.0",
       notes: NOTES,
       shortNotes: 3,
-      allNotesHref: "https://github.com/Verticopolis/components/releases",
+      allNotesHref: "https://github.com/gumlark/verticopolis-components/releases",
       buildLines: ["Build 2.1.0 · 1a2b3c4"],
     },
   },
