@@ -137,7 +137,7 @@ describe("problemParts", () => {
       }),
     );
     expect(rendered).toContain("No Rate: the tenant stays");
-    expect(rendered).toContain("Too far from any lobby: 13 floors.");
+    expect(rendered).toContain("Too many floors from any lobby: 13 floors.");
     expect(rendered).toContain("Build floors up to 74");
   });
 
@@ -145,12 +145,12 @@ describe("problemParts", () => {
     const far = room({
       lobby: { distance: 13, sinking: true, slotFloor: null, onSlot: false, needsSupport: false, clearFirst: false },
     });
-    expect(render(far)).toContain("Too far from any lobby: 13 floors.");
+    expect(render(far)).toContain("Too many floors from any lobby: 13 floors.");
     const unquoted = render(far, null, { ...MODERN, quotesDistance: false });
-    expect(unquoted).toContain("Too far from any lobby. ");
+    expect(unquoted).toContain("Too many floors from any lobby. ");
     expect(unquoted).not.toContain("13 floors");
     expect(render(far, null, { ...MODERN, advises: false })).toBe(
-      "Too far from any lobby: 13 floors. Satisfaction sinks until tenants give notice.",
+      "Too many floors from any lobby: 13 floors. Satisfaction sinks until tenants give notice.",
     );
   });
 

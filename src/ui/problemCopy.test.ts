@@ -125,13 +125,13 @@ describe("Classic names the cause only", () => {
   it("names a far lobby and what it does, without the sky lobby to build", () => {
     const far = { sinking: true, quotesDistance: false, distance: 18, slotFloor: 15 };
     expect(lobbyWarningCopy({ ...far, advises: false })).toBe(
-      "Too far from any lobby. Satisfaction sinks until tenants give notice.",
+      "Too many floors from any lobby. Satisfaction sinks until tenants give notice.",
     );
     expect(lobbyWarningCopy({ ...far, advises: true })).toBe(
-      "Too far from any lobby. Satisfaction sinks until tenants give notice. Build the sky lobby on floor 15 to lift these tenants.",
+      "Too many floors from any lobby. Satisfaction sinks until tenants give notice. Build the sky lobby on floor 15 to lift these tenants.",
     );
     expect(lobbyWarningCopy({ ...far, slotFloor: undefined, sinking: false, advises: false })).toBe(
-      "Far from the nearest lobby. Satisfaction is capped here, so it never tops out.",
+      "Many floors from the nearest lobby. Satisfaction is capped here, so it never tops out.",
     );
   });
 
