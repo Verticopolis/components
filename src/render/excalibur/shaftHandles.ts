@@ -14,6 +14,10 @@ export interface ShaftHandle {
   readonly art: ScreenRect;
   /** Where a press takes it: the art, grown to a size a finger can hit. */
   readonly hit: ScreenRect;
+  /** Where a press with a tool that grows shafts takes it: the hit box and
+   *  the whole floor past the shaft's end, as wide as the shaft, so a press
+   *  just above the box grows the shaft rather than starting a new one. */
+  readonly reach: ScreenRect;
   /** A car of the shaft is moving: the box's lamp glows. */
   readonly running: boolean;
 }
@@ -23,6 +27,13 @@ const MIN_HIT = 14;
 
 const TOP_ASPECT = MACHINE_ROOM.length / MACHINE_ROOM[0]!.length;
 const PIT_ASPECT = BUFFER_PIT.length / BUFFER_PIT[0]!.length;
+
+/** The smallest rectangle holding both. */
+function union(a: ScreenRect, b: ScreenRect): ScreenRect {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+}
 
 function grown(r: ScreenRect): ScreenRect {
   const w = Math.max(r.w, MIN_HIT);
@@ -40,10 +51,15 @@ export function handlesOf(engine: TowerEngine, t: RenderTransport): [ShaftHandle
   const pitH = sw * PIT_ASPECT;
   const room: ScreenRect = { x: sx, y: top - roomH, w: sw, h: roomH };
   const pit: ScreenRect = { x: sx, y: bottom, w: sw, h: pitH };
+  const floorH = FLOOR * engine.cam.zoom;
+  const above: ScreenRect = { x: sx, y: top - floorH, w: sw, h: floorH };
+  const below: ScreenRect = { x: sx, y: bottom, w: sw, h: floorH };
   const running = t.carDir.some((d) => d !== 0);
+  const roomHit = grown(room);
+  const pitHit = grown(pit);
   return [
-    { shaft: t.id, end: "up", art: room, hit: grown(room), running },
-    { shaft: t.id, end: "down", art: pit, hit: grown(pit), running },
+    { shaft: t.id, end: "up", art: room, hit: roomHit, reach: union(roomHit, above), running },
+    { shaft: t.id, end: "down", art: pit, hit: pitHit, reach: union(pitHit, below), running },
   ];
 }
 
@@ -63,11 +79,16 @@ export function visibleHandles(engine: TowerEngine): ShaftHandle[] {
   return out;
 }
 
-/** The handle under a screen point, if any. A later handle wins a tie, as it
- *  draws on top. */
-export function handleAt(handles: readonly ShaftHandle[], x: number, y: number): ShaftHandle | null {
+/** The handle under a screen point, if any, by its hit box or (for a tool
+ *  that grows shafts) its reach. A later handle wins a tie, as it draws on top. */
+export function handleAt(
+  handles: readonly ShaftHandle[],
+  x: number,
+  y: number,
+  area: "hit" | "reach" = "hit",
+): ShaftHandle | null {
   for (let i = handles.length - 1; i >= 0; i--) {
-    const r = handles[i]!.hit;
+    const r = handles[i]![area];
     if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return handles[i]!;
   }
   return null;

@@ -211,11 +211,13 @@ function pointerMove(engine: TowerEngine, ev: ex.PointerEvent): void {
 }
 
 /** The handle at (x, y) that takes a press there: one the armed tool would not act on as a mouse click
- *  (a touch "pan" may still run the tool from onTap), or one the host lets beat the tool. */
+ *  (a touch "pan" may still run the tool from onTap), or one the host lets beat the tool. A tool that
+ *  beats the handle takes it anywhere in its reach, the whole floor past the shaft's end. */
 function handleUnder(engine: TowerEngine, x: number, y: number, panKey: boolean) {
-  const h = engine.shaftHandles ? handleAt(engine.handleHit, x, y) : null;
-  if (!h || engine.classifyDown?.(0, false, panKey) !== "action") return h;
-  return engine.handleBeatsTool?.(h.shaft) ? h : null;
+  if (!engine.shaftHandles) return null;
+  if (engine.classifyDown?.(0, false, panKey) !== "action") return handleAt(engine.handleHit, x, y);
+  const h = handleAt(engine.handleHit, x, y, "reach");
+  return h && engine.handleBeatsTool?.(h.shaft) ? h : null;
 }
 
 /** Light the handle under the mouse and show the up-down resize pointer over it. */
