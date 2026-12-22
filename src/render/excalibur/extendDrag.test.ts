@@ -101,3 +101,49 @@ describe("dragging an elevator's end", () => {
     expect(e.onExtendTo).toHaveBeenLastCalledWith("up", TOP - 2, 9);
   });
 });
+
+describe("a click on a handle the game resizes live", () => {
+  /** A lift whose ends the game moves as each ask comes in, as a host that extends on every move does;
+   *  each handle's hit box covers its whole floor band. */
+  function liveLift() {
+    const ends = { top: TOP, bottom: BOTTOM };
+    const band = (end: "up" | "down", y: number) => {
+      const r = { x: 380, y, w: 40, h: FLOOR };
+      return { shaft: 9, end, art: r, hit: r, running: false };
+    };
+    const lift = inputEng({
+      shaftHandles: true,
+      handleHit: [band("up", 355), band("down", 625)],
+      sim: { tower: { getTransport: (id: number) => (id === 9 ? { ...ends } : undefined), unitAt: () => undefined } },
+    });
+    lift.e.onExtendTo.mockImplementation((end: "up" | "down", floor: number) => {
+      if (end === "up") ends.top = floor;
+      else ends.bottom = floor;
+    });
+    return { ...lift, ends };
+  }
+
+  it("grows one floor when the press wobbles up across the box's top edge", () => {
+    const { handlers, ends } = liveLift();
+    handlers.down(ptr({ sx: 400, sy: 356 }));
+    handlers.move(ptr({ sx: 400, sy: 353 }));
+    handlers.up(ptr({ sx: 400, sy: 353 }));
+    expect(ends.top).toBe(TOP + 1);
+  });
+
+  it("grows one floor when the press wobbles down across the box's bottom edge", () => {
+    const { handlers, ends } = liveLift();
+    handlers.down(ptr({ sx: 400, sy: 398 }));
+    handlers.move(ptr({ sx: 400, sy: 401 }));
+    handlers.up(ptr({ sx: 400, sy: 401 }));
+    expect(ends.top).toBe(TOP + 1);
+  });
+
+  it("grows one floor when the press wobbles up across the pit's top edge", () => {
+    const { handlers, ends } = liveLift();
+    handlers.down(ptr({ sx: 400, sy: 627 }));
+    handlers.move(ptr({ sx: 400, sy: 624 }));
+    handlers.up(ptr({ sx: 400, sy: 624 }));
+    expect(ends.bottom).toBe(BOTTOM - 1);
+  });
+});

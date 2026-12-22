@@ -54,14 +54,18 @@ export function moveExtendDrag(engine: TowerEngine, sy: number): void {
   engine.onExtendTo?.(drag.end, target, drag.shaft);
 }
 
-/** End the drag. A release that never took the end off its floor extends the shaft a single floor. */
+/** End the drag. A release that never took the end off its floor extends the shaft a single floor
+ *  past where the press found it: a wobble across the band's edge may already have moved the end live. */
 export function releaseExtendDrag(engine: TowerEngine, how: "release" | "cancel"): void {
   const drag = engine.arrowDrag;
   if (!drag) return;
   const grab = grabs.get(drag);
   if (how === "release" && (engine.moved < CLICK_SLOP || (grab && !grab.strayed))) {
     const t = shaftOf(engine, drag.shaft);
-    if (t) engine.onExtendTo?.(drag.end, drag.end === "up" ? t.top + 1 : t.bottom - 1, drag.shaft);
+    if (t) {
+      const from = grab?.endFloor ?? (drag.end === "up" ? t.top : t.bottom);
+      engine.onExtendTo?.(drag.end, drag.end === "up" ? from + 1 : from - 1, drag.shaft);
+    }
   }
   engine.onExtendEnd?.();
   engine.arrowDrag = null;
