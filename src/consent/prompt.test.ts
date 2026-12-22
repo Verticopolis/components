@@ -1,0 +1,79 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { showConsentPrompt, type ConsentPrompt } from "./prompt";
+
+function prompt(onAnswer = vi.fn(), bottom?: number): ConsentPrompt {
+  return {
+    id: "consent-prompt",
+    title: "Help improve Verticopolis",
+    question: "Can we record how you play?",
+    paragraphs: ["First line.", "Second line."],
+    privacyHref: "https://verticopolis.com/help/privacy/",
+    onAnswer,
+    bottom,
+  };
+}
+
+const box = () => document.getElementById("consent-prompt");
+const press = (act: string) => box()!.querySelector<HTMLButtonElement>(`[data-act="${act}"]`)!.click();
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("showConsentPrompt", () => {
+  it("shows a labeled dialog with the question, the caller's text, the privacy link and both buttons", () => {
+    showConsentPrompt(prompt(), document);
+    const el = box()!;
+    expect(el.getAttribute("role")).toBe("dialog");
+    expect(document.getElementById(el.getAttribute("aria-labelledby")!)!.textContent).toBe("Help improve Verticopolis");
+    expect(el.querySelector("b")!.textContent).toBe("Can we record how you play?");
+    expect([...el.querySelectorAll("p")].slice(1).map((p) => p.textContent)).toEqual(["First line.", "Second line."]);
+    const link = el.querySelector("a")!;
+    expect(link.getAttribute("href")).toBe("https://verticopolis.com/help/privacy/");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(el.querySelector('[data-act="yes"]')!.textContent).toBe("OK");
+    expect(el.querySelector('[data-act="no"]')!.textContent).toBe("No thanks");
+  });
+
+  it("sits the given distance above the bottom edge", () => {
+    showConsentPrompt(prompt(vi.fn(), 40), document);
+    expect(box()!.getAttribute("style")).toContain("bottom:40px");
+  });
+
+  it.each([
+    ["yes", "yes"],
+    ["no", "no"],
+  ])("answers %s once and takes the window down", (act, expected) => {
+    const onAnswer = vi.fn();
+    showConsentPrompt(prompt(onAnswer), document);
+    press(act);
+    expect(onAnswer).toHaveBeenCalledWith(expected);
+    expect(box()).toBeNull();
+  });
+
+  it("reads the ✕ as close", () => {
+    const onAnswer = vi.fn();
+    showConsentPrompt(prompt(onAnswer), document);
+    box()!.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
+    expect(onAnswer).toHaveBeenCalledWith("close");
+  });
+
+  it("shows one window at a time and takes it down unanswered", () => {
+    const onAnswer = vi.fn();
+    showConsentPrompt(prompt(onAnswer), document);
+    const takeDown = showConsentPrompt(prompt(onAnswer), document);
+    expect(document.querySelectorAll("#consent-prompt")).toHaveLength(1);
+    takeDown();
+    expect(box()).toBeNull();
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("answers nothing after its own take-down", () => {
+    const onAnswer = vi.fn();
+    const takeDown = showConsentPrompt(prompt(onAnswer), document);
+    const yes = box()!.querySelector<HTMLButtonElement>('[data-act="yes"]')!;
+    takeDown();
+    yes.click();
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+});
