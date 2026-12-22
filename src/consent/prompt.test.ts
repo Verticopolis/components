@@ -33,6 +33,10 @@ describe("showConsentPrompt", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(el.querySelector('[data-act="yes"]')!.textContent).toBe("OK");
     expect(el.querySelector('[data-act="no"]')!.textContent).toBe("No thanks");
+    for (const act of ["yes", "no"]) {
+      expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minHeight).toBe("36px");
+      expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minWidth).toBe("7em");
+    }
   });
 
   it("sits the given distance above the bottom edge", () => {
@@ -56,6 +60,18 @@ describe("showConsentPrompt", () => {
     showConsentPrompt(prompt(onAnswer), document);
     box()!.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
     expect(onAnswer).toHaveBeenCalledWith("close");
+  });
+
+  it("reads Escape as close and ignores other keys", () => {
+    const onAnswer = vi.fn();
+    showConsentPrompt(prompt(onAnswer), document);
+    box()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onAnswer).not.toHaveBeenCalled();
+    box()!
+      .querySelector<HTMLButtonElement>('[data-act="yes"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onAnswer).toHaveBeenCalledWith("close");
+    expect(box()).toBeNull();
   });
 
   it("shows one window at a time and takes it down unanswered", () => {

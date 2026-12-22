@@ -32,6 +32,10 @@ export interface ConsentPrompt {
 }
 
 /** The window's title bar, words and buttons. */
+/** Both answers share one size, wide and tall enough to tap: the sites that
+ *  use this window carry no touch stylesheet of their own. */
+const ACTION_WIDTH = "min-width:7em;min-height:36px";
+
 export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer) => void): TemplateResult {
   const titleId = `${p.id}-title`;
   return html`<section
@@ -39,6 +43,9 @@ export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer
     class="win"
     role="dialog"
     aria-labelledby=${titleId}
+    @keydown=${(e: KeyboardEvent) => {
+      if (e.key === "Escape") answer("close");
+    }}
     style="position:fixed;right:8px;bottom:${p.bottom ?? 8}px;width:min(400px, calc(100vw - 16px));z-index:60;font-size:12.5px"
   >
     <div class="win-title">
@@ -48,12 +55,12 @@ export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer
     <div style="padding:10px 12px 8px">
       <p style="margin:0 0 8px"><b>${p.question}</b></p>
       ${p.paragraphs.map((text) => html`<p style="margin:0 0 8px">${text}</p>`)}
-      <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end">
         <a style="margin-right:auto" href=${p.privacyHref} target="_blank" rel="noopener noreferrer"
           >Privacy<span class="visually-hidden"> (opens in a new tab)</span></a
         >
-        <button type="button" class="btn" data-act="yes" @click=${() => answer("yes")}>OK</button>
-        <button type="button" class="btn" data-act="no" @click=${() => answer("no")}>No thanks</button>
+        <button type="button" class="btn" style=${ACTION_WIDTH} data-act="yes" @click=${() => answer("yes")}>OK</button>
+        <button type="button" class="btn" style=${ACTION_WIDTH} data-act="no" @click=${() => answer("no")}>No thanks</button>
       </div>
     </div>
   </section>`;

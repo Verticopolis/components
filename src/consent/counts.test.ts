@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ANONYMOUS_ID, COUNTS_HOST, COUNTS_KEY, createCounts } from "./counts";
+import { ANONYMOUS_ID, COUNTS_HOST, COUNTS_KEY, COUNTS_PER_MINUTE, createCounts } from "./counts";
 
 const NOW = new Date("2026-12-22T23:00:00.000Z");
 
@@ -53,6 +53,43 @@ describe("createCounts", () => {
     const allowed = sender("preview", { sendFrom: ["production", "preview"] });
     allowed.counts.capture("x");
     expect(allowed.sent()[0]!.body.properties.environment).toBe("preview");
+  });
+
+  it("asks may before every count and sends nothing while it says no", () => {
+    let allowed = false;
+    const may = vi.fn(() => allowed);
+    const { counts, sent } = sender("production", { may });
+    counts.capture("a");
+    allowed = true;
+    counts.capture("b");
+    expect(may).toHaveBeenCalledTimes(2);
+    expect(sent().map((s) => s.body.event)).toEqual(["b"]);
+  });
+
+  it("drops counts past the minute's cap and sends again the next minute", () => {
+    let t = NOW.getTime();
+    const send = vi.fn((_url: string, _body: string) => true);
+    const counts = createCounts({
+      site: "docs",
+      environment: "production",
+      send,
+      now: () => new Date(t),
+      perMinute: 2,
+    });
+    counts.capture("a");
+    counts.capture("b");
+    counts.capture("c");
+    t += 59_999;
+    counts.capture("d");
+    t += 1;
+    counts.capture("e");
+    expect(send.mock.calls.map(([, body]) => JSON.parse(body).event)).toEqual(["a", "b", "e"]);
+  });
+
+  it("caps at the default when the caller names none", () => {
+    const { counts, send } = sender();
+    for (let i = 0; i < COUNTS_PER_MINUTE + 5; i += 1) counts.capture("x");
+    expect(send).toHaveBeenCalledTimes(COUNTS_PER_MINUTE);
   });
 
   it("uses the caller's id, then the linked ids once linked, then the caller's again", () => {
