@@ -13,6 +13,7 @@ import { cancelPress, endPress, isFirstContact, isUnusedMouseButton, movesWithBu
 import type { TowerEngine } from "./TowerEngine";
 import { lazyPick, worldToCell } from "./towerPick";
 import { handleAt } from "./shaftHandles";
+import { moveExtendDrag, releaseExtendDrag, shaftOf, startExtendDrag } from "./extendDrag";
 
 /** Pointer input, camera control and the audio view-focus for
  *  {@link TowerEngine}, as friend functions taking the engine instance
@@ -137,8 +138,7 @@ function pointerDown(engine: TowerEngine, ev: ex.PointerEvent): void {
     }
     if (end) {
       // A plain click extends one floor (on pointer-up); a drag goes floor-by-floor.
-      engine.arrowDrag = { end, shaft };
-      engine.gesture = null;
+      startExtendDrag(engine, end, shaft, ps.y);
       return;
     }
   }
@@ -183,10 +183,7 @@ function pointerMove(engine: TowerEngine, ev: ex.PointerEvent): void {
     cancelPress(engine);
   }
   if (engine.arrowDrag) {
-    engine.moved += Math.abs(ev.screenPos.y - engine.lastSy);
-    engine.lastSy = ev.screenPos.y;
-    const { end, shaft } = engine.arrowDrag;
-    engine.onExtendTo?.(end, engine.screenToFloor(ev.screenPos.y), shaft);
+    moveExtendDrag(engine, ev.screenPos.y);
     return;
   }
   // A fired peek owns the gesture to release: a move neither pans nor re-drives the tool.
@@ -211,10 +208,6 @@ function pointerMove(engine: TowerEngine, ev: ex.PointerEvent): void {
     hoverHandle(engine, ev.screenPos.x, ev.screenPos.y);
     engine.onHover?.(tile, floor, lazyPick(engine, ev.worldPos));
   }
-}
-
-function shaftOf(engine: TowerEngine, shaft: number | null) {
-  return shaft == null ? undefined : engine.sim.tower.getTransport(shaft);
 }
 
 /** The handle at (x, y) that takes a press there: one the armed tool would not act on as a mouse click
@@ -261,15 +254,7 @@ function pointerUp(engine: TowerEngine, ev: ex.PointerEvent, how: "release" | "c
     return;
   }
   if (engine.arrowDrag) {
-    // A press without a drag extends a single floor.
-    if (engine.moved < 5 && how === "release") {
-      const { end, shaft } = engine.arrowDrag;
-      const t = shaftOf(engine, shaft);
-      if (t) engine.onExtendTo?.(end, end === "up" ? t.top + 1 : t.bottom - 1, shaft);
-    }
-    engine.onExtendEnd?.();
-    engine.arrowDrag = null;
-    engine.gesture = null;
+    releaseExtendDrag(engine, how);
     return;
   }
   const { tile, floor } = tf(ev);
