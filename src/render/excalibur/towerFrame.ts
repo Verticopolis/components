@@ -19,11 +19,10 @@ export function beginFrame(engine: TowerEngine, elapsedMs: number): void {
   // comes from the engine clock, not wall time, so a manually stepped clock
   // (the screenshot generator swaps in Excalibur's TestClock) advances the
   // decorations deterministically; under the standard clock it is the real
-  // per-frame delta, so live play is effectively unchanged. The one visible
-  // difference from the old performance.now() delta: Excalibur clamps a frame
-  // longer than 200ms (a tab switch or stall) to 1ms, so the decorations
-  // resume from where they froze instead of jumping ahead. That is a slight
-  // improvement, and it never affects a screenshot (the clock is stepped).
+  // per-frame delta. A frame Excalibur clamped (over 200 ms) arrives here at
+  // its real length, up to one second (FrameTime in frameCap.ts), so a slow
+  // machine's decorations keep pace with its game; a stepped screenshot clock
+  // never clamps.
   // Freeze the decorative clock when paused OR reduced-motion is on; functional
   // motion (cars, routed crowd) advances from sim state, not this clock.
   const animating = !engine.paused && !engine.reducedMotion;

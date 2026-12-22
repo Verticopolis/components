@@ -14,7 +14,7 @@ import * as crowd from "./towerCrowd";
 import * as camera from "./towerInputCamera";
 import { clearLongPress } from "./longPress";
 import { guardPointerButtons } from "./pointerButtonGuard";
-import { frameCapOptions } from "./frameCap";
+import { FrameTime, frameCapOptions } from "./frameCap";
 import { keyboardHost } from "./keyboardHost";
 import * as overlayFx from "./towerOverlay";
 import { displayLit, runSceneSync } from "./towerSyncSchedule";
@@ -94,6 +94,7 @@ export class TowerEngine {
 
   /** Called every frame with elapsed milliseconds (sim ticking lives here). */
   onUpdate: ((ms: number) => void) | null = null;
+  private readonly frameTime = new FrameTime(); // a slow frame's real length (frameCap.ts)
 
   /** Hears a throw from any step of the frame, the scene's own reads of the
    *  simulation included, so none reaches Excalibur, whose loop stops for good
@@ -303,8 +304,7 @@ export class TowerEngine {
   escapeActors = new Map<string, { l: ex.Actor; r: ex.Actor; sig: string }>();
   /** The rooftop construction crane (present until the 100th floor tops out). */
   craneActor: ex.Actor | null = null;
-  /** The crane's canvas; tick() flags it dirty while the decorative clock runs. */
-  craneGfx: ex.Canvas | null = null;
+  craneGfx: ex.Canvas | null = null; // the crane's canvas, flagged dirty while its clock runs
   people!: PeopleGraphics;
   /** @internal friend-module access (towerScene make* / towerOverlay draw). */
   overlay!: ex.ScreenElement;
@@ -345,7 +345,7 @@ export class TowerEngine {
       handleContextRestored: () => this.onContextRestored?.(),
     });
     this.d = { ctx: null as unknown as CanvasRenderingContext2D, lit: false, anim: 0, hour: 9 };
-    this.engine.currentScene.onPostUpdate = (_e: ex.Engine, elapsed: number) => this.tick(elapsed);
+    this.engine.currentScene.onPostUpdate = (_e, elapsed) => this.tick(this.frameTime.next(elapsed, performance.now()));
   }
 
   async start(): Promise<void> {
