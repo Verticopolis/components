@@ -175,7 +175,8 @@ export function lobbyWarningCopy(f: {
   clearFirst?: boolean;
 }): string {
   const distance = f.quotesDistance ? `: ${f.distance} floors` : "";
-  const opening = f.sinking ? "Too far from any lobby" : "Far from the nearest lobby";
+  // Says floors, so it never reads as the room being out of reach.
+  const opening = f.sinking ? "Too many floors from any lobby" : "Many floors from the nearest lobby";
   const effect = f.sinking
     ? "Satisfaction sinks until tenants give notice."
     : "Satisfaction is capped here, so it never tops out.";
