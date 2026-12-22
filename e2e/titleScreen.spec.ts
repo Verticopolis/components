@@ -156,3 +156,28 @@ test("the Start menu opens over the title screen's desk", async ({ page }, testI
     expect(hit, (await target.textContent()) ?? "").toBe(true);
   }
 });
+
+/** The title screen with a byline under the tagline, its own cell at the end
+ *  of the page. */
+function creditFrame(page: Page) {
+  return page.locator('[data-demo="title-screen-credit"] .g-title');
+}
+
+for (const scheme of SCHEMES) {
+  test(`the title screen with a byline, ${scheme.label} scheme`, async ({ page }) => {
+    await openPage(page, PAGE);
+    await pickScheme(page, scheme);
+    await expect(creditFrame(page).getByRole("link", { name: "A Sample Studio game" })).toBeVisible();
+    await expect(creditFrame(page)).toHaveScreenshot(`${scheme.slug}-title-screen-credit.png`, {
+      animations: "disabled",
+    });
+  });
+}
+
+test("the byline answers a press", async ({ page }) => {
+  await openPage(page, PAGE);
+  await creditFrame(page).getByRole("link", { name: "A Sample Studio game" }).click();
+  await expect(page.locator('[data-demo="title-screen-credit"] .g-title-said')).toHaveText(
+    "A Sample Studio game pressed.",
+  );
+});

@@ -202,6 +202,7 @@ export const DEMOS = {
   rooms: shows(() => roomGrid(roomCells(towerFacts().cat.facilities))),
   "title-screen-news": shows(() => titleScreenDemo(true)),
   settings: shows(settingsDialogDemo),
+  "title-screen-credit": shows(() => titleScreenDemo(false, true)),
 } satisfies Record<string, Demo>;
 
 export type DemoName = keyof typeof DEMOS;

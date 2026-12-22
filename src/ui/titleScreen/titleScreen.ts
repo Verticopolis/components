@@ -3,8 +3,8 @@
  * setting sun under an indigo to coral dusk sky, the VERTICO/POLIS wordmark
  * and its tagline, a premise line, a column of buttons, and the small print
  * in the corners. The caller hands in everything a game says or does here:
- * the premise, the buttons, an optional news line, the small print, and the
- * optional mute, install and sponsor corners. The caller renders the template into its own `#splash`
+ * an optional byline, the premise, the buttons, an optional news line,
+ * the small print, and the optional mute, install and sponsor corners. The caller renders the template into its own `#splash`
  * container, which `styles/game/splash.css` and `splash-corners.css` style.
  *
  * The wordmark and tagline are SVG `<text>` with `textLength`, so they fit
@@ -84,6 +84,19 @@ export interface TitleNews {
   onOpen(): void;
 }
 
+/** A byline on the poster under the tagline, naming who made the game, as a
+ *  game box does: a plain link ("A Gumlark game") that opens the maker's site
+ *  in a new tab. */
+export interface TitleCredit {
+  /** The link's words. */
+  readonly label: string;
+  readonly href: string;
+  /** Its tooltip. */
+  readonly title?: string;
+  /** Hears a click or a keyboard Enter on it. */
+  readonly onOpen?: (e: MouseEvent) => void;
+}
+
 export interface TitleScreenView {
   /** The line under the tagline. */
   readonly premise?: string;
@@ -93,6 +106,8 @@ export interface TitleScreenView {
   readonly news?: TitleNews;
   /** The small print along the bottom. */
   readonly attribution?: string;
+  /** The byline on the poster, under the tagline. */
+  readonly credit?: TitleCredit;
   /** The version line in the bottom-right corner. */
   readonly version?: string;
   /** A small gold badge in the bottom-left corner. */
@@ -141,13 +156,20 @@ function newsLine(n: TitleNews): TemplateResult {
   return html`<p class="splash-news">${n.before}<button type="button" class="splash-news-link" data-splash="news" @click=${() => n.onOpen()}>${n.link}</button>${n.after}</p>`;
 }
 
+/** The byline: a link to the maker's site, opened in a new tab. */
+function creditLine(c: TitleCredit): TemplateResult {
+  return html`<p class="splash-credit"><a data-splash="credit" href=${c.href} target="_blank" rel="noopener noreferrer" title=${c.title ?? nothing} @click=${c.onOpen}>${c.label}</a></p>`;
+}
+
 /** The whole title screen. The corners come last, so the reading and Tab
- *  order runs title, premise, buttons, the news line, then the corners. */
+ *  order runs title, byline, premise, buttons, the news line, then the
+ *  corners. */
 export function titleScreenTemplate(v: TitleScreenView): TemplateResult {
   const { mute, install, sponsor } = v;
   return html`${titleSceneTemplate()}
     <div class="splash-brand">
       ${wordmarkTemplate()}
+      ${v.credit ? creditLine(v.credit) : nothing}
       ${v.premise ? html`<p class="splash-premise">${v.premise}</p>` : nothing}
     </div>
     <div class="splash-actions">${v.actions.map(actionButton)}</div>

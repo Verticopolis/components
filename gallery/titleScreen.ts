@@ -9,13 +9,15 @@ import { titleScreenTemplate, type TitleScreenView } from "../lib/ui/titleScreen
 
 /** The sample title screen: its buttons and corners only call `say` with
  *  what was pressed, and the mute corner calls `toggleMute`. With `news`, a
- *  news line sits under the buttons. The desk title screen frame
+ *  news line sits under the buttons; with `credit`, a byline sits under the
+ *  tagline. The desk title screen frame
  *  (deskTitle.ts) shows it too. */
 export function sampleTitleView(
   say: (what: string) => void,
   muted = false,
   toggleMute = () => {},
   news = false,
+  credit = false,
 ): TitleScreenView {
   const press = (what: string) => () => say(`${what} pressed.`);
   const view: TitleScreenView = {
@@ -50,6 +52,19 @@ export function sampleTitleView(
       },
     },
   };
+  if (credit)
+    return {
+      ...view,
+      credit: {
+        label: "A Sample Studio game",
+        href: "#",
+        title: "A sample byline.",
+        onOpen: (e) => {
+          e.preventDefault();
+          press("A Sample Studio game")();
+        },
+      },
+    };
   if (!news) return view;
   return {
     ...view,
@@ -63,8 +78,9 @@ export function sampleTitleView(
 }
 
 /** The title screen in a 16:10 frame, and a line that says what was pressed.
- *  With `news`, a news line sits under the buttons. */
-export function titleScreenDemo(news = false): TemplateResult {
+ *  With `news`, a news line sits under the buttons; with `credit`, a byline
+ *  sits under the tagline. */
+export function titleScreenDemo(news = false, credit = false): TemplateResult {
   let root: HTMLElement | null = null;
   let said = "Press a button.";
   let muted = false;
@@ -76,7 +92,7 @@ export function titleScreenDemo(news = false): TemplateResult {
     muted = !muted;
     say(muted ? "Muted." : "Sound on.");
   };
-  const view = (): TitleScreenView => sampleTitleView(say, muted, toggleMute, news);
+  const view = (): TitleScreenView => sampleTitleView(say, muted, toggleMute, news, credit);
   function draw(): void {
     if (!root) return;
     render(

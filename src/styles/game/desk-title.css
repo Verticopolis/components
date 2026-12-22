@@ -129,6 +129,15 @@
     margin-top: 10px;
     font-size: 13px;
   }
+  /* A byline under the tagline: the premise under it moves up a little,
+     so it still clears the rooftops. */
+  body.desk-title .splash-credit {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+  body.desk-title .splash-credit + .splash-premise {
+    margin-top: 4px;
+  }
   body.desk-title .splash-mute,
   body.desk-title .splash-install,
   body.desk-title .splash-sponsor {

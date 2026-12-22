@@ -53,6 +53,7 @@ describe("the title screen", () => {
       ".splash-install",
       ".splash-sponsor",
       ".splash-news",
+      ".splash-credit",
     ])
       expect(root.querySelector(sel), sel).toBeNull();
   });
@@ -130,5 +131,39 @@ describe("the title screen", () => {
     const middle = new MouseEvent("auxclick", { button: 1, bubbles: true });
     link.dispatchEvent(middle);
     expect(open).toHaveBeenCalledExactlyOnceWith(middle);
+  });
+
+  it("draws the byline under the tagline as a link that opens in a new tab and tells its listener", () => {
+    const open = vi.fn((e: MouseEvent) => e.preventDefault());
+    const root = draw({
+      premise: "Build up.",
+      actions: [{ id: "new", label: "New Tower", onPress: vi.fn() }],
+      credit: { label: "A Sample Studio game", href: "https://example.com/", title: "Who made it.", onOpen: open },
+    });
+    const line = root.querySelector<HTMLElement>(".splash-credit")!;
+    expect(line.parentElement!.className).toBe("splash-brand");
+    expect(line.previousElementSibling!.classList.contains("splash-tag")).toBe(true);
+    expect(line.nextElementSibling!.className).toBe("splash-premise");
+    const link = line.querySelector<HTMLAnchorElement>("a")!;
+    expect([link.textContent, link.href, link.target, link.rel, link.title, link.dataset.splash]).toEqual([
+      "A Sample Studio game",
+      "https://example.com/",
+      "_blank",
+      "noopener noreferrer",
+      "Who made it.",
+      "credit",
+    ]);
+    link.click();
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it("comes before the buttons in the Tab order", () => {
+    const root = draw({
+      actions: [{ id: "new", label: "New Tower", onPress: vi.fn() }],
+      credit: { label: "A Sample Studio game", href: "https://example.com/" },
+    });
+    const codes = [...root.querySelectorAll<HTMLElement>("button, a[href]")].map((el) => el.dataset.splash);
+    expect(codes).toEqual(["credit", "new"]);
+    expect(root.querySelector(".splash-credit a")!.hasAttribute("title")).toBe(false);
   });
 });
