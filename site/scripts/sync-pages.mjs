@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(site, "..");
-const GITHUB = "https://github.com/Verticopolis/components";
+const GITHUB = "https://github.com/gumlark/verticopolis-components";
 const SECTION = "docs";
 const { pages } = JSON.parse(readFileSync(join(site, "pages.json"), "utf8"));
 

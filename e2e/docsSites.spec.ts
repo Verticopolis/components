@@ -26,5 +26,8 @@ test("the title bar names the site and links the game and GitHub", async ({ page
   const bar = page.locator(".vc-bar");
   await expect(bar.locator(".vc-bar-title")).toHaveAttribute("href", /\/$/);
   await expect(bar.getByRole("link", { name: "Play the game" })).toHaveAttribute("data-game-link", "");
-  await expect(bar.locator(".vc-bar-github")).toHaveAttribute("href", "https://github.com/Verticopolis/components");
+  await expect(bar.locator(".vc-bar-github")).toHaveAttribute(
+    "href",
+    "https://github.com/gumlark/verticopolis-components",
+  );
 });

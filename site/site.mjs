@@ -7,7 +7,7 @@ import { SCHEME_KEY } from "./schemeKey.mjs";
 export const SITE_ORIGIN = "https://components.verticopolis.com";
 
 export const GAME = "https://verticopolis.com/";
-export const GITHUB = "https://github.com/Verticopolis/components";
+export const GITHUB = "https://github.com/gumlark/verticopolis-components";
 export const GITHUB_ISSUES = `${GITHUB}/issues/new/choose`;
 export const NPM = "https://www.npmjs.com/package/@verticopolis/components";
 export const ENGINE_DOCS = "https://docs.verticopolis.com/";

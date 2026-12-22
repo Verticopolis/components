@@ -1,7 +1,7 @@
 # Project Context: Verticopolis components (AI agent rules)
 
 Foundational context every BMAD agent (bmm / cis / **gds game agents**) must carry
-when working in Verticopolis/components. Concise on purpose: only the non-obvious
+when working in gumlark/verticopolis-components. Concise on purpose: only the non-obvious
 rules an LLM needs reminding of. [CLAUDE.md](../CLAUDE.md),
 [README.md](../README.md), [ARCHITECTURE.md](../ARCHITECTURE.md) and
 [CONTRIBUTING.md](../CONTRIBUTING.md) hold the full rules.
@@ -21,7 +21,7 @@ rules an LLM needs reminding of. [CLAUDE.md](../CLAUDE.md),
 
 ## No simulation rules, code or data
 - Prices, sizes, caps and every other rule reach this package through the render
-  model's catalog and rules. A rule change lands in Verticopolis/engine.
+  model's catalog and rules. A rule change lands in gumlark/verticopolis-engine.
 - Tests, the gallery and the atlas bake use hand-written fixtures
   (`src/tests/catalogFixture.ts`, `src/tests/renderRules.ts`), never a copy of the
   engine's catalog. A test that needs a real simulation belongs in the game that
@@ -53,7 +53,7 @@ rules an LLM needs reminding of. [CLAUDE.md](../CLAUDE.md),
 ## Performance & platform gotchas
 - Rendering, the frame loop, UI and audio are **hot paths**. They get the
   complexity checklist, `docs/performance/hot-path-review.md` in
-  Verticopolis/web (one page for every repository). Towers reach tens of
+  gumlark/verticopolis-web (one page for every repository). Towers reach tens of
   thousands of units, up to 110 floors and thousands of people: look entities up
   by id, keep counters instead of re-scanning, and do per-revision work once.
   Nothing ever gets slower.
@@ -70,7 +70,7 @@ rules an LLM needs reminding of. [CLAUDE.md](../CLAUDE.md),
 - BMAD output lives under `_bmad-output/` in this repository: the backlog in
   `implementation-artifacts/backlog.md`, specs beside it, plans in
   `planning-artifacts/`, party findings in `party-mode/`. Records dated before
-  2026-11-20 came over from Verticopolis/web with their history; the paths they
+  2026-11-20 came over from gumlark/verticopolis-web with their history; the paths they
   name (web's `src/render/...`, `src/audio/...`) are the paths of that time.
 - **Deep adversarial review is mandatory, in the same session that writes the
   code:** `/gds-code-review` for the renderer, input, audio and the render model,

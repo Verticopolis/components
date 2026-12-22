@@ -17,10 +17,10 @@ audio, and the build and release. The deeper pages are in `docs/`: the
 
 | Repository | What it holds |
 | --- | --- |
-| [Verticopolis/engine](https://github.com/Verticopolis/engine) | The Rust simulation engine, its WebAssembly package and the conformance lock |
-| **[Verticopolis/components](https://github.com/Verticopolis/components)** (this one) | The renderer, windows and menus, and audio |
-| [Verticopolis/web](https://github.com/Verticopolis/web) | The web game at [verticopolis.com](https://verticopolis.com) and its player's manual |
-| [Verticopolis/storage](https://github.com/Verticopolis/storage) | Save storage for any game (`@verticopolis/storage`), with atomic writes and a backup |
+| [gumlark/verticopolis-engine](https://github.com/gumlark/verticopolis-engine) | The Rust simulation engine, its WebAssembly package and the conformance lock |
+| **[gumlark/verticopolis-components](https://github.com/gumlark/verticopolis-components)** (this one) | The renderer, windows and menus, and audio |
+| [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web) | The web game at [verticopolis.com](https://verticopolis.com) and its player's manual |
+| [gumlark/verticopolis-storage](https://github.com/gumlark/verticopolis-storage) | Save storage for any game (`@verticopolis/storage`), with atomic writes and a backup |
 
 The web game depends on the engine and the components and joins them: it
 runs the engine and hands what the engine reports to the renderer as the
@@ -289,7 +289,7 @@ bundle to one copy of each.
   import logo from "../assets/logo.png";
   const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
   ---
-  <TitleBar logo={logo} title={siteTitle} short="Help" href={siteTitleHref} github="https://github.com/Verticopolis/web">
+  <TitleBar logo={logo} title={siteTitle} short="Help" href={siteTitleHref} github="https://github.com/gumlark/verticopolis-web">
     <Search slot="search" />
     <ThemeSelect slot="theme" />
   </TitleBar>
@@ -683,16 +683,16 @@ markup strings and hand-built DOM are not allowed.
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rules in full.
 
 Pull requests and issues for the components open here. The game takes a
-change when a pull request in Verticopolis/web raises its
+change when a pull request in gumlark/verticopolis-web raises its
 `@verticopolis/components` pin.
 
 ## History
 
 This repository was extracted from `maniator/verticopolis`, now
-Verticopolis/web, with every past path of every file kept, so `git log` and
+gumlark/verticopolis-web, with every past path of every file kept, so `git log` and
 `git blame` reach back to each line's first commit with the original authors,
 dates and messages. `#123` in an old commit message was rewritten to
-`Verticopolis/web#123`, the issue or pull request it meant.
+`gumlark/verticopolis-web#123`, the issue or pull request it meant.
 `history/commit-map.txt` maps each commit here to the one it came from.
 
 ## License

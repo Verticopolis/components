@@ -73,7 +73,7 @@ Each draw routine runs once, at the game's canonical size (a 10 x 45 pixel tile
 per floor column), in a real 2D canvas set up the way the game sets up its own
 bake canvases. The 2x and 4x pages are nearest-neighbor upscales of those 1x
 pages. The art is never redrawn larger: the routines use fixed pixel literals
-(Verticopolis/web#812, Verticopolis/web#813), so a larger redraw changes the geometry.
+(gumlark/verticopolis-web#812, gumlark/verticopolis-web#813), so a larger redraw changes the geometry.
 
 ## Archive layout
 
@@ -693,4 +693,4 @@ their depth layers.
 ## Not in the atlas yet
 
 Event cameos (Santa, the VIP limo, the thief, the explosion) are not exported
-yet ([Verticopolis/components#6](https://github.com/Verticopolis/components/issues/6)).
+yet ([gumlark/verticopolis-components#6](https://github.com/gumlark/verticopolis-components/issues/6)).

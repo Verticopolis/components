@@ -6,10 +6,10 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Verticopolis/components.git"
+    "url": "git+https://github.com/gumlark/verticopolis-components.git"
   },
-  "homepage": "https://github.com/Verticopolis/components#readme",
-  "bugs": "https://github.com/Verticopolis/components/issues",
+  "homepage": "https://github.com/gumlark/verticopolis-components#readme",
+  "bugs": "https://github.com/gumlark/verticopolis-components/issues",
   "engines": {
     "node": "26.x"
   },

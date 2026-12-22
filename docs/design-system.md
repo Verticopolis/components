@@ -3,9 +3,9 @@
 The UI speaks one language, **Windows 3.1 / SimTower chrome**: gray faces,
 two-pixel bevels, navy title bars, press-only feedback. This document is the
 contract for anyone (human or agent) touching `src/styles.css` or UI markup.
-It moved here from Verticopolis/web on 2026-11-20 with the stylesheet; how the
+It moved here from gumlark/verticopolis-web on 2026-11-20 with the stylesheet; how the
 web game builds its windows in code is in its
-[`docs/ui/`](https://github.com/Verticopolis/web/tree/main/docs/ui).
+[`docs/ui/`](https://github.com/gumlark/verticopolis-web/tree/main/docs/ui).
 
 The stylesheet (`src/styles.css`) is organized as **one generation of CSS in
 five layers**: tokens → base → components → layout/surfaces → media. It is a
