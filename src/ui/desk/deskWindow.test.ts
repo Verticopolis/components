@@ -187,6 +187,36 @@ describe("DeskWindow", () => {
     expect(s.changed).not.toHaveBeenCalled();
   });
 
+  it("fits to a smaller desk and grows back to the size it was given when the desk grows again", () => {
+    const el = frame();
+    const w = new DeskWindow(spec(el, { limits: LIMITS }));
+    const px = (v: string) => parseFloat(v) || 0;
+    for (const [prop, css] of [
+      ["offsetWidth", "width"],
+      ["offsetHeight", "height"],
+    ] as const) {
+      Object.defineProperty(el, prop, { get: () => px(el.style[css]) });
+    }
+    w.place({ x: 200, y: 70, w: 1400, h: 960 });
+    w.fit(1280, 770);
+    expect([el.style.width, el.style.height]).toEqual(["1280px", "770px"]);
+    w.fit(250, 150);
+    expect([el.style.width, el.style.height]).toEqual(["300px", "200px"]);
+    w.fit(1920, 1050);
+    expect([el.style.width, el.style.height]).toEqual(["1400px", "960px"]);
+  });
+
+  it("fits only the height of a window that grows in height only, and leaves a maximized one", () => {
+    const el = frame();
+    const w = new DeskWindow(spec(el, { limits: LIMITS, heightOnly: true, canMax: true }));
+    w.place({ x: 0, y: 0, w: 900, h: 700 });
+    w.fit(400, 500);
+    expect([el.style.width, el.style.height]).toEqual(["", "500px"]);
+    w.toggleMax();
+    w.fit(400, 300);
+    expect(el.style.height).toBe("100%");
+  });
+
   it("places a fixed-size window by its corner only", () => {
     const el = frame();
     const w = new DeskWindow(spec(el));

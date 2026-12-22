@@ -102,7 +102,12 @@ interface Drag {
 }
 
 export class MovableWindow {
+  /** Where the player (or a stored place) put the window. A smaller desk
+   *  pulls the window in without forgetting it, so it goes back when there
+   *  is room again. */
   private spot: Spot | null = null;
+  /** Where the window is drawn now: the spot, pulled inside its bounds. */
+  private at: Spot | null = null;
   private drag: Drag | null = null;
   private readonly resizeObserver: ResizeObserver | null = null;
   private readonly onViewportResize = () => this.refit();
@@ -180,6 +185,7 @@ export class MovableWindow {
     this.drag = null;
     if (!this.spot) return;
     this.spot = null;
+    this.at = null;
     const s = this.opts.win.style;
     s.left = s.top = s.right = s.bottom = s.margin = "";
   }
@@ -278,8 +284,9 @@ export class MovableWindow {
     this.placed(null);
   }
 
-  /** Pull a moved window back inside its bounds after a size change. Reads
-   *  layout, so it runs only on a resize or a restore, never per frame. */
+  /** Draw a moved window at its spot, pulled inside its bounds, after a
+   *  size change: a shrink pulls it in, and growing back puts it where it was.
+   *  Reads layout, so it runs only on a resize or a restore, never per frame. */
   private refit(): void {
     const spot = this.spot;
     if (!spot || this.drag) return;
@@ -287,8 +294,7 @@ export class MovableWindow {
     // A hidden window has no size to keep inside; it refits when it shows.
     if (win.offsetWidth === 0 && win.offsetHeight === 0) return;
     const next = clampSpot(spot, { w: win.offsetWidth, h: win.offsetHeight }, this.bounds());
-    if (next.x === spot.x && next.y === spot.y) return;
-    this.spot = next;
+    if (this.at && next.x === this.at.x && next.y === this.at.y) return;
     this.write(next);
   }
 
@@ -318,6 +324,7 @@ export class MovableWindow {
   /** Place the window's top-left corner. `margin: 0` lets a centered dialog
    *  leave the center; the stage windows have no margin to lose. */
   private write(spot: Spot): void {
+    this.at = spot;
     const s = this.opts.win.style;
     s.left = `${spot.x}px`;
     s.top = `${spot.y}px`;

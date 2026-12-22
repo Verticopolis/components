@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { clampSpot, MOVABLE_CLASS, MOVE_HINT, MovableWindow, type Spot } from "./movableWindow";
+import { clampSpot, MOVABLE_CLASS, MOVE_HINT, MovableWindow, WITHIN_PARENT, type Spot } from "./movableWindow";
 
 describe("clampSpot", () => {
   const bounds = { w: 800, h: 600 };
@@ -194,11 +194,35 @@ describe("MovableWindow", () => {
     expect(placed).not.toHaveBeenCalled();
   });
 
-  it("moveTo places a stored spot and pulls it inside the stage", () => {
+  it("moveTo places a stored spot and draws it inside the stage, keeping the spot asked for", () => {
     const { win, mover } = setup();
     mover.moveTo({ x: 700, y: 20 });
     expect([win.style.left, win.style.top]).toEqual(["600px", "20px"]);
-    expect(mover.placedAt()).toEqual({ x: 600, y: 20 });
+    expect(mover.placedAt()).toEqual({ x: 700, y: 20 });
+  });
+
+  it("pulls a placed window in when its parent shrinks, and puts it back when the parent grows again", () => {
+    const stage = document.createElement("div");
+    const win = document.createElement("div");
+    win.innerHTML = `<div class="win-title">Map</div>`;
+    stage.append(win);
+    document.body.append(stage);
+    let width = 800;
+    Object.defineProperty(stage, "clientWidth", { get: () => width });
+    Object.defineProperty(stage, "clientHeight", { value: 600 });
+    Object.defineProperty(win, "offsetWidth", { value: 200 });
+    Object.defineProperty(win, "offsetHeight", { value: 150 });
+    const mover = new MovableWindow({ win, title: ".win-title", within: WITHIN_PARENT });
+    mover.moveTo({ x: 500, y: 40 });
+    expect(win.style.left).toBe("500px");
+    width = 400;
+    window.dispatchEvent(new Event("resize"));
+    expect(win.style.left).toBe("200px");
+    width = 800;
+    window.dispatchEvent(new Event("resize"));
+    expect(win.style.left).toBe("500px");
+    expect(mover.placedAt()).toEqual({ x: 500, y: 40 });
+    mover.dispose();
   });
 
   it("moveTo keeps a hidden window's spot until it shows", () => {
