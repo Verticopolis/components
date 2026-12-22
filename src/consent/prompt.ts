@@ -31,7 +31,6 @@ export interface ConsentPrompt {
   readonly bottom?: number;
 }
 
-/** The window's title bar, words and buttons. */
 /** Both answers share one width, and on a touch screen one 44px height, so OK
  *  is as easy to tap as No thanks. */
 function actionSize(): string {
@@ -39,6 +38,7 @@ function actionSize(): string {
   return touch ? "min-width:7em;min-height:44px" : "min-width:7em";
 }
 
+/** The window's title bar, words and buttons. */
 export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer) => void): TemplateResult {
   const size = actionSize();
   const titleId = `${p.id}-title`;
