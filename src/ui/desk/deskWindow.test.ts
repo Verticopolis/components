@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DeskWindowSpec } from "./deskWindow";
-import { MovableWindow, WITHIN_PARENT } from "../movableWindow";
+import { MovableWindow, WITHIN_PARENT, moverOf } from "../movableWindow";
 import { DESK_ACTIVE_CLASS, DESK_MAXIMIZED_CLASS, DESK_MINIMIZED_CLASS, DeskWindow, buildFrame } from "./deskWindow";
 
 const LIMITS = { minW: 300, minH: 200 };
@@ -204,6 +204,25 @@ describe("DeskWindow", () => {
     expect([el.style.width, el.style.height]).toEqual(["300px", "200px"]);
     w.fit(1920, 1050);
     expect([el.style.width, el.style.height]).toEqual(["1400px", "960px"]);
+  });
+
+  it("leaves a placed window's spot to its mover when it fits, so the spot it was given is kept", () => {
+    const el = frame();
+    const desk = el.parentElement!;
+    Object.defineProperties(desk, { clientWidth: { value: 1000 }, clientHeight: { value: 600 } });
+    const px = (v: string) => parseFloat(v) || 0;
+    for (const [prop, css] of [
+      ["offsetLeft", "left"],
+      ["offsetTop", "top"],
+      ["offsetWidth", "width"],
+      ["offsetHeight", "height"],
+    ] as const) {
+      Object.defineProperty(el, prop, { get: () => px(el.style[css]) });
+    }
+    const w = new DeskWindow(spec(el, { limits: LIMITS }));
+    w.place({ x: 600, y: 40, w: 300, h: 200 });
+    w.fit(800, 600);
+    expect(moverOf(el)!.placedAt()).toEqual({ x: 600, y: 40 });
   });
 
   it("fits only the height of a window that grows in height only, and leaves a maximized one", () => {
