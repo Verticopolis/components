@@ -21,6 +21,14 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.13.0 (2026-12-22)
+
+- **minor**: `render/excalibur/TowerEngine` hands `onUpdate`, the crowd and the decorations each slow frame's real length. Excalibur's clock counts a frame over 200 ms as 1 ms, so a game drawing below about 5 frames a second all but stopped its clock; such a frame now counts for its real length, up to one second. `render/excalibur/frameCap` adds `FrameTime`, which works that out, and its constants. Every other frame keeps Excalibur's time, a stepped `TestClock` included.
+- **patch**: The desk puts its windows back where they were, at the size they were given, when the browser window grows
+  again after a shrink (leaving full screen and going back in, say). A shrink still pulls each window in and
+  shrinks it to fit, but no longer forgets its place: `MovableWindow` keeps the spot it was given and draws it
+  inside its bounds, and `DeskWindow.fit` sizes a window from the size it was last given.
+
 ## 3.12.2 (2026-12-21)
 
 - **patch**: `styles/game/desk.css`: opening the Start menu on the title screen's taskbar no longer hides the taskbar and the menu. 3.12.1's rule that lifts an open Start menu over the Getting Started card also lowered the title screen's taskbar from layer 41 to 30, under the title screen's desktop (39); that taskbar now keeps its own layer.
