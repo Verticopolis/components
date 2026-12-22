@@ -351,6 +351,25 @@
     line-height: 1.4;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
   }
+  /* The maker's byline on the poster, under the tagline, as a game box
+     prints it: one quiet cream link. */
+  .splash-credit {
+    margin: 8px auto 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+  .splash-credit a {
+    color: var(--splash-cream);
+    text-decoration: underline;
+    text-decoration-color: rgba(230, 220, 192, 0.5);
+    text-underline-offset: 3px;
+  }
+  .splash-credit a:hover {
+    text-decoration-color: currentColor;
+  }
   .splash-version {
     position: absolute;
     right: 12px;
@@ -420,6 +439,7 @@
   .splash-install:focus-visible,
   .splash-sponsor:focus-visible,
   .splash-news-link:focus-visible,
+  .splash-credit a:focus-visible,
   .splash-btn:focus-visible {
     outline: 2px solid var(--splash-amber);
     outline-offset: 2px;
