@@ -21,6 +21,10 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.13.1 (2026-12-22)
+
+- **patch**: The top bar's labels over its values (RATING, DATE, TIME, FUND, POP and TRAFFIC) are 11 px instead of 9 px on the desktop layout, so they read on a small high-density screen such as a 1280x800 handheld. The phone, tablet and pocket layouts keep their 9 px (8 px on a phone held sideways).
+
 ## 3.13.0 (2026-12-22)
 
 - **minor**: `render/excalibur/TowerEngine` hands `onUpdate`, the crowd and the decorations each slow frame's real length. Excalibur's clock counts a frame over 200 ms as 1 ms, so a game drawing below about 5 frames a second all but stopped its clock; such a frame now counts for its real length, up to one second. `render/excalibur/frameCap` adds `FrameTime`, which works that out, and its constants. Every other frame keeps Excalibur's time, a stepped `TestClock` included.
