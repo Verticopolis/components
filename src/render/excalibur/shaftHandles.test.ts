@@ -153,7 +153,7 @@ describe("dragging a handle", () => {
     handlers.down(ptr({ sx: 400, sy: 300 }));
     expect(e.arrowDrag).toEqual({ end: "down", shaft: 9 });
     handlers.move(ptr({ sx: 400, sy: 300 + 3 * FLOOR }));
-    expect(e.onExtendTo).toHaveBeenLastCalledWith("down", e.screenToFloor(300 + 3 * FLOOR), 9);
+    expect(e.onExtendTo, "three floors down from the pit at 4").toHaveBeenLastCalledWith("down", 1, 9);
     expect(e.onExtendEnd).not.toHaveBeenCalled();
   });
 
