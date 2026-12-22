@@ -129,10 +129,11 @@ const same = (a: InspectTarget | null, b: InspectTarget): boolean => a !== null 
 
 /**
  * Which card shows for a pick, and the ✕ latch: a card the player closed
- * stays closed while hover picks keep landing on the same facility, and
- * through the empty or floor picks pointer jitter makes. Picking another
- * facility spends the latch, and so do a tap or a long-press (fresh intent,
- * {@link resetLatch}) and a new tower ({@link clear}).
+ * stays closed while hover picks land on that facility, also after the
+ * pointer has crossed other facilities (whose cards show as usual) and come
+ * back. A tap or a long-press on it (fresh intent, {@link resetLatch}), a new
+ * tower ({@link clear}), or the facility going away spends the latch, and so
+ * does closing another facility's card, which latches that one instead.
  */
 export class InspectController {
   private target: InspectTarget | null = null;
@@ -152,8 +153,11 @@ export class InspectController {
       this.hide();
       return;
     }
-    if (same(this.dismissed, p)) return;
-    this.dismissed = null;
+    if (same(this.dismissed, p)) {
+      // The pointer came back to the closed card's facility: keep it closed.
+      if (this.target) this.hide();
+      return;
+    }
     const fresh = !same(this.target, p);
     const card = this.deps.card({ type: p.type, id: p.id }, fresh);
     if (!card) {
