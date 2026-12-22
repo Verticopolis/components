@@ -31,3 +31,15 @@ test("the title bar names the site and links the game and GitHub", async ({ page
     "https://github.com/gumlark/verticopolis-components",
   );
 });
+
+test("the site links name every Verticopolis site and mark this one", async ({ page }) => {
+  await openPage(page);
+  const row = page.getByRole("navigation", { name: "Verticopolis sites" });
+  const links = row.getByRole("link");
+  await expect(links).toHaveText(["Play", "Help", "Docs", "Components", "Gumlark"]);
+  await expect(row.getByRole("link", { name: "Play" })).toHaveAttribute("data-game-link", "");
+  await expect(row.getByRole("link", { name: "Gumlark" })).toHaveAttribute("href", "https://gumlark.com/");
+  await expect(row.getByRole("link", { name: "Components" })).toHaveAttribute("aria-current", "true");
+  await expect(row.locator("a[rel], a[href*='utm_']")).toHaveCount(0);
+  await expect(row).toHaveScreenshot("docs-site-links.png");
+});

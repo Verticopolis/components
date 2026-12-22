@@ -262,8 +262,8 @@ bundle to one copy of each.
 - `styles/starlight.css` dresses a [Starlight](https://starlight.astro.build)
   docs site in the game's look: the tokens, `styles/starlight-theme.css` (the
   How to Play window's title bar, sidebar and well, and the title screen for a
-  page with a hero), `styles/title-bar.css` and `styles/starlight-schemes.css`,
-  in that order (a `customCss` entry). Starlight puts its own CSS in the `starlight` layer, so the site
+  page with a hero), `styles/title-bar.css`, `styles/site-links.css` and
+  `styles/starlight-schemes.css`, in that order (a `customCss` entry). Starlight puts its own CSS in the `starlight` layer, so the site
   declares `@layer starlight, vc;` in a `<style>` through Starlight's `head`
   option: `head: [{ tag: "style", content: "@layer starlight, vc;" }]`. A
   `customCss` entry comes too late for that, since Astro puts the CSS a
@@ -293,6 +293,20 @@ bundle to one copy of each.
     <Search slot="search" />
     <ThemeSelect slot="theme" />
   </TitleBar>
+  ```
+- `astro/SiteLinks.astro` is the row of links at the foot of every
+  Verticopolis site (Play, Help, Docs, Components, Gumlark), for a Starlight
+  site's `Footer` override after Starlight's own `Footer`. `current` marks the
+  site's own link and `game` sets where Play goes. `styles/site-links.css`
+  styles it, and `styles/starlight.css` includes it.
+
+  ```astro
+  ---
+  import Default from "@astrojs/starlight/components/Footer.astro";
+  import SiteLinks from "@verticopolis/components/astro/SiteLinks.astro";
+  ---
+  <Default />
+  <SiteLinks current="help" />
   ```
 - `styles/starlight-schemes.css` gives a Starlight docs site's chrome the
   game's color schemes (the header, the selected row, the buttons and, in
