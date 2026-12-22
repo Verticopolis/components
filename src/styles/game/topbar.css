@@ -70,7 +70,7 @@
     color: var(--r-ink);
   }
   .stat .label {
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 1px;
     color: var(--r-title);
     font-weight: 700;
