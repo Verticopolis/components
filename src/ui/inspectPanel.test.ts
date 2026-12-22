@@ -48,7 +48,7 @@ describe("the inspect controller", () => {
     expect(c.current).toBeNull();
   });
 
-  it("keeps a closed card closed over the same facility, through jitter, until another pick", () => {
+  it("keeps a closed card closed over its facility, through jitter and after the pointer crossed another", () => {
     const { deps, c } = controller();
     c.inspect(unit(5));
     c.dismiss();
@@ -59,8 +59,24 @@ describe("the inspect controller", () => {
     expect(deps.card).not.toHaveBeenCalled();
     c.inspect(unit(6));
     expect(deps.card).toHaveBeenCalledOnce();
+    expect(c.current, "a neighbor's card still shows").toEqual({ type: "unit", id: 6 });
     c.inspect(unit(5));
-    expect(deps.card).toHaveBeenCalledTimes(2);
+    expect(deps.card, "back over the closed card's facility, it stays closed").toHaveBeenCalledOnce();
+    expect(c.current, "and the neighbor's card goes").toBeNull();
+    expect(deps.show).toHaveBeenLastCalledWith(null);
+  });
+
+  it("latches only the last card closed", () => {
+    const { deps, c } = controller();
+    c.inspect(unit(5));
+    c.dismiss();
+    c.inspect(unit(6));
+    c.dismiss();
+    deps.card.mockClear();
+    c.inspect(unit(5));
+    expect(deps.card).toHaveBeenCalledOnce();
+    c.inspect(unit(6));
+    expect(deps.card).toHaveBeenCalledOnce();
   });
 
   it("lets a tap or a new tower re-open a closed card", () => {
