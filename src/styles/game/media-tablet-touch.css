@@ -29,6 +29,10 @@
     .stat .value {
       white-space: nowrap;
     }
+    /* The labels keep 9px on a tablet; 11px is for the desktop bar. */
+    .stat .label {
+      font-size: 9px;
+    }
 
     /* The palette stays docked, just tighter, so the canvas keeps its room. */
     #palette {

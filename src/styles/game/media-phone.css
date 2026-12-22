@@ -97,6 +97,11 @@
       font-size: 13px;
       white-space: nowrap;
     }
+    /* The labels keep 9px here: 11px is for the desktop bar (topbar.css), and
+       onboarding's fallback --ob-top is measured with 9px labels. */
+    .stat .label {
+      font-size: 9px;
+    }
     /* The control row is crowded on a phone: 9 fixed buttons plus the conditional
      Update / Install chips. Let it wrap instead of overflowing off-screen, and
      drop the two chips' text labels so they read as compact icons like every
