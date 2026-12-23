@@ -55,3 +55,16 @@ test("Cancel leaves the page as it was, even after a pick", async ({ page }) => 
   await expect(box).toBeHidden();
   await expect(page.locator("html")).not.toHaveAttribute("data-scheme", /./);
 });
+
+test("Esc, the ✕ and Cancel hand the keyboard back to the button that opened the window", async ({ page }) => {
+  await openPage(page, PAGE);
+  const opener = page.getByRole("button", { name: "Appearance…" });
+  for (const leave of ["Escape", "✕", "Cancel"] as const) {
+    const box = await openDialog(page);
+    if (leave === "Escape") await page.keyboard.press("Escape");
+    else if (leave === "✕") await box.getByRole("button", { name: "Close" }).click();
+    else await box.getByRole("button", { name: "Cancel" }).click();
+    await expect(box).toBeHidden();
+    await expect(opener, `after ${leave}`).toBeFocused();
+  }
+});

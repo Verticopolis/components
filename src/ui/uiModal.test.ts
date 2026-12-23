@@ -119,6 +119,32 @@ describe("ModalShell", () => {
     expect(dialog.open).toBe(true);
   });
 
+  it("drops a tap on the window just after it opens, so the opening tap never presses a button", () => {
+    document.body.innerHTML = `<dialog id="modal"></dialog>`;
+    const dialog = document.getElementById("modal") as HTMLDialogElement;
+    let now = 1000;
+    const modal = new ModalShell(dialog, { gameStopped: () => false, toast: vi.fn(), now: () => now });
+    const ok = vi.fn();
+    modal.open({ title: "Delete", body: html`<button type="button" class="ok" @click=${ok}>Delete</button>` });
+    const tap = (type: string) => {
+      const e = new MouseEvent("click", { bubbles: true, cancelable: true });
+      Object.defineProperty(e, "pointerType", { value: type });
+      dialog.querySelector<HTMLElement>(".ok")!.dispatchEvent(e);
+    };
+    tap("touch");
+    tap("pen");
+    expect(ok).not.toHaveBeenCalled();
+    tap("mouse");
+    tap("");
+    expect(ok).toHaveBeenCalledTimes(2);
+    now += 399;
+    tap("touch");
+    expect(ok).toHaveBeenCalledTimes(2);
+    now += 1;
+    tap("touch");
+    expect(ok).toHaveBeenCalledTimes(3);
+  });
+
   it("redraws an open view in place, and draws fresh elements for every open", () => {
     const { modal, dialog } = shell();
     const field = (value: string) => ({ title: "Rename", body: html`<input class="name" .value=${value} />` });
