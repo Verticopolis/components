@@ -85,14 +85,13 @@ export class ModalShell {
     dialog.addEventListener("keydown", (e) => wrapTab(dialog, e));
     // Anything typed or changed keeps a click outside from throwing it away.
     const touch = (): void => {
-      this.touched = !this.displaceable;
+      this.touched = true;
     };
     dialog.addEventListener("input", touch);
     dialog.addEventListener("change", touch);
   }
 
   private touched = false;
-  private displaceable = false;
 
   /** Open `view` in the dialog, replacing whatever it showed, and return its
    *  box. Every open draws fresh elements, so nothing a player typed into the
@@ -101,8 +100,7 @@ export class ModalShell {
    *  goes through the dialog's cancel path (as Esc does), so a caller that
    *  sets its own `oncancel` after opening still hears it. Esc closes the
    *  dialog, and so does a backdrop click until the player types or changes
-   *  something in it, unless the dialog is `displaceable` and so holds no
-   *  unsaved work (`docs/ux-standard.md`, Closing). */
+   *  something in it (`docs/ux-standard.md`, Closing). */
   open(view: ModalView, opts: ModalOpts = {}): HTMLElement {
     const dialog = this.dialog;
     const displacing = dialog.open;
@@ -110,7 +108,6 @@ export class ModalShell {
     this.notice = null;
     this.closeShown = false;
     this.touched = false;
-    this.displaceable = opts.displaceable === true;
     render(nothing, dialog);
     // After the clear, before the draw: a notice raised by a displaced
     // dialog's goodbye lands in this one.

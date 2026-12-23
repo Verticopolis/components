@@ -111,11 +111,12 @@ describe("ModalShell", () => {
     dialog.click();
     expect(dialog.open).toBe(false);
 
-    // A displaceable dialog holds no unsaved work, so the click still closes it.
+    // Displaceable says nothing about a pick the player has yet to confirm
+    // (Appearance's radios), so the click keeps that window open too.
     modal.open(field, { displaceable: true });
     dialog.querySelector<HTMLInputElement>(".box")!.dispatchEvent(new Event("change", { bubbles: true }));
     dialog.click();
-    expect(dialog.open).toBe(false);
+    expect(dialog.open).toBe(true);
   });
 
   it("redraws an open view in place, and draws fresh elements for every open", () => {
