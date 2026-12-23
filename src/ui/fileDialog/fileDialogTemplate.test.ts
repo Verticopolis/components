@@ -116,6 +116,18 @@ describe("the Open and Save As windows' text", () => {
   });
 });
 
+describe("the Replace and Delete questions' buttons", () => {
+  const labels = (el: HTMLElement) => [...el.querySelectorAll(".fd-ask-buttons .btn")].map((b) => b.textContent);
+
+  it("names what each go-ahead does, after Cancel", () => {
+    expect(labels(draw(view({ ask: { kind: "delete", name: "Spire" } })))).toEqual(["Cancel", "Delete"]);
+    expect(labels(draw(view({ mode: "saveAs", ask: { kind: "replace", name: "Spire" } })))).toEqual([
+      "Cancel",
+      "Replace",
+    ]);
+  });
+});
+
 describe("the kinds and words a game hands the windows", () => {
   it("lists each kind with a type list entry after the game's All entry", () => {
     const options = [...draw(view()).querySelectorAll("#fd-type option")].map((o) => o.textContent);
