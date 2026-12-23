@@ -7,3 +7,5 @@ package: patch
   window, and the file window (Cancel beside the name, Open or Save under
   it) and its Replace and Delete questions. Where focus starts is unchanged.
   `docs/ux-standard.md` holds the rule and the rest of the window standard.
+- A message box or alert card that names no button to start on starts on
+  its bold (primary) button, wherever it sits in the row.

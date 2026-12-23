@@ -12,7 +12,9 @@ gray face) stays as the [design system](design-system.md) describes it.
   "Cancel, OK". The way out is the button that changes nothing.
 - Any other choice sits between the two: "Cancel, Save as "Sky (2)",
   Replace".
-- The row stays right-aligned, and the go-ahead keeps its bold default ring.
+- The row stays right-aligned. The bold default ring goes on the button the
+  window starts on: the go-ahead, or the way out when the window starts
+  there (section 6).
 - **The page's code holds the buttons in that order.** Never reorder them
   with CSS alone (`order`, `row-reverse`, floats), so the Tab key and a
   screen reader meet them in the order the eye does.
@@ -64,7 +66,8 @@ gray face) stays as the [design system](design-system.md) describes it.
 - **Starting focus:** a window starts on its first control, or on the
   choice the game expects. When the go-ahead deletes something or can't be
   undone, it starts on the way out. A button's place in the row never decides
-  where focus starts: say it (`autofocus`, or focus it after opening).
+  where focus starts: say it (`autofocus`, or focus it after opening). A
+  message box or alert card that names no button starts on its bold one.
 - The focus outline is always visible.
 - Every window has a title that is read out (`aria-labelledby`), and the ✕
   is called "Close".

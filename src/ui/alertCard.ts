@@ -54,8 +54,14 @@ export interface AlertCardView {
   /** The buttons, in the order they sit: the way out first, the go-ahead
    *  last. */
   readonly buttons?: readonly AlertCardButton[];
-  /** The `act` of the button that takes the focus when the card opens. */
+  /** The `act` of the button that takes the focus when the card opens; the
+   *  primary button's unless given, as it wears the default ring. */
   readonly focus?: string;
+}
+
+/** The button the card starts on: the named one, else the primary. */
+function startAct(view: AlertCardView): string | undefined {
+  return view.focus ?? view.buttons?.find((b) => b.primary && b.href === undefined)?.act;
 }
 
 const keepOpen = (e: Event) => e.preventDefault();
@@ -77,7 +83,7 @@ export function alertCardTemplate(id: string, view: AlertCardView, open = false,
   const status =
     view.status === undefined ? nothing : html`<p class="crash-status" aria-live="polite">${view.status}</p>`;
   const row = buttons.length
-    ? html`<div class="modal-actions">${buttons.map((b) => buttonTemplate(b, view.focus))}</div>`
+    ? html`<div class="modal-actions">${buttons.map((b) => buttonTemplate(b, startAct(view)))}</div>`
     : nothing;
   return html`<dialog
     id=${id}
@@ -153,7 +159,8 @@ export class AlertCard {
       this.draw();
     }
     // showModal honors autofocus; this covers the fallback and a reopen too.
-    if (this.view.focus !== undefined) this.button(this.view.focus)?.focus();
+    const start = startAct(this.view);
+    if (start !== undefined) this.button(start)?.focus();
   }
 
   private draw(): void {

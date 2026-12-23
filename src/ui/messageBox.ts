@@ -32,7 +32,8 @@ export interface MessageButton {
   readonly onPress: () => void;
   /** A stable name for the button (`data-act`), for tests and analytics. */
   readonly act?: string;
-  /** Takes the focus when the box opens. */
+  /** Takes the focus when the box opens. When no button says so, the
+   *  primary one does, as it wears the default ring. */
   readonly autofocus?: boolean;
 }
 
@@ -53,11 +54,12 @@ export interface MessageBox {
 
 /** The row of buttons, as the footer strip every dialog pins to its foot. */
 export function messageActionsTemplate(buttons: readonly MessageButton[]): TemplateResult {
+  const named = buttons.some((b) => b.autofocus === true);
   return html`<div class="modal-actions modal-footer">
     ${buttons.map((b) => {
       const cls = b.primary ? "btn primary" : "btn";
       const act = b.act ?? nothing;
-      const focus = b.autofocus === true;
+      const focus = b.autofocus === true || (named === false && b.primary === true);
       return html`<button type="button" class=${cls} data-act=${act} ?autofocus=${focus} @click=${b.onPress}>${b.label}</button>`;
     })}
   </div>`;

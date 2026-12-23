@@ -86,6 +86,20 @@ describe("the message box", () => {
     expect(no.hasAttribute("autofocus")).toBe(true);
   });
 
+  it("starts on the primary button when no button names the focus, whatever its place", () => {
+    const holder = document.createElement("div");
+    render(
+      messageActionsTemplate([
+        { label: "Cancel", onPress: vi.fn() },
+        { label: "OK", primary: true, onPress: vi.fn() },
+      ]),
+      holder,
+    );
+    const [cancel, ok] = holder.querySelectorAll("button");
+    expect(cancel.hasAttribute("autofocus")).toBe(false);
+    expect(ok.hasAttribute("autofocus")).toBe(true);
+  });
+
   it("opens in the shared modal with its title, and the icon before it", () => {
     const { shell: s, dialog } = shell();
     const close = vi.fn(() => s.close());
