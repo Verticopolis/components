@@ -63,8 +63,8 @@ export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer
         <a style="margin-right:auto" href=${p.privacyHref} target="_blank" rel="noopener noreferrer"
           >Privacy<span class="visually-hidden"> (opens in a new tab)</span></a
         >
-        <button type="button" class="btn" style=${size} data-act="yes" @click=${() => answer("yes")}>OK</button>
         <button type="button" class="btn" style=${size} data-act="no" @click=${() => answer("no")}>No thanks</button>
+        <button type="button" class="btn" style=${size} data-act="yes" @click=${() => answer("yes")}>OK</button>
       </div>
     </div>
   </section>`;

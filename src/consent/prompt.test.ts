@@ -33,6 +33,9 @@ describe("showConsentPrompt", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(el.querySelector('[data-act="yes"]')!.textContent).toBe("OK");
     expect(el.querySelector('[data-act="no"]')!.textContent).toBe("No thanks");
+    // The studio's button order: No thanks first, OK last, in the page's own order.
+    expect([...el.querySelectorAll("[data-act]")].map((b) => b.getAttribute("data-act"))).toEqual(["no", "yes"]);
+    expect(el.querySelector("[autofocus]")).toBeNull();
     for (const act of ["yes", "no"]) {
       expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minWidth).toBe("7em");
       expect(el.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minHeight).toBe("");
