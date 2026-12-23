@@ -92,6 +92,32 @@ describe("ModalShell", () => {
     expect(dialog.open).toBe(false);
   });
 
+  it("keeps the window open on a click outside once the player has typed or changed something", () => {
+    const { modal, dialog } = shell();
+    const field = { title: "Rename", body: html`<input class="name" /><input type="checkbox" class="box" />` };
+    modal.open(field);
+    dialog.querySelector<HTMLInputElement>(".name")!.dispatchEvent(new Event("input", { bubbles: true }));
+    dialog.click();
+    expect(dialog.open).toBe(true);
+    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+    expect(dialog.open).toBe(false);
+
+    modal.open(field);
+    dialog.querySelector<HTMLInputElement>(".box")!.dispatchEvent(new Event("change", { bubbles: true }));
+    dialog.click();
+    expect(dialog.open).toBe(true);
+
+    modal.open(field);
+    dialog.click();
+    expect(dialog.open).toBe(false);
+
+    // A displaceable dialog holds no unsaved work, so the click still closes it.
+    modal.open(field, { displaceable: true });
+    dialog.querySelector<HTMLInputElement>(".box")!.dispatchEvent(new Event("change", { bubbles: true }));
+    dialog.click();
+    expect(dialog.open).toBe(false);
+  });
+
   it("redraws an open view in place, and draws fresh elements for every open", () => {
     const { modal, dialog } = shell();
     const field = (value: string) => ({ title: "Rename", body: html`<input class="name" .value=${value} />` });
