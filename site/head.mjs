@@ -32,6 +32,27 @@ export const STRUCTURED_DATA = {
   ],
 };
 
+/** The share picture's address, on the live site even in a preview. */
+export const SHARE_CARD = `${SITE}/share-card.png`;
+
+/**
+ * The share picture's tags, for a link posted on a social site or in a chat.
+ * It is drawn in the look of the help site's cards (site/public/share-card.png).
+ */
+export const SHARE_HEAD = [
+  { tag: "meta", attrs: { property: "og:image", content: SHARE_CARD } },
+  { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+  { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+  {
+    tag: "meta",
+    attrs: {
+      property: "og:image:alt",
+      content: "Component gallery, from Verticopolis components, over an art-deco skyline at dusk.",
+    },
+  },
+  { tag: "meta", attrs: { name: "twitter:image", content: SHARE_CARD } },
+];
+
 /**
  * Head tags for a build under `base`: a pull request's preview
  * (/pr-preview/pr-<number>/) asks search engines not to list it, since the

@@ -58,6 +58,11 @@ test("every page names the site, the studio and the game for search engines", as
     expect.objectContaining({ "@type": "Organization", "@id": "https://gumlark.com/#studio" }),
     expect.objectContaining({ "@type": "VideoGame", "@id": "https://verticopolis.com/#game" }),
   ]);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://components.verticopolis.com/share-card.png",
+  );
+  expect((await request.get("/share-card.png")).headers()["content-type"]).toBe("image/png");
   // The live site is the one to list; only a preview says noindex.
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   const robots = await request.get("/robots.txt");

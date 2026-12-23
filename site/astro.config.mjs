@@ -10,7 +10,7 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import { SCHEME_BOOT, SITE_ORIGIN, sidebar } from "./site.mjs";
-import { DESCRIPTION, STRUCTURED_DATA, previewHead } from "./head.mjs";
+import { DESCRIPTION, SHARE_HEAD, STRUCTURED_DATA, previewHead } from "./head.mjs";
 
 const base = process.env.GALLERY_BASE || "/";
 
@@ -32,11 +32,13 @@ export default defineConfig({
       // `vc`, declared after it here so the game's look wins (README,
       // styles/starlight.css). The scheme script runs before paint, so a page
       // opens in the scheme picked last. Every page carries the structured
-      // data, and a pull request's preview asks not to be listed (head.mjs).
+      // data and the share picture, and a pull request's preview asks not to
+      // be listed (head.mjs).
       head: [
         { tag: "style", content: "@layer starlight, vc;" },
         { tag: "script", content: SCHEME_BOOT },
         { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(STRUCTURED_DATA) },
+        ...SHARE_HEAD,
         ...previewHead(base),
       ],
       customCss: [

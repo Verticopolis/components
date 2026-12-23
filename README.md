@@ -601,8 +601,9 @@ is served from, and a build under any other folder than `/` marks every page
 page also carries structured data that names the site, the studio
 (`https://gumlark.com/#studio`) and the game (`https://verticopolis.com/#game`),
 the ids the game's page and the other Verticopolis sites use, and the site
-serves a `robots.txt` that points at its site map (`site/head.mjs`,
-`site/public/robots.txt`).
+serves a `robots.txt` that points at its site map, and a share picture
+(`share-card.png`, in the look of the help site's cards) for links posted on
+social sites and in chats (`site/head.mjs`, `site/public/`).
 
 ## Screenshot tests
 
