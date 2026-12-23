@@ -67,7 +67,8 @@ gray face) stays as the [design system](design-system.md) describes it.
   choice the game expects. When the go-ahead deletes something or can't be
   undone, it starts on the way out. A button's place in the row never decides
   where focus starts: say it (`autofocus`, or focus it after opening). A
-  message box or alert card that names no button starts on its bold one.
+  message box (text and buttons only) or alert card that names no button
+  starts on its bold one.
 - The focus outline is always visible.
 - Every window has a title that is read out (`aria-labelledby`), and the ✕
   is called "Close".

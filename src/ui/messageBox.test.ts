@@ -86,18 +86,19 @@ describe("the message box", () => {
     expect(no.hasAttribute("autofocus")).toBe(true);
   });
 
-  it("starts on the primary button when no button names the focus, whatever its place", () => {
+  it("starts a message box on its primary button when no button names the focus, whatever its place", () => {
+    const row = [
+      { label: "Cancel", onPress: vi.fn() },
+      { label: "OK", primary: true, onPress: vi.fn() },
+    ];
     const holder = document.createElement("div");
-    render(
-      messageActionsTemplate([
-        { label: "Cancel", onPress: vi.fn() },
-        { label: "OK", primary: true, onPress: vi.fn() },
-      ]),
-      holder,
-    );
+    render(messageBoxTemplate({ title: "Ask", text: "Go on?", buttons: row }), holder);
     const [cancel, ok] = holder.querySelectorAll("button");
     expect(cancel.hasAttribute("autofocus")).toBe(false);
     expect(ok.hasAttribute("autofocus")).toBe(true);
+    // A dialog with its own controls above the row starts on the first of them.
+    render(messageActionsTemplate(row), holder);
+    expect([...holder.querySelectorAll("button")].some((x) => x.hasAttribute("autofocus"))).toBe(false);
   });
 
   it("opens in the shared modal with its title, and the icon before it", () => {
