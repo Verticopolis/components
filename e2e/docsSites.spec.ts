@@ -4,6 +4,7 @@
  * TitleBar.astro, which is this site's own header.
  */
 import { test, expect, type Page } from "@playwright/test";
+import { previewHead } from "../site/head.mjs";
 
 /** The page has no demos to wait for, only its fonts. */
 async function openPage(page: Page): Promise<void> {
@@ -42,4 +43,34 @@ test("the site links name every Verticopolis site and mark this one", async ({ p
   await expect(row.getByRole("link", { name: "Components" })).toHaveAttribute("aria-current", "true");
   await expect(row.locator("a[rel], a[href*='utm_']")).toHaveCount(0);
   await expect(row).toHaveScreenshot("docs-site-links.png");
+});
+
+test("every page names the site, the studio and the game for search engines", async ({ page, request }) => {
+  await openPage(page);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "");
+  expect(data["@graph"]).toEqual([
+    expect.objectContaining({
+      "@type": "WebSite",
+      "@id": "https://components.verticopolis.com/#site",
+      publisher: { "@id": "https://gumlark.com/#studio" },
+      about: { "@id": "https://verticopolis.com/#game" },
+    }),
+    expect.objectContaining({ "@type": "Organization", "@id": "https://gumlark.com/#studio" }),
+    expect.objectContaining({ "@type": "VideoGame", "@id": "https://verticopolis.com/#game" }),
+  ]);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://components.verticopolis.com/share-card.png",
+  );
+  expect((await request.get("/share-card.png")).headers()["content-type"]).toBe("image/png");
+  // The live site is the one to list; only a preview says noindex.
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain("Sitemap: https://components.verticopolis.com/sitemap-index.xml");
+});
+
+test("a pull request's preview asks search engines not to list it", () => {
+  expect(previewHead("/pr-preview/pr-7/")).toEqual([{ tag: "meta", attrs: { name: "robots", content: "noindex" } }]);
+  expect(previewHead("/")).toEqual([]);
 });

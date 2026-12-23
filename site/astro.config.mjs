@@ -10,17 +10,19 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import { SCHEME_BOOT, SITE_ORIGIN, sidebar } from "./site.mjs";
+import { DESCRIPTION, SHARE_HEAD, STRUCTURED_DATA, previewHead } from "./head.mjs";
+
+const base = process.env.GALLERY_BASE || "/";
 
 export default defineConfig({
   site: SITE_ORIGIN,
-  base: process.env.GALLERY_BASE || "/",
+  base,
   // The demos import ../lib and ../gallery, outside the site's own folder.
   vite: { server: { fs: { allow: [".."] } } },
   integrations: [
     starlight({
       title: "Verticopolis components",
-      description:
-        "Every reusable piece of @verticopolis/components: windows, buttons, wells, the menu bar, message boxes, the desk, icons, sounds, the tower's lobbies, stairs, elevators and rooms.",
+      description: DESCRIPTION,
       logo: { src: "../assets/app-icon/pwa-192x192.png", alt: "Verticopolis" },
       favicon: "/favicon.png",
       components: { Header: "./src/components/Header.astro", Footer: "./src/components/Footer.astro" },
@@ -29,10 +31,15 @@ export default defineConfig({
       // Starlight's CSS sits in its `starlight` layer; the package's sits in
       // `vc`, declared after it here so the game's look wins (README,
       // styles/starlight.css). The scheme script runs before paint, so a page
-      // opens in the scheme picked last.
+      // opens in the scheme picked last. Every page carries the structured
+      // data and the share picture, and a pull request's preview asks not to
+      // be listed (head.mjs).
       head: [
         { tag: "style", content: "@layer starlight, vc;" },
         { tag: "script", content: SCHEME_BOOT },
+        { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(STRUCTURED_DATA) },
+        ...SHARE_HEAD,
+        ...previewHead(base),
       ],
       customCss: [
         "../lib/styles/starlight.css",
