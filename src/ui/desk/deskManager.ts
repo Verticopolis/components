@@ -335,10 +335,15 @@ export class DeskManager<Id extends string = DeskWindowId> {
   private save(): void {
     const memory = this.opts.memory;
     if (!memory) return;
-    const out: Partial<Record<Id, DeskRect>> = {};
-    for (const [id, win] of this.wins) if (win.spec.isOpen() && !win.minimized) out[id] = win.rect();
-    const old = parseLayout(read(memory.store, memory.layoutKey), this.opts.order);
-    write(memory.store, memory.layoutKey, JSON.stringify({ ...old, ...out }));
+    const kept = parseLayout(read(memory.store, memory.layoutKey), this.opts.order);
+    for (const [id, win] of this.wins) {
+      if (!win.spec.isOpen() || win.minimized) continue;
+      // A window still at the desk's own place keeps none, so it takes the layout of the desk it opens on next.
+      const laid = this.laid.get(id);
+      if (laid && sameHome(win, laid)) delete kept[id];
+      else kept[id] = win.rect();
+    }
+    write(memory.store, memory.layoutKey, JSON.stringify(kept));
   }
 
   /** The topmost window still showing gets the focus. */
