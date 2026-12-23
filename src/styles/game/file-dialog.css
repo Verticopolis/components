@@ -246,7 +246,7 @@
   .fd-fields {
     display: grid;
     grid-template-columns: 6.5em minmax(0, 1fr) 6.5em;
-    gap: 6px 8px;
+    gap: 8px;
     align-items: center;
   }
   .fd-name,
@@ -421,7 +421,7 @@
       display: none;
     }
     .fd .btn {
-      min-height: 36px;
+      min-height: 44px;
     }
   }
 
@@ -465,7 +465,7 @@
   .pv-buttons {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 8px;
   }
   .pv-buttons .btn {
     min-width: 6.5em;
