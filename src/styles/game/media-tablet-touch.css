@@ -46,14 +46,16 @@
     }
   }
 
-  /* On touch devices dialog/card ACTION buttons grow to a comfortable target;
-   the compact desktop sizing stays for mouse pointers. Title-bar ✕ buttons
-   (.xs) are exempt — 36px squares inflate every navy bar (the production
-   "giant close button" bug); Esc/backdrop/hover-away still dismiss. */
+  /* On touch devices window buttons grow to the 44px target in
+   docs/ux-standard.md; the compact desktop sizing stays for mouse pointers.
+   Title-bar ✕ buttons (.xs) keep their look and get a tap halo below. The
+   editor card's row and the rung picker keep their 36px for now. */
   @media (pointer: coarse) {
     .modal-actions .btn,
-  .modal-box .btn:not(.xs),
-  #editor .ed-row .btn,
+    .modal-box .btn:not(.xs) {
+      min-height: 44px;
+    }
+    #editor .ed-row .btn,
   /* The rung picker's select is a tap target too (editor card and the batch
      dialog variant); the rename text input keeps its natural height. */
   #editor .ed-row select.field,
@@ -133,16 +135,20 @@
     .es-sim {
       margin-top: 4px;
     }
-    /* Title-bar ✕s keep their exact desktop look — stretching them reads
-     wrong in the bar — and instead grow an invisible tap halo, so the
-     effective target is ~34px without a pixel of visual change. */
+    /* Title-bar ✕s keep their exact desktop look (stretching them reads
+     wrong in the bar) and instead grow an invisible tap halo centered on
+     them, at least 44px each way, without a pixel of visual change. */
     .btn.xs {
       position: relative;
     }
     .btn.xs::after {
       content: "";
       position: absolute;
-      inset: -8px;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
     }
     /* The inspector card is dismissed by hover-away on a mouse; a coarse (touch)
      pointer has no reliable hover-off, so reveal its explicit ✕ on every touch

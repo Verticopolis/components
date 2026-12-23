@@ -63,8 +63,8 @@ buttons may not).
 - `.btn.xs`: title-bar sized, for the ✕ in window title bars and the coach's
   Skip button. It NEVER grows on touch. A 36px ✕ inflates every navy bar and a
   wider one stretches into a pill (both shipped bugs, since fixed). Instead,
-  coarse pointers get an invisible tap halo (`::after { inset: -8px }`) for a
-  ~34px effective target with zero visual change. A game builds each ✕ in one
+  coarse pointers get an invisible tap halo (a centered `::after` at least
+  44px each way) for a 44px target with zero visual change. A game builds each ✕ in one
   place and reuses it, so the markup stays the same everywhere.
 
 ### `.win`: a floating window
@@ -152,7 +152,8 @@ splash. It shares interaction grammar only: bevel press states and a visible
 
 ## 5. Touch & accessibility
 
-- `pointer: coarse` → dialog/editor buttons get `min-height: 36px`.
+- `pointer: coarse` → window buttons get `min-height: 44px`, 8px apart
+  (`docs/ux-standard.md`); the editor card's row stays at 36px for now.
 - Hover looks live inside `@media (hover: hover)`, so a tap on a touchscreen
   never leaves a row or link stuck in its hover color. Rules that only undo a
   hover look elsewhere (the current Help page link, a disabled menu item) stay
