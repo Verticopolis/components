@@ -367,8 +367,10 @@
     text-decoration-color: rgba(230, 220, 192, 0.5);
     text-underline-offset: 3px;
   }
-  .splash-credit a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .splash-credit a:hover {
+      text-decoration-color: currentColor;
+    }
   }
   .splash-version {
     position: absolute;

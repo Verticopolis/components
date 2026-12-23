@@ -26,8 +26,10 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  .splash-mute:hover {
-    background: rgba(13, 13, 16, 0.55);
+  @media (hover: hover) {
+    .splash-mute:hover {
+      background: rgba(13, 13, 16, 0.55);
+    }
   }
 
   /* The top row's tools, left of the mute: the Update button while a newer
@@ -76,9 +78,11 @@
   .splash-update .vc-icon {
     color: var(--splash-amber);
   }
-  .splash-install:hover,
-  .splash-update:hover {
-    background: rgba(13, 13, 16, 0.55);
+  @media (hover: hover) {
+    .splash-install:hover,
+    .splash-update:hover {
+      background: rgba(13, 13, 16, 0.55);
+    }
   }
   /* On a phone-wide screen Sponsor, Update, Install and the mute do not fit on
    one row, so while Update waits it takes Install's place (File > Install app
@@ -116,7 +120,9 @@
   .splash-sponsor .vc-icon {
     color: var(--splash-amber);
   }
-  .splash-sponsor:hover {
-    background: rgba(13, 13, 16, 0.55);
+  @media (hover: hover) {
+    .splash-sponsor:hover {
+      background: rgba(13, 13, 16, 0.55);
+    }
   }
 }

@@ -31,8 +31,10 @@
     text-decoration: none;
     white-space: nowrap;
   }
-  .vc-bar-title:hover {
-    color: var(--r-title-fg);
+  @media (hover: hover) {
+    .vc-bar-title:hover {
+      color: var(--r-title-fg);
+    }
   }
   .vc-bar-title img {
     flex: none;
@@ -75,8 +77,10 @@
     background: var(--r-face);
     box-shadow: var(--bevel-out);
   }
-  .vc-bar-game:hover {
-    color: var(--r-ink);
+  @media (hover: hover) {
+    .vc-bar-game:hover {
+      color: var(--r-ink);
+    }
   }
   .vc-bar-game:active {
     box-shadow: var(--bevel-in);
@@ -87,8 +91,10 @@
     padding: 0.25rem;
     color: var(--r-title-fg);
   }
-  .vc-bar-github:hover {
-    color: var(--r-light);
+  @media (hover: hover) {
+    .vc-bar-github:hover {
+      color: var(--r-light);
+    }
   }
 
   /* The theme switch, after a divider, as Starlight's header sets it. */
