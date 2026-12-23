@@ -85,6 +85,30 @@ describe("the title screen", () => {
     expect(go).not.toHaveBeenCalled();
   });
 
+  it("puts a one-word Privacy link on its own line under the small print, opening only the Privacy window", () => {
+    const privacy = vi.fn();
+    const go = vi.fn();
+    const root = draw({
+      actions: [{ id: "new", label: "New Tower", onPress: go }],
+      attribution: "Small print.",
+      onPrivacy: privacy,
+    });
+    const print = root.querySelector<HTMLElement>(".splash-attrib")!;
+    expect(print.textContent).toBe("Small print.Privacy");
+    expect(print.querySelector("br")).not.toBeNull();
+    const link = print.querySelector<HTMLButtonElement>('button[data-act="privacy"]')!;
+    expect([link.type, link.textContent]).toEqual(["button", "Privacy"]);
+    link.click();
+    expect(privacy).toHaveBeenCalledOnce();
+    expect(go).not.toHaveBeenCalled();
+  });
+
+  it("leaves the Privacy link out when the site gives no way to open the window", () => {
+    const root = draw({ actions: [], attribution: "Small print." });
+    expect(root.querySelector('.splash-attrib [data-act="privacy"]')).toBeNull();
+    expect(root.querySelector(".splash-attrib br")).toBeNull();
+  });
+
   it("draws the corners it is given, the mute as a toggle with a steady name", () => {
     const toggle = vi.fn();
     const install = vi.fn();

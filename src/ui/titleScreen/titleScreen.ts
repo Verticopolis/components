@@ -19,6 +19,7 @@
 import { html, nothing, svg, type TemplateResult } from "lit-html";
 import "../../styles/game/splash.css";
 import "../../styles/game/splash-corners.css";
+import { privacyLink } from "../../consent/privacy";
 import { iconTemplate, type IconName } from "../icons";
 import {
   SKYLINE_BUILDINGS,
@@ -129,6 +130,9 @@ export interface TitleScreenView {
   readonly news?: TitleNews;
   /** The small print along the bottom. */
   readonly attribution?: string;
+  /** Opens the site's Privacy window from a one-word Privacy link on its own
+   *  line under the small print (`consent/privacy`). */
+  readonly onPrivacy?: (e: Event) => void;
   /** The byline on the poster, under the tagline. */
   readonly credit?: TitleCredit;
   /** The version line in the bottom-right corner. */
@@ -198,6 +202,12 @@ function toolsRow(update: TitleUpdate | undefined, install: TitleInstall | undef
   return html`<div class="splash-tools">${update ? html`<button class="splash-update" data-splash="update" aria-label=${update.name} title=${update.title} @click=${() => update.onPress()}>${iconTemplate("update", { size: 14 })}${update.label}</button>` : nothing}${install ? html`<button class="splash-install" data-splash="install" aria-label=${install.name} title=${install.title} @click=${() => install.onPress()}>${iconTemplate("install", { size: 14 })}${install.label}</button>` : nothing}</div>`;
 }
 
+/** The small print, with the Privacy link on its own line under it. */
+function smallPrint(attribution: string | undefined, onPrivacy: ((e: Event) => void) | undefined): TemplateResult {
+  const link = onPrivacy ? privacyLink(onPrivacy) : nothing;
+  return html`<p class="splash-attrib">${attribution}${attribution && onPrivacy ? html`<br />` : nothing}${link}</p>`;
+}
+
 /** The whole title screen. The corners come last, so the reading and Tab
  *  order runs title, byline, premise, buttons, the news line, then the
  *  corners. */
@@ -211,7 +221,7 @@ export function titleScreenTemplate(v: TitleScreenView): TemplateResult {
     </div>
     <div class="splash-actions">${v.actions.map(actionButton)}</div>
     ${v.news ? newsLine(v.news) : nothing}
-    ${v.attribution ? html`<p class="splash-attrib">${v.attribution}</p>` : nothing}
+    ${v.attribution || v.onPrivacy ? smallPrint(v.attribution, v.onPrivacy) : nothing}
     ${v.version ? versionLine(v.version, v.versionLink) : nothing}
     ${v.badge ? html`<p class="splash-founder">${v.badge}</p>` : nothing}
     ${update || install ? toolsRow(update, install) : nothing}
