@@ -57,7 +57,7 @@ export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer
   >
     <div class="win-title">
       <span id=${titleId}>${p.title}</span
-      ><button type="button" class="btn xs" aria-label="Close" @click=${() => answer("close")}>✕</button>
+      ><button type="button" class="btn xs tap-reach" aria-label="Close" @click=${() => answer("close")}>✕</button>
     </div>
     <div style="padding:10px 12px 8px">
       <p style="margin:0 0 8px"><b>${p.question}</b></p>

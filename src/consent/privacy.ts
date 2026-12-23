@@ -18,7 +18,7 @@ import { html, nothing, type TemplateResult } from "lit-html";
 import { renderDetached, type Detached } from "../ui/detached";
 import { consentAnswer, setConsentAnswer, type ConsentAnswer } from "./answer";
 import { countAgain, countingState, stopCounting, type CountingState } from "./counting";
-import { liveCookiePage, type CookiePage } from "./cookies";
+import { forgetRecordingCookies, liveCookiePage, type CookiePage } from "./cookies";
 
 /** The window's element id unless the caller names one. */
 export const PRIVACY_WINDOW_ID = "privacy-window";
@@ -62,8 +62,8 @@ export interface PrivacyActs {
   readonly again: () => void;
 }
 
-/** Answers and the ✕ are 44px tall on a touch screen; the link-like buttons
- *  get the same height there, so each is as easy to tap. */
+/** Answers and the link-like buttons are 44px tall on a touch screen, and the
+ *  ✕ takes a 44px tap through its `tap-reach` halo, so each is as easy to tap. */
 function touch(): boolean {
   return globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
 }
@@ -117,7 +117,7 @@ export function privacyWindowTemplate(view: PrivacyView, acts: PrivacyActs, open
   >
     <div class="win-title">
       <span id=${titleId}>${asking ? PRIVACY_TEXT.askTitle : PRIVACY_TEXT.notCountedTitle}</span
-      ><button type="button" class="btn xs" aria-label="Close" data-act="close" @click=${acts.close}>✕</button>
+      ><button type="button" class="btn xs tap-reach" aria-label="Close" data-act="close" @click=${acts.close}>✕</button>
     </div>
     <div style="padding:10px 12px 8px">
       ${
@@ -229,6 +229,8 @@ export function showPrivacyWindow(opts: PrivacyWindowOptions = {}, doc: Document
       draw();
       dialog.querySelector<HTMLElement>('[data-act="again"]')?.focus();
       opts.onStop?.();
+      // A recorder stopped in onStop may have written its ID once more.
+      forgetRecordingCookies(page);
     },
     again: () => {
       countAgain(page);

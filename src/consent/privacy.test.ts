@@ -83,7 +83,7 @@ describe("the Privacy window, asking", () => {
     expect(onAnswer).toHaveBeenCalledWith(answer);
   });
 
-  it("makes both answers the same size, and 44px tall with the links on a touch screen", () => {
+  it("makes both answers the same size, and 44px to tap with the links and the ✕ on a touch screen", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
     open();
     for (const name of ["yes", "no"]) {
@@ -91,6 +91,8 @@ describe("the Privacy window, asking", () => {
       expect(act(name)!.style.minHeight).toBe("44px");
     }
     expect(act("stop")!.style.minHeight).toBe("44px");
+    // The ✕ keeps its small look; window.css gives .tap-reach a 44px halo on a touch screen.
+    expect(act("close")!.classList.contains("tap-reach")).toBe(true);
   });
 });
 
@@ -143,6 +145,13 @@ describe("Don't count me and Count me again", () => {
     expect(act("yes")).toBeNull();
     expect(act("stop")).toBeNull();
     expect(document.activeElement).toBe(act("again"));
+  });
+
+  it("removes a recording ID the site's recorder writes again while it stops", () => {
+    const page = jar({});
+    open({ page, onStop: () => (page.cookie = "ph_phc_abc_posthog=late; Path=/") });
+    act("stop")!.click();
+    expect(page.cookies.has("ph_phc_abc_posthog")).toBe(false);
   });
 
   it("opens on the stopped state on a later visit, and Count me again starts a fresh page", () => {
