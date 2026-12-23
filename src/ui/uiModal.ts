@@ -37,6 +37,18 @@ export interface ModalShellDeps {
   gameStopped(): boolean;
   /** Say `text` where no dialog is open. */
   toast(text: string, kind: NoticeKind): void;
+  /** The clock the tap guard reads, in ms; `performance.now` unless given. */
+  now?(): number;
+}
+
+/** How long, after a window opens, a tap on it is taken for the tap that
+ *  opened it and dropped: longer than a double tap, short enough that no
+ *  player reaches a button sooner on purpose (`docs/ux-standard.md`, Touch). */
+export const TAP_GUARD_MS = 400;
+
+function isTap(e: Event): boolean {
+  const kind = (e as Partial<PointerEvent>).pointerType;
+  return kind === "touch" || kind === "pen";
 }
 
 /** A notice line; `serial` makes each new ask a new element, so a screen
@@ -89,9 +101,23 @@ export class ModalShell {
     };
     dialog.addEventListener("input", touch);
     dialog.addEventListener("change", touch);
+    // A finger still on the glass from the tap that opened the window never
+    // presses the button that appears under it. Mouse and keyboard pass.
+    dialog.addEventListener(
+      "click",
+      (e) => {
+        if (isTap(e) && this.clock() - this.openedAt < TAP_GUARD_MS) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      { capture: true },
+    );
   }
 
   private touched = false;
+  private openedAt = Number.NEGATIVE_INFINITY;
+  private readonly clock = (): number => (this.deps.now ? this.deps.now() : performance.now());
 
   /** Open `view` in the dialog, replacing whatever it showed, and return its
    *  box. Every open draws fresh elements, so nothing a player typed into the
@@ -116,6 +142,7 @@ export class ModalShell {
     if (held) this.notice = { ...held, serial: ++this.serial };
     this.view = view;
     this.draw();
+    this.openedAt = this.clock();
     dialog.setAttribute("aria-labelledby", MODAL_TITLE_ID);
     if (!dialog.open && !this.deps.gameStopped()) dialog.showModal();
     this.closeShown = true;
