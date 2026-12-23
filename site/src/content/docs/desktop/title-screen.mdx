@@ -10,6 +10,8 @@ The title screen is the first thing a player sees: a dusk sky over an art-deco s
 
 - The game hands in everything the screen says and does: the premise line, the buttons top to bottom (each with an icon and a look, "primary" for the amber plate or "ghost" for the quiet one), the small print, the version and a badge.
 - The mute, install and sponsor corners are optional. The mute button keeps its name and carries its state in `aria-pressed`.
+- A game may add an Update button (`update`) while a newer version waits. It sits first in the top row, beside Install, in an amber outline, and pressing it asks the game to open its own update message. On a screen under 390 px wide it takes Install's place. On a touch screen the top row's buttons are 44 px tall and 8 px apart.
+- A game may make the version line a link (`versionLink`), to its release notes, opened in a new tab.
 - A game may add a news line between the buttons and the small print (`news`): a sentence with one link in it. The link is a button dressed as a link, because the game answers it on the page (it may open a window that says more). On the desk the window grows by one row to make room for it.
 - A game may add a byline under the tagline (`credit`), naming who made it, as a game box does: a plain link that opens in a new tab. It sits on the poster, so it takes no room from the buttons, and comes before the buttons in the Tab order.
 - The wordmark and tagline are drawn as fitted SVG text, so they fit any screen with no web font. The sky, sun and skyline are decoration and are hidden from screen readers.
@@ -30,3 +32,7 @@ With a news line under the buttons:
 With a byline under the tagline:
 
 <Demo name="title-screen-credit" />
+
+With an update waiting, and the version line linked to the release notes:
+
+<Demo name="title-screen-update" />

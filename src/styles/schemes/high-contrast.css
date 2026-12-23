@@ -140,6 +140,7 @@
   /* The phone title screen's corner chips, and the menu bar's logo badge. */
   html[data-scheme="high_contrast"] .splash-sponsor,
   html[data-scheme="high_contrast"] .splash-install,
+  html[data-scheme="high_contrast"] .splash-update,
   html[data-scheme="high_contrast"] .splash-mute {
     color: #ffffff;
     background: #000000;

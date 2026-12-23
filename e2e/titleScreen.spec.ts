@@ -181,3 +181,58 @@ test("the byline answers a press", async ({ page }) => {
     "A Sample Studio game pressed.",
   );
 });
+
+/** The title screen with an update waiting, its own cell at the end of the
+ *  page. */
+function updateFrame(page: Page) {
+  return page.locator('[data-demo="title-screen-update"] .g-title');
+}
+
+for (const scheme of SCHEMES) {
+  test(`the title screen with an update waiting, ${scheme.label} scheme`, async ({ page }) => {
+    await openPage(page, PAGE);
+    await pickScheme(page, scheme);
+    await expect(updateFrame(page).getByRole("button", { name: "Update the game" })).toBeVisible();
+    await expect(updateFrame(page)).toHaveScreenshot(`${scheme.slug}-title-screen-update.png`, {
+      animations: "disabled",
+    });
+  });
+}
+
+test("the Update button and the version link answer a press, and Update shows its focus ring", async ({ page }) => {
+  await openPage(page, PAGE);
+  const said = page.locator('[data-demo="title-screen-update"] .g-title-said');
+  const update = updateFrame(page).getByRole("button", { name: "Update the game" });
+  await update.click();
+  await expect(said).toHaveText("Update pressed.");
+  await updateFrame(page).getByRole("link", { name: "v0.0.0 (gallery)" }).click();
+  await expect(said).toHaveText("The version pressed.");
+  await keyboardFocus(page, update);
+  await expect(updateFrame(page)).toHaveScreenshot("title-screen-focus-update.png", { animations: "disabled" });
+});
+
+test("the title screen on the desk with an update waiting", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "the desk title screen is a computer's");
+  await openDeskTitle(page, SCHEMES[0], "?update");
+  await expect(page.getByRole("button", { name: "Update the game" })).toBeVisible();
+  await expect(page).toHaveScreenshot("desk-title-update.png", { animations: "disabled" });
+});
+
+test("the title screen on the pocket desk with an update waiting, upright, narrow and sideways", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "the pocket desk is a phone's");
+  await openDeskTitle(page, SCHEMES[0], "?update&phone&pocket");
+  await expect(page.locator("body")).toHaveClass(/desk-title-pocket/);
+  const update = page.getByRole("button", { name: "Update the game" });
+  await expect(update).toBeVisible();
+  expect((await update.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(page).toHaveScreenshot("desk-title-pocket-update.png", { animations: "disabled" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(update).toBeVisible();
+  await expect(page.getByRole("button", { name: "Install the game" })).toBeHidden();
+  await expect(page).toHaveScreenshot("desk-title-pocket-update-320.png", { animations: "disabled" });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(update).toBeVisible();
+  await expect(page).toHaveScreenshot("desk-title-pocket-update-sideways.png", { animations: "disabled" });
+});

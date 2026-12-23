@@ -203,6 +203,7 @@ export const DEMOS = {
   "title-screen-news": shows(() => titleScreenDemo(true)),
   settings: shows(settingsDialogDemo),
   "title-screen-credit": shows(() => titleScreenDemo(false, true)),
+  "title-screen-update": shows(() => titleScreenDemo(false, false, true)),
 } satisfies Record<string, Demo>;
 
 export type DemoName = keyof typeof DEMOS;

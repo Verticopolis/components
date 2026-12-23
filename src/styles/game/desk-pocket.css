@@ -235,6 +235,22 @@
       min-width: 0;
       padding: 0;
     }
+    /* After Later, Update is the player's way back to the new version, so it
+       takes its own line under the speed buttons with its word and a 44 px
+       touch target. The traffic meter beside the row keeps its height. */
+    .desk-pocket-body > #topbar #speed:has(> #btn-update:not([hidden])) {
+      flex-wrap: wrap;
+      row-gap: 3px;
+    }
+    .desk-pocket-body > #topbar #speed #btn-update:not([hidden]) {
+      flex: 1 0 100%;
+      height: 44px;
+      padding: 0 8px;
+      font-size: 13px;
+    }
+    .desk-pocket-body > #topbar:has(#btn-update:not([hidden])) .stat:has(> #traffic) {
+      align-self: start;
+    }
     .desk-pocket-body > #topbar #traffic-floor {
       display: none;
     }

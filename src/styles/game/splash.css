@@ -378,6 +378,12 @@
     font-size: 12px;
     color: rgba(255, 255, 255, 0.8);
   }
+  /* The version as a link to the release notes: the same words, underlined. */
+  .splash-version a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 
   /* The 2.0 "Ground floor" badge: a small gold "medal" pinned bottom-left (opposite
    the version), shown only to a player whose tower predates 2.0. Status, not a
@@ -437,6 +443,8 @@
   /* The global navy focus ring is invisible on the night-sky splash. */
   .splash-mute:focus-visible,
   .splash-install:focus-visible,
+  .splash-update:focus-visible,
+  .splash-version a:focus-visible,
   .splash-sponsor:focus-visible,
   .splash-news-link:focus-visible,
   .splash-credit a:focus-visible,

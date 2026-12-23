@@ -4,7 +4,7 @@
  * and its tagline, a premise line, a column of buttons, and the small print
  * in the corners. The caller hands in everything a game says or does here:
  * an optional byline, the premise, the buttons, an optional news line,
- * the small print, and the optional mute, install and sponsor corners. The caller renders the template into its own `#splash`
+ * the small print, and the optional mute, update, install and sponsor corners. The caller renders the template into its own `#splash`
  * container, which `styles/game/splash.css` and `splash-corners.css` style.
  *
  * The wordmark and tagline are SVG `<text>` with `textLength`, so they fit
@@ -61,6 +61,29 @@ export interface TitleInstall {
   onPress(): void;
 }
 
+/** The update button, first in the top row beside the install button: shown
+ *  while a newer version of the game waits. Pressing it asks the game to open
+ *  its own update message. */
+export interface TitleUpdate {
+  /** The words beside its glyph: "Update". */
+  readonly label: string;
+  /** Its accessible name: "Update Verticopolis". */
+  readonly name: string;
+  /** Its tooltip. */
+  readonly title: string;
+  onPress(): void;
+}
+
+/** The version line as a link, to the game's release notes. */
+export interface TitleVersionLink {
+  readonly href: string;
+  /** Its tooltip. */
+  readonly title?: string;
+  /** Hears a click or a keyboard Enter on it. The game may call
+   *  `preventDefault` and show the page its own way. */
+  readonly onOpen?: (e: MouseEvent) => void;
+}
+
 /** The sponsor link in the top-left corner, opened in a new tab. */
 export interface TitleSponsor {
   readonly href: string;
@@ -110,9 +133,12 @@ export interface TitleScreenView {
   readonly credit?: TitleCredit;
   /** The version line in the bottom-right corner. */
   readonly version?: string;
+  /** Makes the version line a link, opened in a new tab. */
+  readonly versionLink?: TitleVersionLink;
   /** A small gold badge in the bottom-left corner. */
   readonly badge?: string;
   readonly mute?: TitleMute;
+  readonly update?: TitleUpdate;
   readonly install?: TitleInstall;
   readonly sponsor?: TitleSponsor;
 }
@@ -161,11 +187,22 @@ function creditLine(c: TitleCredit): TemplateResult {
   return html`<p class="splash-credit"><a data-splash="credit" href=${c.href} target="_blank" rel="noopener noreferrer" title=${c.title ?? nothing} @click=${c.onOpen}>${c.label}</a></p>`;
 }
 
+/** The version line, a link when the game gives one. */
+function versionLine(text: string, link: TitleVersionLink | undefined): TemplateResult {
+  return html`<p class="splash-version">${link ? html`<a data-splash="version" href=${link.href} target="_blank" rel="noopener noreferrer" title=${link.title ?? nothing} @click=${link.onOpen}>${text}</a>` : text}</p>`;
+}
+
+/** The update and install buttons, side by side in the top row, left of the
+ *  mute. */
+function toolsRow(update: TitleUpdate | undefined, install: TitleInstall | undefined): TemplateResult {
+  return html`<div class="splash-tools">${update ? html`<button class="splash-update" data-splash="update" aria-label=${update.name} title=${update.title} @click=${() => update.onPress()}>${iconTemplate("update", { size: 14 })}${update.label}</button>` : nothing}${install ? html`<button class="splash-install" data-splash="install" aria-label=${install.name} title=${install.title} @click=${() => install.onPress()}>${iconTemplate("install", { size: 14 })}${install.label}</button>` : nothing}</div>`;
+}
+
 /** The whole title screen. The corners come last, so the reading and Tab
  *  order runs title, byline, premise, buttons, the news line, then the
  *  corners. */
 export function titleScreenTemplate(v: TitleScreenView): TemplateResult {
-  const { mute, install, sponsor } = v;
+  const { mute, update, install, sponsor } = v;
   return html`${titleSceneTemplate()}
     <div class="splash-brand">
       ${wordmarkTemplate()}
@@ -175,9 +212,9 @@ export function titleScreenTemplate(v: TitleScreenView): TemplateResult {
     <div class="splash-actions">${v.actions.map(actionButton)}</div>
     ${v.news ? newsLine(v.news) : nothing}
     ${v.attribution ? html`<p class="splash-attrib">${v.attribution}</p>` : nothing}
-    ${v.version ? html`<p class="splash-version">${v.version}</p>` : nothing}
+    ${v.version ? versionLine(v.version, v.versionLink) : nothing}
     ${v.badge ? html`<p class="splash-founder">${v.badge}</p>` : nothing}
+    ${update || install ? toolsRow(update, install) : nothing}
     ${mute ? html`<button class="splash-mute" data-splash="mute" aria-pressed=${mute.muted ? "true" : "false"} aria-label=${mute.label} @click=${mute.onToggle}>${iconTemplate(mute.muted ? "mute" : "sound", { size: 16 })}</button>` : nothing}
-    ${install ? html`<button class="splash-install" data-splash="install" aria-label=${install.name} title=${install.title} @click=${() => install.onPress()}>${iconTemplate("install", { size: 14 })}${install.label}</button>` : nothing}
     ${sponsor ? html`<a class="splash-sponsor" data-splash="sponsor" href=${sponsor.href} target="_blank" rel="noopener noreferrer" title=${sponsor.title} @click=${sponsor.onOpen} @auxclick=${(e: MouseEvent) => middleClick(e, sponsor)}>${iconTemplate("heart", { size: 14 })}${sponsor.label}</a>` : nothing}`;
 }
