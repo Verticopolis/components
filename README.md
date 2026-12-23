@@ -407,7 +407,7 @@ bundle to one copy of each.
 - `windows/titleScreen/titleScreen` is the game's title screen: the dusk
   sky, sun and skyline (`titleSceneTemplate`), the wordmark
   (`wordmarkTemplate`), and `titleScreenTemplate(view)` with the buttons, the
-  small print (with an optional Privacy link under it that opens the
+  small print (with an optional Privacy link at its end that opens the
   site's Privacy window) and the optional mute, install and sponsor corners
   the caller hands in. A page renders it into its own `#splash` container. It imports
   `styles/game/splash.css` and `styles/game/splash-corners.css`.

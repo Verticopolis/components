@@ -85,7 +85,7 @@ describe("the title screen", () => {
     expect(go).not.toHaveBeenCalled();
   });
 
-  it("puts a one-word Privacy link on its own line under the small print, opening only the Privacy window", () => {
+  it("ends the small print with a one-word Privacy link, opening only the Privacy window", () => {
     const privacy = vi.fn();
     const go = vi.fn();
     const root = draw({
@@ -94,8 +94,9 @@ describe("the title screen", () => {
       onPrivacy: privacy,
     });
     const print = root.querySelector<HTMLElement>(".splash-attrib")!;
-    expect(print.textContent).toBe("Small print.Privacy");
-    expect(print.querySelector("br")).not.toBeNull();
+    // On the small print's last line, after a space, so it adds no line where that line has room.
+    expect(print.textContent).toBe("Small print. Privacy");
+    expect(print.querySelector("br")).toBeNull();
     const link = print.querySelector<HTMLButtonElement>('button[data-act="privacy"]')!;
     expect([link.type, link.textContent]).toEqual(["button", "Privacy"]);
     link.click();
@@ -106,7 +107,7 @@ describe("the title screen", () => {
   it("leaves the Privacy link out when the site gives no way to open the window", () => {
     const root = draw({ actions: [], attribution: "Small print." });
     expect(root.querySelector('.splash-attrib [data-act="privacy"]')).toBeNull();
-    expect(root.querySelector(".splash-attrib br")).toBeNull();
+    expect(root.querySelector(".splash-attrib")!.textContent).toBe("Small print.");
   });
 
   it("draws the corners it is given, the mute as a toggle with a steady name", () => {

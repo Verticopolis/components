@@ -130,8 +130,8 @@ export interface TitleScreenView {
   readonly news?: TitleNews;
   /** The small print along the bottom. */
   readonly attribution?: string;
-  /** Opens the site's Privacy window from a one-word Privacy link on its own
-   *  line under the small print (`consent/privacy`). */
+  /** Opens the site's Privacy window from a one-word Privacy link at the end
+   *  of the small print (`consent/privacy`). */
   readonly onPrivacy?: (e: Event) => void;
   /** The byline on the poster, under the tagline. */
   readonly credit?: TitleCredit;
@@ -202,10 +202,10 @@ function toolsRow(update: TitleUpdate | undefined, install: TitleInstall | undef
   return html`<div class="splash-tools">${update ? html`<button class="splash-update" data-splash="update" aria-label=${update.name} title=${update.title} @click=${() => update.onPress()}>${iconTemplate("update", { size: 14 })}${update.label}</button>` : nothing}${install ? html`<button class="splash-install" data-splash="install" aria-label=${install.name} title=${install.title} @click=${() => install.onPress()}>${iconTemplate("install", { size: 14 })}${install.label}</button>` : nothing}</div>`;
 }
 
-/** The small print, with the Privacy link on its own line under it. */
+/** The small print, ending with the Privacy link. */
 function smallPrint(attribution: string | undefined, onPrivacy: ((e: Event) => void) | undefined): TemplateResult {
   const link = onPrivacy ? privacyLink(onPrivacy) : nothing;
-  return html`<p class="splash-attrib">${attribution}${attribution && onPrivacy ? html`<br />` : nothing}${link}</p>`;
+  return html`<p class="splash-attrib">${attribution}${attribution && onPrivacy ? " " : nothing}${link}</p>`;
 }
 
 /** The whole title screen. The corners come last, so the reading and Tab
