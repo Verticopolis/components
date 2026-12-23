@@ -551,10 +551,15 @@
     color: var(--r-ink);
     cursor: default;
   }
-  .desk-control-icon:hover span,
   .desk-control-icon:focus-visible span {
     background: var(--r-title);
     color: var(--r-title-fg);
+  }
+  @media (hover: hover) {
+    .desk-control-icon:hover span {
+      background: var(--r-title);
+      color: var(--r-title-fg);
+    }
   }
   .desk-control-icon:focus-visible {
     outline: 1px dotted var(--r-ink);

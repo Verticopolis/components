@@ -94,15 +94,24 @@
     cursor: default;
   }
   .fd-look-item.selected,
-  .fd-look-item:not([aria-disabled="true"]):hover,
   .fd-look-item:not([aria-disabled="true"]):focus-visible {
     background: var(--r-title);
     color: var(--r-title-fg);
   }
+  @media (hover: hover) {
+    .fd-look-item:not([aria-disabled="true"]):hover {
+      background: var(--r-title);
+      color: var(--r-title-fg);
+    }
+  }
   .fd-look-item.selected .fd-look-sub,
-  .fd-look-item:hover .fd-look-sub,
   .fd-look-item:focus-visible .fd-look-sub {
     color: inherit;
+  }
+  @media (hover: hover) {
+    .fd-look-item:hover .fd-look-sub {
+      color: inherit;
+    }
   }
   .fd-look-item.quiet {
     color: var(--muted);
@@ -472,9 +481,13 @@
     outline: none;
   }
   .fd-look-item.selected,
-  .fd-look-item:not([aria-disabled="true"]):hover,
   .fd-look-item:not([aria-disabled="true"]):focus-visible {
     outline: none;
+  }
+  @media (hover: hover) {
+    .fd-look-item:not([aria-disabled="true"]):hover {
+      outline: none;
+    }
   }
   .pv-row:focus-visible {
     outline: 1px dotted currentColor;

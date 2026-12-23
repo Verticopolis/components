@@ -302,9 +302,11 @@
       inset -2px -2px 0 rgba(0, 0, 0, 0.2),
       3px 3px 0 rgba(0, 0, 0, 0.4);
   }
-  .ts-btn:hover {
-    color: var(--splash-plate-ink);
-    filter: brightness(1.05);
+  @media (hover: hover) {
+    .ts-btn:hover {
+      color: var(--splash-plate-ink);
+      filter: brightness(1.05);
+    }
   }
   .ts-btn:active {
     box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.3);

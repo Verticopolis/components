@@ -153,6 +153,10 @@ splash. It shares interaction grammar only: bevel press states and a visible
 ## 5. Touch & accessibility
 
 - `pointer: coarse` → dialog/editor buttons get `min-height: 36px`.
+- Hover looks live inside `@media (hover: hover)`, so a tap on a touchscreen
+  never leaves a row or link stuck in its hover color. Rules that only undo a
+  hover look elsewhere (the current Help page link, a disabled menu item) stay
+  outside it.
 - Focus is always visible: navy `:focus-visible` ring globally, amber on the
   splash (navy vanishes on the night sky).
 - Reduced motion (OS preference or the in-game toggle) disables all decorative

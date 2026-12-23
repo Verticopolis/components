@@ -85,10 +85,15 @@
   .mb-item[hidden] {
     display: none;
   }
-  .mb-item:hover,
   .mb-item:focus-visible {
     background: var(--r-title);
     color: var(--r-title-fg);
+  }
+  @media (hover: hover) {
+    .mb-item:hover {
+      background: var(--r-title);
+      color: var(--r-title-fg);
+    }
   }
   .mb-item[aria-disabled="true"] {
     color: var(--r-shadow);

@@ -69,8 +69,10 @@
     font-size: 12px;
     color: var(--r-ink);
   }
-  .pal-item:hover {
-    background: #d8d8d8; /* list rows may hover; buttons may not */
+  @media (hover: hover) {
+    .pal-item:hover {
+      background: #d8d8d8; /* list rows may hover; buttons may not */
+    }
   }
   .pal-item.active {
     background: var(--r-title);

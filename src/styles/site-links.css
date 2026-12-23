@@ -27,8 +27,10 @@
   .vc-site-links a {
     color: var(--sl-color-gray-3, inherit);
   }
-  .vc-site-links a:hover {
-    color: var(--sl-color-white, inherit);
+  @media (hover: hover) {
+    .vc-site-links a:hover {
+      color: var(--sl-color-white, inherit);
+    }
   }
   .vc-site-links a[aria-current] {
     color: var(--sl-color-white, inherit);
