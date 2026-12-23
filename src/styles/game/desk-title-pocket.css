@@ -105,7 +105,7 @@
   }
   /* How to Play is the quiet link under the buttons, as on the full-size
      title screen, and keeps a 44 px tap height. */
-  body.desk-title-pocket #splash .splash-btn.ghost {
+  body.desk-title-pocket #splash .splash-btn.ghost[data-splash="help"] {
     width: auto;
     padding: 0 12px;
     color: var(--r-title);
@@ -177,10 +177,10 @@
     /* Plates go two by two; with a save, Continue takes the first row alone,
        and the How to Play link takes the last, centered. */
     body.desk-title-pocket #splash .splash-btn.primary:first-child,
-    body.desk-title-pocket #splash .splash-btn.ghost {
+    body.desk-title-pocket #splash .splash-btn.ghost[data-splash="help"] {
       grid-column: 1 / -1;
     }
-    body.desk-title-pocket #splash .splash-btn.ghost {
+    body.desk-title-pocket #splash .splash-btn.ghost[data-splash="help"] {
       width: auto;
       justify-self: center;
     }
