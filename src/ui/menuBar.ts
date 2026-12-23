@@ -337,7 +337,8 @@ export class MenuBar implements MenuBarHandlers {
       next.focus();
       if (this.openTitle) this.open(next, false);
     } else if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-      this.open(title, true, "keys");
+      // A held Space can return focus here after picking a link.
+      if (e.key !== " " || !e.repeat) this.open(title, true, "keys");
     } else if (e.key === "Escape" && this.openTitle) {
       this.close(true, "escape");
       title.focus();
@@ -388,6 +389,11 @@ export class MenuBar implements MenuBarHandlers {
         this.open(next, true);
         break;
       }
+      case " ":
+        // Links do not have a button's native Space activation.
+        if (at < 0 || !active?.matches("a.mb-item") || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+        if (!e.repeat) active.click();
+        break;
       case "Escape":
         this.close(true, "escape");
         title.focus();
