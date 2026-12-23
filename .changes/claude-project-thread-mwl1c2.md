@@ -13,5 +13,10 @@ package: minor
   Install and the mute) is 44 px tall with 8 px between the buttons.
 - The desk title screen's version line is darker, at 4.5:1 or better against
   the gray bar.
-- On a phone the Information bar's Update chip keeps its word and is 44 px
-  tall; on the pocket desk it takes its own line under the speed buttons.
+- `ui/desk/deskTaskbar` takes an optional `update` handler and a
+  `setUpdate(waiting)` method: an Update button in the tray, before the
+  monitor, while a newer version waits. It shows on the pocket desk only,
+  where it replaces the Information bar's Update chip; under 390 px wide the
+  clock steps aside for it. `TrayIcon` gains `"update"`.
+- Away from the desk, on a phone, the Information bar's Update chip keeps its
+  word and is 44 px tall.

@@ -72,3 +72,31 @@ test("a category tab shows its tools, and a press picks one", async ({ page }) =
   await stairs.click();
   await expect(stairs).toHaveClass(/active/);
 });
+
+test.describe("a newer version waiting on the pocket desk", () => {
+  test.skip(({ isMobile }) => !isMobile, "the phone project shows the pocket desk on a touch screen");
+
+  for (const [name, width, height] of [
+    ["pocket-desk-update.png", 390, 844],
+    ["pocket-desk-update-320.png", 320, 568],
+    ["pocket-desk-update-sideways.png", 844, 390],
+  ] as const) {
+    test(`Update waits in the tray beside the clock, ${width} px wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${FRAME}?update`);
+      await expect(page.locator("#stat-pop")).toHaveText("2,418");
+      const update = page.locator(".desk-tray-update");
+      await expect(update).toBeVisible();
+      await expect(update).toHaveText("Update");
+      // The Information bar keeps its one row of speed buttons.
+      await expect(page.locator("#btn-update")).toBeHidden();
+      // The tower's task keeps its whole name.
+      const task = page.locator(".desk-task", { hasText: "Sample Tower" });
+      expect(await task.locator("span").evaluate((s) => s.scrollWidth <= s.clientWidth)).toBe(true);
+      // On the narrowest phone the clock steps aside for Update.
+      await expect(page.locator(".desk-tray-clock")).toBeVisible({ visible: width >= 390 });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(name);
+    });
+  }
+});

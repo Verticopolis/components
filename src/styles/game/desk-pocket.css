@@ -131,6 +131,24 @@
   body.desk-pocket #desk-win-tower > .win-title > .desk-btn-close {
     margin-left: auto;
   }
+  /* After Later, Update waits in the tray beside the clock (owner,
+     2026-12-23), with its word and a 44 px touch target, so the Information
+     bar keeps its one row of speed buttons. On the narrowest phones the clock steps aside for it
+     so the tower's task keeps its name. */
+  body.desk-pocket .desk-tray-update {
+    display: inline-flex;
+  }
+  .desk-pocket-body > #topbar #btn-update {
+    display: none;
+  }
+  body.desk-pocket .desk-tray:has(.desk-tray-update) {
+    padding-left: 3px;
+  }
+  @media (max-width: 389px) {
+    body.desk-pocket .desk-tray:has(.desk-tray-update) .desk-tray-clock {
+      display: none;
+    }
+  }
   /* Phones show the Verticopolis logo alone on the Start button (its word
      stays its accessible name) and a word alone on each task. */
   body.desk-pocket .desk-start {
@@ -234,22 +252,6 @@
       min-height: 0;
       min-width: 0;
       padding: 0;
-    }
-    /* After Later, Update is the player's way back to the new version, so it
-       takes its own line under the speed buttons with its word and a 44 px
-       touch target. The traffic meter beside the row keeps its height. */
-    .desk-pocket-body > #topbar #speed:has(> #btn-update:not([hidden])) {
-      flex-wrap: wrap;
-      row-gap: 3px;
-    }
-    .desk-pocket-body > #topbar #speed #btn-update:not([hidden]) {
-      flex: 1 0 100%;
-      height: 44px;
-      padding: 0 8px;
-      font-size: 13px;
-    }
-    .desk-pocket-body > #topbar:has(#btn-update:not([hidden])) .stat:has(> #traffic) {
-      align-self: start;
     }
     .desk-pocket-body > #topbar #traffic-floor {
       display: none;
