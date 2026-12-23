@@ -27,6 +27,11 @@
   .vc-site-links a {
     color: var(--sl-color-gray-3, inherit);
   }
+  /* A page with a title screen (Starlight's hero) is dark below the skyline
+     in every scheme, so its links take the title screen's premise color. */
+  [data-has-hero] .vc-site-links a {
+    color: var(--splash-premise, inherit);
+  }
   @media (hover: hover) {
     .vc-site-links a:hover {
       color: var(--sl-color-white, inherit);
