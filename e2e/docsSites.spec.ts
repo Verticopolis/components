@@ -74,3 +74,27 @@ test("a pull request's preview asks search engines not to list it", () => {
   expect(previewHead("/pr-preview/pr-7/")).toEqual([{ tag: "meta", attrs: { name: "robots", content: "noindex" } }]);
   expect(previewHead("/")).toEqual([]);
 });
+
+test("on a page with a title screen the site links take its light premise color", async ({ page }) => {
+  await openPage(page);
+  const help = page.getByRole("navigation", { name: "Verticopolis sites" }).getByRole("link", { name: "Help" });
+  const before = await help.evaluate((a) => getComputedStyle(a).color);
+  // Starlight marks a page with a hero (the title screen) this way.
+  await page.evaluate(() => document.documentElement.setAttribute("data-has-hero", ""));
+  const premise = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--splash-premise").trim(),
+  );
+  const after = await help.evaluate((a) => getComputedStyle(a).color);
+  expect(premise).not.toBe("");
+  expect(after).not.toBe(before);
+  expect(after).toBe(
+    await page.evaluate((c) => {
+      const probe = document.createElement("span");
+      probe.style.color = c;
+      document.body.append(probe);
+      const rgb = getComputedStyle(probe).color;
+      probe.remove();
+      return rgb;
+    }, premise),
+  );
+});
