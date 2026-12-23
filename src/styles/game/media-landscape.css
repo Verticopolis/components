@@ -41,6 +41,7 @@
     }
     .stat .label {
       font-size: 8px;
+      line-height: 1.1;
       letter-spacing: 0.5px;
     }
     .stat .value {
