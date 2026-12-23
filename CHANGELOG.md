@@ -21,6 +21,72 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 3.14.0 (2026-12-23)
+
+- **minor**: Title screen: `TitleScreenView` takes an optional `credit` (`TitleCredit`: `label`, `href`, `title`, `onOpen`), a byline on the poster under the tagline that names who made the game, as a game box does. It is a plain link that opens in a new tab, and comes before the buttons in the Tab order. On the desk it is a little smaller, and the premise under it moves up so it still clears the rooftops.
+- **minor**: `ui/titleScreen/titleScreen` takes an optional `update` (`TitleUpdate`): an
+  Update button in an amber outline, first in the top row beside Install,
+  for a game to show while a newer version waits. The update and install
+  buttons now sit together in a `.splash-tools` row left of the mute. Under
+  520 px wide, Update takes Install's place.
+- **minor**: `ui/titleScreen/titleScreen` takes an optional `versionLink`
+  (`TitleVersionLink`) that makes the version line a link, opened in a new
+  tab, for a game's release notes.
+- **minor**: On a touch screen the pocket desk title screen's top row (Sponsor, Update,
+  Install and the mute) is 44 px tall with 8 px between the buttons.
+- **minor**: The desk title screen's version line is darker, at 4.5:1 or better against
+  the gray bar.
+- **minor**: `ui/desk/deskTaskbar` takes an optional `update` handler and a
+  `setUpdate(waiting)` method: an Update button in the tray, before the
+  monitor, while a newer version waits. It shows on the pocket desk only,
+  where it replaces the Information bar's Update chip; under 390 px wide the
+  clock steps aside for it. `TrayIcon` gains `"update"`.
+- **minor**: Away from the desk, on a phone, the Information bar's Update chip keeps its
+  word and is 44 px tall.
+- **minor**: Desk windows: a desk that changes size (leaving or entering full screen) lays each window still at the desk's own place out afresh for the new size, so the windows share a smaller desk as on a fresh one and come back to the larger layout, sizes included. A window the player moved or sized keeps its title bar where it was: a shorter desk shortens it from its foot, and growing back gives its size back.
+- **minor**: `DeskManager.refit()` runs that fit on demand, for a page whose layout depends on a window's measured size (a strip that wraps), and `DeskWindow.home()` gives the place a window belongs at: its mover's spot and the size it was last given.
+- **minor**: `consent/answer`, `consent/prompt` and `consent/counts`: the analytics question every Verticopolis site asks. One `yes` or `no` answer in a `vc-consent` cookie shared across verticopolis.com (Global Privacy Control reads as `no`), the small bottom-right window that asks it, and a cookieless counts sender to `e.gumlark.com` that stamps the site and environment, sends only from production unless told otherwise, and asks PostHog for no person profile and no location lookup.
+- **minor**: `astro/SiteLinks.astro` is the row of links at the foot of every
+  Verticopolis site (Play, Help, Docs, Components, Gumlark), for a Starlight
+  site's `Footer` override. `styles/site-links.css` styles it, and
+  `styles/starlight.css` now includes it.
+- **patch**: `package.json` names the repository at its new address,
+  gumlark/verticopolis-components.
+- **patch**: A click outside a window no longer closes it once the player has typed or
+  changed something there, so the typed text isn't thrown away; the ✕, Esc
+  and the way out still close it.
+- **patch**: A tap that lands on a window within 400 ms of it opening is dropped, so
+  the tap that opened a window never presses the button that appears under
+  the finger. Mouse clicks and keys are not held back.
+- **patch**: Hover colors (menu items, the file window's Look in list, palette rows,
+  title-bar links, splash corners, the title screen's buttons and the site
+  links, in every scheme) apply only on devices that can hover, so a tap on a
+  touchscreen no longer leaves one stuck in its hover color.
+- **patch**: On the pocket desk's title window, How to Play is a centered link under
+  the buttons, as on the full-size title screen, so on a short phone it no
+  longer sits alone on a second row beside an empty gap. With a save,
+  Continue takes the first row on its own.
+- **patch**: On a touchscreen, window buttons are 44px tall (up from 36px), the file
+  window and Previous Versions space their buttons 8px apart, and the small
+  title-bar ✕ keeps its look with a 44px tap area (up from about 34px).
+- **patch**: The file window's Delete question says Cancel and Delete, and its plain
+  Replace question says Cancel and Replace, instead of No and Yes, so each
+  button says what it does.
+- **patch**: Every two-button window puts the way out first and the go-ahead last, in
+  the page's order: Appearance, the screen saver, the elevator schedule,
+  group pricing (`batchPricing`), Previous Versions, the new scenario
+  window, and the file window (Cancel beside the name, Open or Save under
+  it) and its Replace and Delete questions. Where focus starts is unchanged.
+  `docs/ux-standard.md` holds the rule and the rest of the window standard.
+- **patch**: A message box or alert card that names no button to start on starts on
+  its bold (primary) button, wherever it sits in the row.
+- **patch**: The file window's Replace question offers "Keep Both" in place of
+  "Save as "Name (2)"", with the new name in the message, and its buttons
+  stay on one line, so a long name no longer makes them three lines tall.
+- **patch**: Problem lines: the lobby-distance line now counts floors ("Too many floors from any lobby", "Many floors from the nearest lobby"), so it no longer reads as the room being out of reach next to an access line that says it can be reached.
+- **patch**: Inspect card: a card the player closed with ✕ now stays closed when the pointer crosses another facility and comes back. A click or tap on it, a new tower, or closing another card lets it show again.
+- **patch**: Tower: when the host lets the armed tool take a shaft's handle (`handleBeatsTool`), a press anywhere on the floor just past the shaft's end, as wide as the shaft, takes the handle, as a press on the box or pit art already did. A near miss above the small box no longer starts a new shaft. `ShaftHandle` gains `reach`, and `handleAt` takes an optional `"reach"` area. A plain click (no armed tool) still takes only the art's hit box, so the room on that floor stays easy to select.
+
 ## 3.13.2 (2026-12-22)
 
 - **patch**: Dragging an elevator's box or pit moves that end as many floors as the pointer moves; it no longer reaches one floor past where the pointer is let go.
