@@ -30,7 +30,7 @@ export const PRIVACY_TEXT = {
   recorded: (place: string) =>
     `If you say OK, we record your taps, clicks and scrolling ${place}, to see what works. Names and what you type stay hidden. We also use cookies to know when you come back. You can change your answer here at any time. Under 16? Please choose No thanks.`,
   counted:
-    "Either way, we count visits, clicks and errors with PostHog, and note your country, main language, browser, system and kind of device. We work out the country from your IP address, then throw the address away.",
+    "Either way, we count visits, clicks and errors with PostHog, and note your country, main language, browser, system and kind of device. We work out the country from your IP address, and don\u2019t keep the address with our counts.",
   saidYes: "You said OK to recording.",
   saidNo: "You said No thanks, so we don\u2019t record you.",
   policy: "Full privacy policy",

@@ -44,6 +44,10 @@ describe("the Privacy window, asking", () => {
     expect(title()).toBe(PRIVACY_TEXT.askTitle);
     expect(text()).toContain(PRIVACY_TEXT.recorded("in the game"));
     expect(text()).toContain(PRIVACY_TEXT.counted);
+    expect(text()).toContain(
+      "We work out the country from your IP address, and don\u2019t keep the address with our counts.",
+    );
+    expect(text()).not.toContain("throw the address away");
     const policy = win()!.querySelector("a")!;
     expect(policy.getAttribute("href")).toBe("https://gumlark.com/privacy");
     expect(policy.getAttribute("target")).toBe("_blank");
