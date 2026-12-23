@@ -83,21 +83,31 @@ export class ModalShell {
   ) {
     // Tab stays inside the window (`tabWrap.ts`).
     dialog.addEventListener("keydown", (e) => wrapTab(dialog, e));
+    // Anything typed or changed keeps a click outside from throwing it away.
+    const touch = (): void => {
+      this.touched = true;
+    };
+    dialog.addEventListener("input", touch);
+    dialog.addEventListener("change", touch);
   }
+
+  private touched = false;
 
   /** Open `view` in the dialog, replacing whatever it showed, and return its
    *  box. Every open draws fresh elements, so nothing a player typed into the
    *  last dialog carries over. The ✕ is drawn after `showModal`, so the focus
    *  lands on the dialog's own first control rather than on the ✕. The ✕
    *  goes through the dialog's cancel path (as Esc does), so a caller that
-   *  sets its own `oncancel` after opening still hears it. A backdrop click
-   *  and Esc close the dialog. */
+   *  sets its own `oncancel` after opening still hears it. Esc closes the
+   *  dialog, and so does a backdrop click until the player types or changes
+   *  something in it (`docs/ux-standard.md`, Closing). */
   open(view: ModalView, opts: ModalOpts = {}): HTMLElement {
     const dialog = this.dialog;
     const displacing = dialog.open;
     this.view = null;
     this.notice = null;
     this.closeShown = false;
+    this.touched = false;
     render(nothing, dialog);
     // After the clear, before the draw: a notice raised by a displaced
     // dialog's goodbye lands in this one.
@@ -111,7 +121,7 @@ export class ModalShell {
     this.closeShown = true;
     this.draw();
     dialog.onclick = (e) => {
-      if (e.target === dialog) this.close();
+      if (e.target === dialog && !this.touched) this.close();
     };
     dialog.oncancel = () => this.close();
     return dialog.querySelector<HTMLElement>(":scope > .modal-box")!;
