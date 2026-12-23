@@ -596,7 +596,13 @@ GitHub Pages from `main`
 gallery gets a preview at `pr-preview/pr-<number>/` under the same site,
 linked in a comment on the pull request; the preview goes away with the next
 deploy after the pull request closes. `GALLERY_BASE` sets the folder a build
-is served from.
+is served from, and a build under any other folder than `/` marks every page
+`noindex`, so search engines list the live site and never a preview. Every
+page also carries structured data that names the site, the studio
+(`https://gumlark.com/#studio`) and the game (`https://verticopolis.com/#game`),
+the ids the game's page and the other Verticopolis sites use, and the site
+serves a `robots.txt` that points at its site map (`site/head.mjs`,
+`site/public/robots.txt`).
 
 ## Screenshot tests
 
