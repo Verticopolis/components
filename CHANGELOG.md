@@ -21,6 +21,11 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 4.1.0 (2026-12-23)
+
+- **minor**: `ui/titleScreen`: `onPrivacy` ends the small print with a one-word Privacy link, which opens the site's Privacy window (`consent/privacy`).
+- **patch**: `consent/privacy`: the Privacy window says the IP address is not kept with the counts, in place of saying it is thrown away.
+
 ## 4.0.0 (2026-12-23)
 
 - **major**: `consent/privacy`: the studio's Privacy window, opened from a site's Privacy link or `#privacy`. It shows what is recorded and counted, changes the recording answer, and has Don't count me and Count me again. A browser that sends Global Privacy Control or Do Not Track sees why it isn't counted. `privacyLink` draws the one-word link a site's text holds.
