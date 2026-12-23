@@ -1,12 +1,14 @@
 /**
- * The analytics question, as the game asks it (owner's pick, 2026-12-22): a
- * small Win95 window at the bottom right that leaves the page usable. OK and
- * No thanks answer it; its ✕ counts as No thanks. The words are the caller's,
- * so the game can name its own menu and a site its own pages.
+ * The recording question, as every Verticopolis site asks it once (owner's
+ * pick, 2026-12-22): a small Win95 window at the bottom right that leaves the
+ * page usable. OK and No thanks answer it; its ✕ counts as No thanks. The
+ * words are the caller's, so the game can say where its Privacy link is; a
+ * paragraph can hold that link as `privacyLink` (`privacy.ts`), which opens
+ * the Privacy window.
  *
  * Cost: nothing runs until the window shows; it is drawn once.
  */
-import { html, render, type TemplateResult } from "lit-html";
+import { html, nothing, render, type TemplateResult } from "lit-html";
 
 /** How the visitor answered: `yes`, `no`, or `close` (the ✕, read as no). */
 export type PromptAnswer = "yes" | "no" | "close";
@@ -23,8 +25,9 @@ export interface ConsentPrompt {
   /** The question, drawn bold above the text. */
   readonly question: string;
   readonly paragraphs: readonly PromptParagraph[];
-  /** The privacy page; it opens in a new tab. */
-  readonly privacyHref: string;
+  /** A privacy page, linked in the button row and opened in a new tab. Leave
+   *  it out when the text links the Privacy window instead. */
+  readonly privacyHref?: string;
   /** Runs once, after the window is gone. */
   readonly onAnswer: (answer: PromptAnswer) => void;
   /** How far up from the bottom edge the window sits, in pixels. */
@@ -60,9 +63,13 @@ export function consentPromptTemplate(p: ConsentPrompt, answer: (a: PromptAnswer
       <p style="margin:0 0 8px"><b>${p.question}</b></p>
       ${p.paragraphs.map((text) => html`<p style="margin:0 0 8px">${text}</p>`)}
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end">
-        <a style="margin-right:auto" href=${p.privacyHref} target="_blank" rel="noopener noreferrer"
-          >Privacy<span class="visually-hidden"> (opens in a new tab)</span></a
-        >
+        ${
+          p.privacyHref === undefined
+            ? nothing
+            : html`<a style="margin-right:auto" href=${p.privacyHref} target="_blank" rel="noopener noreferrer"
+              >Privacy<span class="visually-hidden"> (opens in a new tab)</span></a
+            >`
+        }
         <button type="button" class="btn" style=${size} data-act="no" @click=${() => answer("no")}>No thanks</button>
         <button type="button" class="btn" style=${size} data-act="yes" @click=${() => answer("yes")}>OK</button>
       </div>

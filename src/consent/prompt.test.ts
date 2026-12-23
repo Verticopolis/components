@@ -42,6 +42,13 @@ describe("showConsentPrompt", () => {
     }
   });
 
+  it("draws no row link when the text links the Privacy window instead", () => {
+    const { privacyHref: _left, ...rest } = prompt();
+    showConsentPrompt(rest, document);
+    expect(box()!.querySelector("a")).toBeNull();
+    expect([...box()!.querySelectorAll("[data-act]")].map((b) => b.getAttribute("data-act"))).toEqual(["no", "yes"]);
+  });
+
   it("makes both answers 44px tall on a touch screen", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
     try {

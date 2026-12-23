@@ -32,7 +32,7 @@ flowchart TD
         Render["render/<br/>geometry, sprites, overview map, atlas"]
         Pres["presentation/<br/>what each kind of room shows"]
         Windows["windows/* (src/ui/)<br/>menu bar, windows, message boxes, the desk,<br/>title screen, bars, Tools, Map, dialogs<br/>(stable)"]
-        Consent["consent/*<br/>one shared answer, the question window,<br/>cookieless counts (stable)"]
+        Consent["consent/*<br/>shared answer and Don't count me,<br/>the question and Privacy windows,<br/>cookieless counts (stable)"]
         Styles["styles.css · styles/*<br/>(stable)"]
         Astro["astro/<br/>docs title bar and title screen"]
         Audio["audio/<br/>Tone.js music and ambience"]
@@ -56,11 +56,31 @@ flowchart TD
 ```
 
 `consent/` is the one piece every Verticopolis site shares, the game and
-the docs sites alike: the answer to the analytics question lives in one
-`vc-consent` cookie on verticopolis.com, the window asks it the way the
-game does, and `counts` sends cookieless events through `e.gumlark.com`
-with no person profile and no location lookup, borrowing the recording
-client's ids only after a yes.
+the docs sites alike. The answer to the recording question lives in one
+`vc-consent` cookie on verticopolis.com, and Don't count me in one
+`vc-dont-count` cookie beside it (`cookies`, `answer`, `counting`). Global
+Privacy Control and Do Not Track stop counting the same way, and a visitor
+who isn't counted is never asked. The small window asks the question once
+(`prompt`); the Privacy window, opened from a site's Privacy link or
+`#privacy`, changes the answer, stops counting and starts it again
+(`privacy`). `counts` sends cookieless events through `e.gumlark.com` with
+no person profile and no location lookup, only for a counted visitor,
+borrowing the recording client's ids only after a yes.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Counted
+    Counted --> Stopped: Don't count me
+    Stopped --> Counted: Count me again (fresh page)
+    [*] --> Browser: Global Privacy Control or Do Not Track
+    state Counted {
+        [*] --> Unanswered
+        Unanswered --> Yes: OK
+        Unanswered --> No: No thanks
+        Yes --> No: No thanks (recording ID removed)
+        No --> Yes: OK
+    }
+```
 
 Excalibur, Tone.js and lit-html are peer dependencies. Only the sprite atlas
 bake uses the one direct dependency, fflate. The Astro components are the one
