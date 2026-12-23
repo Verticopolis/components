@@ -21,6 +21,10 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 4.1.1 (2026-12-23)
+
+- **patch**: `styles/game/topbar.css`: the desktop top bar's 11px labels keep the 9px labels' line height, so the bar is back to its height before 3.13.1. The extra 2px had pushed a desktop Tools window that just fit in one column of compact rows into two columns.
+
 ## 4.1.0 (2026-12-23)
 
 - **minor**: `ui/titleScreen`: `onPrivacy` ends the small print with a one-word Privacy link, which opens the site's Privacy window (`consent/privacy`).
