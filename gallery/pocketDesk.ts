@@ -14,7 +14,8 @@
  * no other id can clash. The Bulletin opens across the top of the desk. The taskbar
  * is the package's `DeskTaskbar`, and its clock holds at 9:15 AM. With
  * `?update` in the address a newer version waits: Update shows in the tray
- * beside the clock, and the Information bar leaves its own Update out.
+ * beside the clock, and the Information bar leaves its own Update out;
+ * `?no-tray` as well leaves the tray unwired, so the bar keeps its own.
  */
 import { html, render, type TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
@@ -100,7 +101,8 @@ export function mountPocketDesk(doc: Document = document): void {
     tower.body,
   );
 
-  const updateWaiting = new URLSearchParams(view?.location.search ?? "").has("update");
+  const query = new URLSearchParams(view?.location.search ?? "");
+  const updateWaiting = query.has("update");
   let topView: TopBarView = { ...SAMPLE_TOP_BAR, update: updateWaiting };
   let top!: HTMLElement;
   let list!: HTMLElement;
@@ -177,7 +179,8 @@ export function mountPocketDesk(doc: Document = document): void {
     task: (id) => desk.taskPressed(id as PocketId),
     start: (id) => id === "bulletin" && showBulletin(),
     sound: () => taskbar.setSound((soundOn = !soundOn)),
-    update: () => undefined,
+    // `?no-tray` leaves the tray's Update unwired, as a game may.
+    update: query.has("no-tray") ? undefined : () => undefined,
   });
 
   let area!: HTMLElement;

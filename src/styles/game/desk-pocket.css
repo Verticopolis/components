@@ -133,12 +133,14 @@
   }
   /* After Later, Update waits in the tray beside the clock (owner,
      2026-12-23), with its word and a 44 px touch target, so the Information
-     bar keeps its one row of speed buttons. On the narrowest phones the clock steps aside for it
-     so the tower's task keeps its name. */
+     bar keeps its one row of speed buttons. The bar's own Update hides only
+     while the tray shows one, so a game that leaves the tray unwired keeps
+     it. On the narrowest phones the clock steps aside so the tower's task
+     keeps its name. */
   body.desk-pocket .desk-tray-update {
     display: inline-flex;
   }
-  .desk-pocket-body > #topbar #btn-update {
+  body.desk-pocket:has(.desk-tray-update) .desk-pocket-body > #topbar #btn-update {
     display: none;
   }
   body.desk-pocket .desk-tray:has(.desk-tray-update) {

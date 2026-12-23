@@ -100,3 +100,11 @@ test.describe("a newer version waiting on the pocket desk", () => {
     });
   }
 });
+
+test("without a tray Update the Information bar keeps its own", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "the phone project shows the pocket desk on a touch screen");
+  await page.goto(`${FRAME}?update&no-tray`);
+  await expect(page.locator("#stat-pop")).toHaveText("2,418");
+  await expect(page.locator(".desk-tray-update")).toHaveCount(0);
+  await expect(page.locator("#btn-update")).toBeVisible();
+});
