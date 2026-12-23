@@ -31,7 +31,7 @@ export interface FileAsk {
   readonly alt?: string;
 }
 
-/** A message box's answer: Yes (replace, delete), No (cancel), or the
+/** A message box's answer: the go-ahead (Replace, Delete), Cancel, or the
  *  numbered name instead. */
 export type FileAnswer = "yes" | "no" | "alt";
 
@@ -344,7 +344,7 @@ function askBox(ask: FileAsk, words: FileWords, h: FileDialogHandlers): Template
         ${
           replacing && ask.alt
             ? html`${button("no", "Cancel")}${button("alt", "Keep Both")}${button("yes", "Replace")}`
-            : html`${button("no", "No")}${button("yes", "Yes")}`
+            : html`${button("no", "Cancel")}${button("yes", replacing ? "Replace" : "Delete")}`
         }
       </div>
     </div>
