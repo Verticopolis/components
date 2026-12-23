@@ -54,6 +54,13 @@ describe("the Screen Saver dialog", () => {
     expect(shell.precedence.ownsPendingWork(true)).toBe(false);
   });
 
+  it("puts Cancel first and OK last, in the page's order", () => {
+    const { shell, box } = shellDouble();
+    openScreenSaverDialog(shell, start, portsDouble());
+    const row = [...box()!.querySelectorAll(".modal-footer .btn")].map((b) => b.textContent);
+    expect(row).toEqual(["Cancel", "OK"]);
+  });
+
   it("keeps the choices on OK", () => {
     const { shell, box } = shellDouble();
     const ports = portsDouble();

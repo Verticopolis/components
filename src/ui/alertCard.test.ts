@@ -30,6 +30,12 @@ describe("AlertCard", () => {
     delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal;
   });
 
+  it("starts on the primary button when the view names no focus", () => {
+    const card = new AlertCard(document, "crash-screen", { ...CRASH, focus: undefined });
+    expect(card.button("reload")!.hasAttribute("autofocus")).toBe(true);
+    expect(card.button("download")!.hasAttribute("autofocus")).toBe(false);
+  });
+
   const $ = (sel: string) => document.querySelector<HTMLElement>(sel)!;
 
   it("opens a modal alertdialog at the end of the body, with the title, text, status and buttons", () => {

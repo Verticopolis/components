@@ -34,10 +34,9 @@
     text-decoration: none;
   }
   /* Primary = the classic Win-style DEFAULT BUTTON: same gray face, an extra
-   dark ring around the bevel, bold label. One primary per dialog; its DOM
-   position encodes default focus — first when it should own focus (emergency
-   Pay), last when the safe action must be reached first (destructive
-   confirms). */
+   dark ring around the bevel, bold label. One primary per dialog, last in its
+   row after the way out (docs/ux-standard.md); where focus starts is set with
+   autofocus, never by a button's place. */
   .btn.primary {
     box-shadow:
       0 0 0 1px var(--r-dark),

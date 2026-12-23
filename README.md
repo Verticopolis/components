@@ -10,7 +10,7 @@ fills.
 [ARCHITECTURE.md](ARCHITECTURE.md) is a tour of the package in diagrams: the
 render model, a frame, input, the sprites and atlas, the windows and styles,
 audio, and the build and release. The deeper pages are in `docs/`: the
-[sprite atlas](docs/atlas.md), the [design system](docs/design-system.md),
+[sprite atlas](docs/atlas.md), the [design system](docs/design-system.md), [how windows and buttons behave](docs/ux-standard.md),
 [the desk](docs/desk.md) and the [audio layer](docs/audio.md).
 
 ## The Verticopolis repositories

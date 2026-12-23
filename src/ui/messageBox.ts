@@ -11,8 +11,8 @@
  * the dialog as it does for any other modal.
  *
  * The look is `styles/game/dialogs.css` (`.modal-actions`, `.modal-footer`):
- * the buttons sit in the footer strip, right-aligned, primary first where the
- * caller lists it first.
+ * the buttons sit in the footer strip, right-aligned, in the order the caller
+ * lists them: the way out first, the go-ahead last (`docs/ux-standard.md`).
  *
  * Cost: nothing runs until a box opens; it is drawn once.
  */
@@ -32,7 +32,8 @@ export interface MessageButton {
   readonly onPress: () => void;
   /** A stable name for the button (`data-act`), for tests and analytics. */
   readonly act?: string;
-  /** Takes the focus when the box opens. */
+  /** Takes the focus when the box opens. In a message box where no button
+   *  says so, the primary one does, as it wears the default ring. */
   readonly autofocus?: boolean;
 }
 
@@ -46,17 +47,22 @@ export interface MessageBox {
   readonly iconSize?: number;
   /** The text: one paragraph or several. */
   readonly text: MessageParagraph | readonly MessageParagraph[];
-  /** The buttons, in the order they sit. */
+  /** The buttons, in the order they sit: the way out first, the go-ahead
+   *  last. */
   readonly buttons: readonly MessageButton[];
 }
 
-/** The row of buttons, as the footer strip every dialog pins to its foot. */
-export function messageActionsTemplate(buttons: readonly MessageButton[]): TemplateResult {
+/** The row of buttons, as the footer strip every dialog pins to its foot.
+ *  With `startOnPrimary`, a row that names no `autofocus` starts on its
+ *  primary button; a dialog with controls above its row leaves it off, so
+ *  it starts on its first control. */
+export function messageActionsTemplate(buttons: readonly MessageButton[], startOnPrimary = false): TemplateResult {
+  const named = !startOnPrimary || buttons.some((b) => b.autofocus === true);
   return html`<div class="modal-actions modal-footer">
     ${buttons.map((b) => {
       const cls = b.primary ? "btn primary" : "btn";
       const act = b.act ?? nothing;
-      const focus = b.autofocus === true;
+      const focus = b.autofocus === true || (named === false && b.primary === true);
       return html`<button type="button" class=${cls} data-act=${act} ?autofocus=${focus} @click=${b.onPress}>${b.label}</button>`;
     })}
   </div>`;
@@ -65,7 +71,7 @@ export function messageActionsTemplate(buttons: readonly MessageButton[]): Templ
 /** The box's body: its paragraphs, then the button row. */
 export function messageBoxTemplate(box: MessageBox): TemplateResult {
   const paragraphs = (Array.isArray(box.text) ? box.text : [box.text]) as readonly MessageParagraph[];
-  return html`${paragraphs.map((p) => html`<p>${p}</p>`)}${messageActionsTemplate(box.buttons)}`;
+  return html`${paragraphs.map((p) => html`<p>${p}</p>`)}${messageActionsTemplate(box.buttons, true)}`;
 }
 
 /** The box as a view for `ModalShell.open`: the title (with its icon) and

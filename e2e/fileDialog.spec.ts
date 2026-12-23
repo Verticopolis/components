@@ -37,7 +37,7 @@ test("Save As asks before replacing a file, and offers the next free name", asyn
   const ask = box.getByRole("alertdialog");
   await expect(ask).toContainText('"Harbor Point" already exists.');
   await expect(box.locator(".modal-box")).toHaveScreenshot("file-save-as-replace.png");
-  await ask.getByRole("button", { name: 'Save as "Harbor Point (2)"' }).click();
+  await ask.getByRole("button", { name: "Keep Both" }).click();
   await expect(box).toBeHidden();
   const open = await openWindow(page, "Open…", "Open");
   await expect(open.getByRole("option", { name: "Harbor Point (2), Tower" })).toBeVisible();

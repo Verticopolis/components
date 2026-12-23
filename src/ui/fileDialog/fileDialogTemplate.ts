@@ -205,7 +205,7 @@ export function fileDialogTemplate(v: FileDialogView, h: FileDialogHandlers): Te
               h.primary();
             }
           }} />
-        <button type="button" class="btn primary fd-primary" ?disabled=${v.busy || v.loading || waitingForOk(v)} @click=${h.primary}>${opening ? "Open" : "Save"}</button>
+        <button type="button" class="btn fd-cancel" @click=${h.cancel}>Cancel</button>
         <label class="fd-label" for="fd-type">${opening ? "Files of type:" : "Save as type:"}</label>
         ${
           opening
@@ -216,7 +216,7 @@ export function fileDialogTemplate(v: FileDialogView, h: FileDialogHandlers): Te
             </select>`
             : html`<select id="fd-type" class="field fd-type"><option>${kindOf(v, v.saveKind)?.filter ?? kindLabel(v, v.saveKind)}</option></select>`
         }
-        <button type="button" class="btn fd-cancel" @click=${h.cancel}>Cancel</button>
+        <button type="button" class="btn primary fd-primary" ?disabled=${v.busy || v.loading || waitingForOk(v)} @click=${h.primary}>${opening ? "Open" : "Save"}</button>
       </div>
       ${v.line ? html`<p class=${`fd-line fd-line-${v.line.kind}`} role="alert">${v.line.text}</p>` : nothing}
       ${tools(opening, fileSelected, v, h)}
@@ -326,7 +326,9 @@ function askBox(ask: FileAsk, words: FileWords, h: FileDialogHandlers): Template
     ? [
         "Save As",
         `"${ask.name}" already exists.`,
-        ask.alt ? `Save this ${words.one} as "${ask.alt}", or replace it?` : "Do you want to replace it?",
+        ask.alt
+          ? `Keep both by saving this ${words.one} as "${ask.alt}", or replace it?`
+          : "Do you want to replace it?",
       ]
     : ["Confirm File Delete", `Are you sure you want to delete "${ask.name}"?`, "It can't be undone."];
   const button = (choice: FileAnswer, label: string) =>
@@ -341,8 +343,8 @@ function askBox(ask: FileAsk, words: FileWords, h: FileDialogHandlers): Template
       <div class="fd-ask-buttons">
         ${
           replacing && ask.alt
-            ? html`${button("alt", `Save as "${ask.alt}"`)}${button("yes", "Replace")}${button("no", "Cancel")}`
-            : html`${button("yes", "Yes")}${button("no", "No")}`
+            ? html`${button("no", "Cancel")}${button("alt", "Keep Both")}${button("yes", "Replace")}`
+            : html`${button("no", "No")}${button("yes", "Yes")}`
         }
       </div>
     </div>

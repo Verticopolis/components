@@ -52,10 +52,10 @@ period chrome gives press feedback only (list rows like `.pal-item` may hover;
 buttons may not).
 
 - `.btn.primary`: the classic **default button**, an extra dark ring
-  (`0 0 0 1px var(--r-dark)`) + bold label. *One primary per dialog.* Its DOM
-  position encodes default focus: **first** when the primary should own focus
-  (the emergency's Pay), **last** when the safe action must be reached first
-  (destructive confirms). Don't reorder for looks.
+  (`0 0 0 1px var(--r-dark)`) + bold label. *One primary per dialog.* A row
+  of buttons puts the way out first and the go-ahead last, in the page's
+  order ([button order](ux-standard.md#1-button-order)); where focus starts
+  is set on its own (`autofocus`), never by a button's place in the row.
 - `.btn.danger`: red bold label (`--bad-ink`) on the same chrome. Destructive
   actions only (Sell/Bulldoze, slot delete).
 - `:disabled`: classic GrayText (`--r-shadow`) on the same raised chrome,
@@ -130,8 +130,10 @@ bar + `.btn.xs` ✕. The shared modal is `ModalShell` (`src/ui/uiModal.ts`): a
 caller hands it a title and a body as lit templates, and it draws the rest
 of the grammar around them (the box, the title bar, the ✕ and a notice line
 under the title). The modal ✕ routes through the dialog's **cancel path**
-(same as Esc), and keyboard focus lands on the primary action when a dialog
-opens, because the ✕ is drawn only after the dialog is shown.
+(same as Esc), and keyboard focus lands on the dialog's first control when it
+opens (or the one it names), because the ✕ is drawn only after the dialog is
+shown. How windows behave for the player (button order, words, closing,
+touch, keyboard) is [How windows and buttons behave](ux-standard.md).
 
 A closable window moves by a drag on its title bar (`src/ui/movableWindow.ts`):
 it stays whole inside the tower view (a dialog, inside the browser window), a
@@ -166,9 +168,9 @@ splash. It shares interaction grammar only: bevel press states and a visible
    the property; never add a later rule to win by specificity.
 3. **New surface?** Compose it from `.win`/`.win-title`/`.btn`/`.well` before
    inventing anything.
-4. **One primary per dialog.** Its DOM position is a focus decision, not a
-   style one (see `.btn.primary`). Danger is a label color, not a new button
-   shape.
+4. **One primary per dialog,** last in its row, with the way out first (see
+   [How windows and buttons behave](ux-standard.md)). Danger is a label
+   color, not a new button shape.
 5. **Press-only feedback on buttons.** No `:hover` chrome.
 6. **Three responsive tiers, not scattered queries**: a phone block
    (`max-width: 767px`, or a short landscape screen `max-width: 1023px and

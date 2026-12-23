@@ -50,6 +50,10 @@ repositories is in CONTRIBUTING.md, "The BMAD setup".
   exception is `src/astro/` (owner, 2026-11-20): the Astro components a docs
   site builds its title bar and title screen with, which put no DOM on the
   page at run time. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Windows behave one way.** Button order (the way out first, the
+  go-ahead last, in the page's order), words, closing, touch sizes, keyboard
+  and phone width follow [docs/ux-standard.md](docs/ux-standard.md); the
+  Windows 95 look stays.
 - **Design sign-off.** New art, a new look or a new sound needs the owner's
   explicit OK before merge. A party or roundtable verdict is not that OK.
 - **Change notes, never a version edit.** A PR that changes what the package

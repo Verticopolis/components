@@ -64,6 +64,12 @@ describe("batchPricingTemplate structure and a11y", () => {
     expect(frag.querySelector("#bp-apply")!.textContent).toBe("Apply");
     expect(frag.querySelector('[data-act="close"]')!.textContent).toBe("Cancel");
   });
+
+  it("puts the way out first and the go-ahead last, in the page's order", () => {
+    const frag = renderToFragment(batchPricingTemplate(CTX, initialState(), noop));
+    const row = [...frag.querySelectorAll(".modal-footer .btn")].map((b) => b.textContent);
+    expect(row).toEqual(["Cancel", "Apply"]);
+  });
 });
 
 describe("batchPricingTemplate reflects state", () => {

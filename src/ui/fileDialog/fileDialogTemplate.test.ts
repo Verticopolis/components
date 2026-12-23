@@ -110,6 +110,8 @@ describe("the Open and Save As windows' text", () => {
     expect(el.querySelector(".fd-col-name")!.textContent).toBe("Name ▲");
     expect(el.querySelector(".fd-col-modified")!.textContent).toBe("Modified");
     expect(el.querySelector(".fd-primary")!.textContent).toBe("Save");
+    const stacked = [...el.querySelectorAll(".fd-fields .btn")].map((b) => b.textContent);
+    expect(stacked, "Cancel above, the go-ahead below, in the page's order").toEqual(["Cancel", "Save"]);
     expect(el.querySelector(".fd-where")!.textContent).toContain("Save in:");
   });
 });

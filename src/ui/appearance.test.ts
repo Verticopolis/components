@@ -34,6 +34,13 @@ describe("the Appearance dialog", () => {
     expect(document.activeElement).toBe(current);
   });
 
+  it("puts Cancel first and OK last, in the page's order", () => {
+    const { shell: s } = shell();
+    const box = openAppearanceDialog(s, "standard", vi.fn());
+    const row = [...box.querySelectorAll(".modal-footer .btn")].map((b) => b.textContent);
+    expect(row).toEqual(["Cancel", "OK"]);
+  });
+
   it("paints each picture in its own scheme", () => {
     const { shell: s } = shell();
     const box = openAppearanceDialog(s, "standard", vi.fn());

@@ -95,6 +95,12 @@ describe("the New Scenario dialog", () => {
     expect(on.cancel).toHaveBeenCalledTimes(1);
   });
 
+  it("puts Cancel first and Play last, in the page's order", () => {
+    const { dialog } = open(STATE);
+    const row = [...dialog.querySelectorAll(".modal-footer .btn")].map((b) => b.textContent!.trim());
+    expect(row).toEqual(["Cancel", "Play"]);
+  });
+
   it("does not play a locked scenario: Play is off and a double-click only picks it", () => {
     const { dialog, on } = open({ ...STATE, picked: "three" });
     expect(dialog.querySelector<HTMLButtonElement>('[data-act="play"]')!.disabled).toBe(true);
