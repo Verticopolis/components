@@ -12,7 +12,10 @@
  * them by the game's element ids (`#topbar`, `#stage`, `#palette`), so this
  * page gives its own under the same ids: the page is the frame's alone, so
  * no other id can clash. The Bulletin opens across the top of the desk. The taskbar
- * is the package's `DeskTaskbar`, and its clock holds at 9:15 AM.
+ * is the package's `DeskTaskbar`, and its clock holds at 9:15 AM. With
+ * `?update` in the address a newer version waits: Update shows in the tray
+ * beside the clock, and the Information bar leaves its own Update out;
+ * `?no-tray` as well leaves the tray unwired, so the bar keeps its own.
  */
 import { html, render, type TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
@@ -98,7 +101,9 @@ export function mountPocketDesk(doc: Document = document): void {
     tower.body,
   );
 
-  let topView: TopBarView = SAMPLE_TOP_BAR;
+  const query = new URLSearchParams(view?.location.search ?? "");
+  const updateWaiting = query.has("update");
+  let topView: TopBarView = { ...SAMPLE_TOP_BAR, update: updateWaiting };
   let top!: HTMLElement;
   let list!: HTMLElement;
   let tabs!: HTMLElement;
@@ -136,6 +141,8 @@ export function mountPocketDesk(doc: Document = document): void {
           topView = { ...topView, muted: !topView.muted };
           drawTop();
         },
+        // The gallery has no update message to open.
+        update: () => undefined,
       }),
       top,
     );
@@ -172,6 +179,8 @@ export function mountPocketDesk(doc: Document = document): void {
     task: (id) => desk.taskPressed(id as PocketId),
     start: (id) => id === "bulletin" && showBulletin(),
     sound: () => taskbar.setSound((soundOn = !soundOn)),
+    // `?no-tray` leaves the tray's Update unwired, as a game may.
+    update: query.has("no-tray") ? undefined : () => undefined,
   });
 
   let area!: HTMLElement;
@@ -183,6 +192,8 @@ export function mountPocketDesk(doc: Document = document): void {
     app,
   );
   taskbar.start();
+  // Once the taskbar is on the page: a detached draw keeps its shape.
+  taskbar.setUpdate(updateWaiting);
 
   const desk = new DeskManager<PocketId>({
     desk: area,

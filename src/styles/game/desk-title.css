@@ -121,6 +121,18 @@
   body.desk-title .splash-word {
     width: 360px;
   }
+  /* While Update waits, the top row reaches over the wordmark's right end, so
+     the lettering moves down under it and the lines below close up, keeping
+     the premise clear of the rooftops. */
+  body.desk-title:not(.desk-title-pocket) #splash:has(.splash-update) {
+    padding-top: calc(var(--poster-top) + 30px);
+  }
+  body.desk-title:not(.desk-title-pocket) #splash:has(.splash-update) .splash-tag {
+    margin-top: 2px;
+  }
+  body.desk-title:not(.desk-title-pocket) #splash:has(.splash-update) .splash-premise {
+    margin-top: 6px;
+  }
   body.desk-title .splash-tag {
     width: 300px;
     margin-top: 6px;
@@ -139,11 +151,16 @@
     margin-top: 4px;
   }
   body.desk-title .splash-mute,
-  body.desk-title .splash-install,
+  body.desk-title .splash-tools,
   body.desk-title .splash-sponsor {
     top: calc(var(--poster-top) + 8px);
     /* Above the logo's box, which reaches up beside them. */
     z-index: 4;
+  }
+  body.desk-title .splash-mute,
+  body.desk-title .splash-install,
+  body.desk-title .splash-update,
+  body.desk-title .splash-sponsor {
     min-height: 30px;
     font-size: 13px;
   }
@@ -152,8 +169,12 @@
     min-width: 30px;
     font-size: 16px;
   }
-  body.desk-title .splash-install {
+  body.desk-title .splash-tools {
     right: 48px;
+    gap: 7px;
+  }
+  body.desk-title .splash-install,
+  body.desk-title .splash-update {
     padding: 0 10px;
   }
   body.desk-title .splash-sponsor {
@@ -235,7 +256,10 @@
     bottom: 8px;
     font-size: 11px;
   }
-  body.desk-title .splash-version {
-    color: var(--r-shadow);
+  /* Small print on the gray face, dark enough to read: at least 4.5:1 in
+     every scheme (the shadow gray measured 2.17:1). */
+  body.desk-title .splash-version,
+  body.desk-title .splash-version a {
+    color: color-mix(in srgb, var(--r-ink) 75%, var(--r-face));
   }
 }

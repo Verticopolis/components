@@ -50,7 +50,10 @@ describe("the title screen", () => {
       ".splash-version",
       ".splash-founder",
       ".splash-mute",
+      ".splash-tools",
+      ".splash-update",
       ".splash-install",
+      ".splash-version a",
       ".splash-sponsor",
       ".splash-news",
       ".splash-credit",
@@ -118,6 +121,60 @@ describe("the title screen", () => {
       "noopener noreferrer",
     ]);
     link.addEventListener("click", (e) => e.preventDefault());
+    link.click();
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it("draws the Update button first in the top row, beside Install, and runs only its own action", () => {
+    const update = vi.fn();
+    const install = vi.fn();
+    const root = draw({
+      actions: [],
+      mute: { muted: false, label: "Mute sound", onToggle: vi.fn() },
+      update: { label: "Update", name: "Update the game", title: "A newer version is ready.", onPress: update },
+      install: { label: "Install", name: "Install the game", title: "Play offline.", onPress: install },
+    });
+    const row = root.querySelector<HTMLElement>(".splash-tools")!;
+    expect([...row.children].map((b) => (b as HTMLElement).dataset.splash)).toEqual(["update", "install"]);
+    const btn = root.querySelector<HTMLButtonElement>(".splash-update")!;
+    expect([btn.getAttribute("aria-label"), btn.title, btn.textContent]).toEqual([
+      "Update the game",
+      "A newer version is ready.",
+      "Update",
+    ]);
+    expect(btn.querySelector("svg")!.dataset.icon).toBe("update");
+    btn.click();
+    expect(update).toHaveBeenCalledOnce();
+    expect(install).not.toHaveBeenCalled();
+    const codes = [...root.querySelectorAll<HTMLElement>("button")].map((el) => el.dataset.splash);
+    expect(codes).toEqual(["update", "install", "mute"]);
+  });
+
+  it("draws the top row with Update alone when there is nothing to install", () => {
+    const root = draw({
+      actions: [],
+      update: { label: "Update", name: "Update the game", title: "A newer version is ready.", onPress: vi.fn() },
+    });
+    expect(root.querySelector(".splash-install")).toBeNull();
+    expect(root.querySelector(".splash-tools .splash-update")).not.toBeNull();
+  });
+
+  it("makes the version line a link to the release notes when it is given one", () => {
+    const open = vi.fn((e: MouseEvent) => e.preventDefault());
+    const root = draw({
+      actions: [],
+      version: "v1.2.3",
+      versionLink: { href: "https://example.test/notes#1.2.3", title: "What's new.", onOpen: open },
+    });
+    const link = root.querySelector<HTMLAnchorElement>(".splash-version a")!;
+    expect([link.textContent, link.href, link.target, link.rel, link.title, link.dataset.splash]).toEqual([
+      "v1.2.3",
+      "https://example.test/notes#1.2.3",
+      "_blank",
+      "noopener noreferrer",
+      "What's new.",
+      "version",
+    ]);
     link.click();
     expect(open).toHaveBeenCalledOnce();
   });

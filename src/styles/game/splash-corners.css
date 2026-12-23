@@ -30,18 +30,28 @@
     background: rgba(13, 13, 16, 0.55);
   }
 
-  /* The persistent splash install button (SPEC-pwa-install CAP-5): the quiet
-   front door for getting Verticopolis onto the device. A labeled pill (download
-   glyph + "Install"), NOT a bare glyph: alone on the wide splash a lone icon read
-   as nothing. It shares the splash's un-unified box-art chrome with the mute and
-   is pinned just to its left, so the two utilities read as one small cluster in
-   the top-right without competing with the action stack. The 48px min-height
-   keeps a comfortable touch target; width follows the label. Shown only in a
-   not-standalone browser session, so a player already inside the installed app never sees it. */
-  .splash-install {
+  /* The top row's tools, left of the mute: the Update button while a newer
+   version waits, then the persistent install button (SPEC-pwa-install CAP-5).
+   The row sits where the install button alone used to, just left of the mute,
+   so the utilities read as one small cluster in the top-right without
+   competing with the action stack. */
+  .splash-tools {
     position: absolute;
     top: 14px;
     right: 72px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  /* Install is the quiet front door for getting Verticopolis onto the device.
+   Both are labeled pills (glyph + word), NOT bare glyphs: alone on the wide
+   splash a lone icon read as nothing. They share the splash's un-unified
+   box-art chrome with the mute. The 48px min-height keeps a comfortable touch
+   target; width follows the label. Install shows only in a not-standalone
+   browser session, so a player already inside the installed app never sees
+   it. */
+  .splash-install,
+  .splash-update {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -58,8 +68,25 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  .splash-install:hover {
+  /* Update is news, so it takes the amber accent on its edge and glyph, the
+   way the Sponsor heart does; its word stays cream. */
+  .splash-update {
+    border-color: var(--splash-amber);
+  }
+  .splash-update .vc-icon {
+    color: var(--splash-amber);
+  }
+  .splash-install:hover,
+  .splash-update:hover {
     background: rgba(13, 13, 16, 0.55);
+  }
+  /* On a phone-wide screen Sponsor, Update, Install and the mute do not fit on
+   one row, so while Update waits it takes Install's place (File > Install app
+   still installs). */
+  @media (max-width: 519px) {
+    .splash-tools:has(.splash-update) .splash-install {
+      display: none;
+    }
   }
 
   /* The Sponsor link (owner, 2026-11-13): a quiet tip jar in the top-left corner,

@@ -165,6 +165,28 @@ describe("DeskTaskbar", () => {
     expect(opts.tray).toHaveBeenLastCalledWith("sound");
   });
 
+  it("shows Update in the tray, before the monitor, only while an update waits, and opens it from there", () => {
+    const update = vi.fn();
+    make({ update });
+    expect(document.querySelector(".desk-tray-update")).toBeNull();
+    bar.setUpdate(true);
+    const button = document.querySelector<HTMLElement>(".desk-tray-update")!;
+    expect(button.textContent).toContain("Update");
+    expect(button.getAttribute("aria-label")).toBe("An update is ready. Tap to review.");
+    expect(document.querySelector(".desk-tray")!.firstElementChild).toBe(button);
+    button.click();
+    expect(update).toHaveBeenCalledOnce();
+    expect(opts.tray).toHaveBeenLastCalledWith("update");
+    bar.setUpdate(false);
+    expect(document.querySelector(".desk-tray-update")).toBeNull();
+  });
+
+  it("has no tray Update without its handler, even while an update waits", () => {
+    make();
+    bar.setUpdate(true);
+    expect(document.querySelector(".desk-tray-update")).toBeNull();
+  });
+
   it("shows the sound's state on the speaker", () => {
     make();
     const speaker = document.querySelector<HTMLElement>(".desk-tray-sound")!;

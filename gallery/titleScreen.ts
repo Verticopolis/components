@@ -10,7 +10,8 @@ import { titleScreenTemplate, type TitleScreenView } from "../lib/ui/titleScreen
 /** The sample title screen: its buttons and corners only call `say` with
  *  what was pressed, and the mute corner calls `toggleMute`. With `news`, a
  *  news line sits under the buttons; with `credit`, a byline sits under the
- *  tagline. The desk title screen frame
+ *  tagline; with `update`, an Update button waits beside Install and the
+ *  version line links to sample release notes. The desk title screen frame
  *  (deskTitle.ts) shows it too. */
 export function sampleTitleView(
   say: (what: string) => void,
@@ -18,6 +19,7 @@ export function sampleTitleView(
   toggleMute = () => {},
   news = false,
   credit = false,
+  update = false,
 ): TitleScreenView {
   const press = (what: string) => () => say(`${what} pressed.`);
   const view: TitleScreenView = {
@@ -52,6 +54,24 @@ export function sampleTitleView(
       },
     },
   };
+  if (update)
+    return {
+      ...view,
+      update: {
+        label: "Update",
+        name: "Update the game",
+        title: "A sample update button.",
+        onPress: press("Update"),
+      },
+      versionLink: {
+        href: "#",
+        title: "Sample release notes.",
+        onOpen: (e) => {
+          e.preventDefault();
+          press("The version")();
+        },
+      },
+    };
   if (credit)
     return {
       ...view,
@@ -79,8 +99,9 @@ export function sampleTitleView(
 
 /** The title screen in a 16:10 frame, and a line that says what was pressed.
  *  With `news`, a news line sits under the buttons; with `credit`, a byline
- *  sits under the tagline. */
-export function titleScreenDemo(news = false, credit = false): TemplateResult {
+ *  sits under the tagline; with `update`, an Update button waits in the top
+ *  row. */
+export function titleScreenDemo(news = false, credit = false, update = false): TemplateResult {
   let root: HTMLElement | null = null;
   let said = "Press a button.";
   let muted = false;
@@ -92,7 +113,7 @@ export function titleScreenDemo(news = false, credit = false): TemplateResult {
     muted = !muted;
     say(muted ? "Muted." : "Sound on.");
   };
-  const view = (): TitleScreenView => sampleTitleView(say, muted, toggleMute, news, credit);
+  const view = (): TitleScreenView => sampleTitleView(say, muted, toggleMute, news, credit, update);
   function draw(): void {
     if (!root) return;
     render(

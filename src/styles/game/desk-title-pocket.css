@@ -217,7 +217,7 @@
     body.desk-title-pocket #toast-wrap {
       right: calc(100vw - var(--title-x) - var(--title-w) + var(--panel-w) + 14px);
     }
-    body.desk-title-pocket .splash-install {
+    body.desk-title-pocket .splash-tools {
       right: calc(var(--panel-w) + 48px);
     }
     body.desk-title-pocket .splash-mute {
@@ -267,6 +267,32 @@
       margin: 0;
       font-size: 10px;
       text-align: center;
+    }
+  }
+
+  /* On a touch screen the corner buttons are 44 px touch targets 8 px apart, and the
+     logo moves down to stay clear of them. */
+  @media (pointer: coarse) {
+    body.desk-title-pocket :is(.splash-mute, .splash-install, .splash-update, .splash-sponsor) {
+      min-height: 44px;
+    }
+    body.desk-title-pocket .splash-mute {
+      min-width: 44px;
+    }
+    body.desk-title-pocket .splash-tools {
+      right: 63px;
+      gap: 8px;
+    }
+    body.desk-title-pocket .splash-word {
+      margin-top: 50px;
+    }
+    @media (orientation: landscape) {
+      body.desk-title-pocket .splash-tools {
+        right: calc(var(--panel-w) + 63px);
+      }
+      body.desk-title-pocket .splash-word {
+        margin-top: 46px;
+      }
     }
   }
 }

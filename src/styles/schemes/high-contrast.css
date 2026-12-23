@@ -36,6 +36,7 @@
   }
   html[data-scheme="high_contrast"] .btn,
   html[data-scheme="high_contrast"] .desk-task,
+  html[data-scheme="high_contrast"] .desk-tray-update,
   html[data-scheme="high_contrast"] body.desk-title .splash-btn {
     background: #000000;
     color: #ffffff;
@@ -56,6 +57,12 @@
   html[data-scheme="high_contrast"] .desk-task.on {
     background: #ffff00;
     color: #000000;
+  }
+  html[data-scheme="high_contrast"] .desk-tray-update {
+    box-shadow: inset 0 0 0 1px #ffffff;
+  }
+  html[data-scheme="high_contrast"] .desk-tray-update .vc-icon {
+    color: #ffff00;
   }
   html[data-scheme="high_contrast"] .menubar,
   html[data-scheme="high_contrast"] .mb-pop,
@@ -140,6 +147,7 @@
   /* The phone title screen's corner chips, and the menu bar's logo badge. */
   html[data-scheme="high_contrast"] .splash-sponsor,
   html[data-scheme="high_contrast"] .splash-install,
+  html[data-scheme="high_contrast"] .splash-update,
   html[data-scheme="high_contrast"] .splash-mute {
     color: #ffffff;
     background: #000000;

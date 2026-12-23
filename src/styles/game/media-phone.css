@@ -104,8 +104,8 @@
     }
     /* The control row is crowded on a phone: 9 fixed buttons plus the conditional
      Update / Install chips. Let it wrap instead of overflowing off-screen, and
-     drop the two chips' text labels so they read as compact icons like every
-     other topbar button (the title / aria-label still name them; the splash
+     drop the Install chip's text label so it reads as a compact icon like every
+     other topbar button (its title / aria-label still name it; the splash
      button and the File menu's Install app item carry the full "Install" wording). Together
      these keep the bar tidy at 390px instead of squished and clipped. */
     #speed {
@@ -117,9 +117,16 @@
     /* With the label hidden the update/install chips are icon-only, so drop the
      icon's trailing margin too or the glyph sits off-center (as on every other
      icon-only button above). */
-    #btn-update .vc-icon,
     #btn-install .vc-icon {
       margin-right: 0;
+    }
+    /* Except Update: after Later it is the player's one way back to the new
+     version, so it keeps its word and a full 44px touch target. */
+    #speed #btn-update .btn-label {
+      display: inline;
+    }
+    #btn-update {
+      min-height: 44px;
     }
 
     /* Stats/milestones: stack the two columns into one so each row gets the full

@@ -5,7 +5,8 @@
  * with the taskbar below. With `?phone` in the address, the title screen
  * wears `splash--mobile`, as the game's does when it first came up on a
  * phone-sized screen and the window has since grown to a computer's. With
- * `?news`, a news line sits under the buttons. With `?pocket`, the title
+ * `?news`, a news line sits under the buttons. With `?update`, an Update
+ * button waits in the top row. With `?pocket`, the title
  * screen sits on the pocket desk, as on a phone.
  */
 import { html, render } from "lit-html";
@@ -25,7 +26,7 @@ export function mountDeskTitle(): void {
   const phone = query.has("phone");
   const say = (what: string) => (app.dataset.said = what);
   render(
-    html`<div id="splash" class=${phone ? "splash--mobile" : ""}>${titleScreenTemplate(sampleTitleView(say, false, () => {}, query.has("news")))}</div>`,
+    html`<div id="splash" class=${phone ? "splash--mobile" : ""}>${titleScreenTemplate(sampleTitleView(say, false, () => {}, query.has("news"), false, query.has("update")))}</div>`,
     app,
   );
   new DeskTitle({

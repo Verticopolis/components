@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit-html";
 import { renderDetached, type Detached } from "../detached";
+import { iconTemplate } from "../icons";
 import { DESK_ICON } from "./deskWindow";
 import { WindowMenu, type WindowMenuHandlers } from "./deskWindowMenu";
 
@@ -9,7 +10,8 @@ import { WindowMenu, type WindowMenuHandlers } from "./deskWindowMenu";
  * 2026-11-15; labeled Start so it reads apart from a window named
  * Verticopolis, owner 2026-11-24), a button per open window in the middle (a right-click,
  * Shift+F10 or the context menu key opens its window menu), and the tray at
- * the right: the Control Panel's monitor, the speaker and the clock. A game
+ * the right: Update while a newer version waits (on a phone only), the
+ * Control Panel's monitor, the speaker and the clock. A game
  * names the menu's items and decides what each press does; the look is
  * `styles/game/desk.css`.
  *
@@ -35,7 +37,7 @@ export interface StartItem {
 }
 
 /** A tray button. */
-export type TrayIcon = "display" | "sound";
+export type TrayIcon = "update" | "display" | "sound";
 
 export interface TaskbarOptions {
   /** The Start menu's items in order; null is a separator. */
@@ -61,6 +63,11 @@ export interface TaskbarOptions {
   /** Turns the sound on or off from the tray's speaker; without it the tray
    *  has no speaker. {@link DeskTaskbar.setSound} shows the sound's state. */
   readonly sound?: () => void;
+  /** Opens the update message from the tray's Update button; without it the
+   *  tray has no Update. {@link DeskTaskbar.setUpdate} shows or hides it, and
+   *  the look shows it on a phone only, where it stands in for the Update
+   *  button on the Information bar (owner, 2026-12-23). */
+  readonly update?: () => void;
   /** The window menu a window's button opens; without it a right-click on a
    *  button does nothing. */
   readonly windowMenu?: WindowMenuHandlers;
@@ -96,6 +103,10 @@ export function shownItems(
 /** The id of the Start menu, which its button controls. */
 export const START_MENU_ID = "desk-start-menu";
 
+/** The tray's Update button's name, the Information bar's own. */
+const UPDATE_LABEL = "An update is ready. Tap to review.";
+const UPDATE_ICON = iconTemplate("update", { size: 14 });
+
 export class DeskTaskbar {
   readonly root: HTMLElement;
   private readonly drawn: Detached;
@@ -106,6 +117,7 @@ export class DeskTaskbar {
   private menuItems: (StartItem | null)[] = [];
   private menuOpen = false;
   private soundOn = true;
+  private updateWaiting = false;
   private clock = "";
   private clockTimer: number | null = null;
 
@@ -151,6 +163,14 @@ export class DeskTaskbar {
     this.draw();
   }
 
+  /** Show or hide the tray's Update button: shown while a newer version
+   *  waits. */
+  setUpdate(waiting: boolean): void {
+    if (waiting === this.updateWaiting) return;
+    this.updateWaiting = waiting;
+    this.draw();
+  }
+
   /** Open window `id`'s menu with its corner at (x, y), upward from y when
    *  `above` (from the taskbar). False when there is no window menu or it
    *  stays shut. */
@@ -169,6 +189,10 @@ export class DeskTaskbar {
     const icon = html`<img src=${this.icon} alt="" width="16" height="16" />`;
     const cls = o.className ? `desk-taskbar ${o.className}` : "desk-taskbar";
     const sound = this.soundOn ? "Sound is on. Click to turn it off." : "Sound is off. Click to turn it on.";
+    const update =
+      o.update && this.updateWaiting
+        ? html`<button type="button" class="desk-tray-update" aria-label=${UPDATE_LABEL} title=${UPDATE_LABEL} @click=${this.onUpdate}>${UPDATE_ICON}<span>Update</span></button>`
+        : nothing;
     const display = o.controlPanel
       ? html`<button type="button" class="desk-tray-display" aria-label="Control Panel" title="Control Panel" @click=${this.onDisplay}></button>`
       : nothing;
@@ -191,7 +215,7 @@ export class DeskTaskbar {
         <div class="desk-start-list">${this.menuItems.map((i) => this.itemTemplate(i))}</div>
       </div>
       <div class="desk-tasks">${this.entries.map((e) => this.taskTemplate(e, icon))}</div>
-      <div class="desk-tray">${display}${speaker}<span class="desk-tray-clock">${this.clock}</span></div>
+      <div class="desk-tray">${update}${display}${speaker}<span class="desk-tray-clock">${this.clock}</span></div>
       ${this.winMenu?.root ?? nothing}
     </div>`;
   }
@@ -238,6 +262,11 @@ export class DeskTaskbar {
   private readonly onStart = (): void => {
     if (this.menuOpen) this.closeMenu();
     else this.openMenu();
+  };
+
+  private readonly onUpdate = (): void => {
+    this.opts.tray?.("update");
+    this.opts.update?.();
   };
 
   private readonly onDisplay = (): void => {
