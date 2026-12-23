@@ -21,6 +21,21 @@ release; it refuses a version with no section (README, "Releasing").
 Entries up to 0.2.2 were written afterward from the history of the pull
 requests that made each version.
 
+## 4.0.0 (2026-12-23)
+
+- **major**: `consent/privacy`: the studio's Privacy window, opened from a site's Privacy link or `#privacy`. It shows what is recorded and counted, changes the recording answer, and has Don't count me and Count me again. A browser that sends Global Privacy Control or Do Not Track sees why it isn't counted. `privacyLink` draws the one-word link a site's text holds.
+- **major**: `consent/counting`: Don't count me in a shared `vc-dont-count` cookie, Do Not Track, and `mayCount`. `counts` now sends nothing for a visitor who isn't counted, and `consentAnswer` reads such a visitor as `no`.
+- **major**: `consent/cookies`: the shared cookie helpers and names, moved out of `consent/answer`. No thanks and Don't count me remove PostHog's recording cookies.
+- **major**: `consent/prompt`: `privacyHref` is optional, for text that links the Privacy window instead. On a touch screen its ✕, like the Privacy window's, takes a 44px tap (`.tap-reach` in `window.css`).
+- **major**: `consent/answer` no longer exports `CONSENT_COOKIE`,
+  `CONSENT_MAX_AGE_S`, `CookiePage` or `consentCookieDomain` (import them
+  from `consent/cookies`) or `privacyControlOn` (import it from
+  `consent/counting`). `consentAnswer`'s second parameter is now a
+  `CountingState` (`"counted"`, `"stopped"` or `"browser"`) in place of the
+  `gpc` boolean.
+- **patch**: `styles/site-links.css`: on a page with a title screen (Starlight's hero), the site links take the
+  title screen's premise color (`--splash-premise`), so they read on its dark ground in every scheme.
+
 ## 3.14.0 (2026-12-23)
 
 - **minor**: Title screen: `TitleScreenView` takes an optional `credit` (`TitleCredit`: `label`, `href`, `title`, `onOpen`), a byline on the poster under the tagline that names who made the game, as a game box does. It is a plain link that opens in a new tab, and comes before the buttons in the Tab order. On the desk it is a little smaller, and the premise under it moves up so it still clears the rooftops.
