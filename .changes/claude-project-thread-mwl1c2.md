@@ -5,7 +5,7 @@ package: minor
   Update button in an amber outline, first in the top row beside Install,
   for a game to show while a newer version waits. The update and install
   buttons now sit together in a `.splash-tools` row left of the mute. Under
-  390 px wide, Update takes Install's place.
+  520 px wide, Update takes Install's place.
 - `ui/titleScreen/titleScreen` takes an optional `versionLink`
   (`TitleVersionLink`) that makes the version line a link, opened in a new
   tab, for a game's release notes.
