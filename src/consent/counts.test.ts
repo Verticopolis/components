@@ -66,6 +66,39 @@ describe("createCounts", () => {
     expect(sent().map((s) => s.body.event)).toEqual(["b"]);
   });
 
+  it("sends nothing while the visitor isn't counted, checked before the caller's may", () => {
+    let counted = false;
+    const may = vi.fn(() => true);
+    const { counts, sent } = sender("production", { counted: () => counted, may });
+    counts.capture("a");
+    expect(may).not.toHaveBeenCalled();
+    counted = true;
+    counts.capture("b");
+    expect(sent().map((s) => s.body.event)).toEqual(["b"]);
+  });
+
+  it("reads the page's own choices when the caller names no counted check", () => {
+    vi.stubGlobal("navigator", { doNotTrack: "1" });
+    try {
+      const { counts, send } = sender();
+      counts.capture("a");
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    document.cookie = "vc-dont-count=yes; Path=/";
+    try {
+      const { counts, send } = sender();
+      counts.capture("a");
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      document.cookie = "vc-dont-count=; Max-Age=0; Path=/";
+    }
+    const { counts, send } = sender();
+    counts.capture("a");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("drops counts past the minute's cap and sends again the next minute", () => {
     let t = NOW.getTime();
     const send = vi.fn((_url: string, _body: string) => true);

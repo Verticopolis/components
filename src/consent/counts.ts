@@ -6,14 +6,17 @@
  * the visitor has said yes, `link` hands over the recording client's ids so
  * one visitor's counts line up across the sites.
  *
- * Counts do not follow the recordings answer or Global Privacy Control: they
- * are anonymous and set no cookie, whatever the visitor answered. A choice to
- * send nothing at all goes in `may`, which every `capture` checks first.
+ * Counts do not follow the recording answer: they are anonymous and set no
+ * cookie, whatever the visitor answered. Nothing is sent at all for a visitor
+ * who isn't counted (Don't count me, Global Privacy Control or Do Not Track,
+ * `counting.ts`), and the caller's own `may` can stop them too; every
+ * `capture` checks both first.
  * PostHog sees the sender's IP address, as with any request; the project is
  * set to discard it.
  *
  * Cost: one beacon per `capture`, nothing between calls.
  */
+import { mayCount } from "./counting";
 
 /** The studio's shared analytics address, PostHog's managed reverse proxy. */
 export const COUNTS_HOST = "https://e.gumlark.com";
@@ -42,8 +45,11 @@ export interface CountsOptions {
   readonly environment: string;
   /** The environments that send; only `production` when left out. */
   readonly sendFrom?: readonly string[];
-  /** Whether to send at all, checked on every count; always yes if left out. */
+  /** Whether to send at all, checked on every count after the visitor's own
+   *  choice; always yes if left out. */
   readonly may?: () => boolean;
+  /** Whether the visitor is counted; `mayCount` on this page if left out. */
+  readonly counted?: () => boolean;
   /** The most counts sent in one minute; later ones that minute are dropped. */
   readonly perMinute?: number;
   /** The id counts carry with no link, such as a per-tab id; `anon` if none. */
@@ -98,6 +104,7 @@ export function createCounts(opts: CountsOptions): Counts {
     capture(event, props = {}) {
       if (!(opts.sendFrom ?? ["production"]).includes(opts.environment)) return;
       try {
+        if (!(opts.counted ?? mayCount)()) return;
         if (opts.may && !opts.may()) return;
         const at = now();
         if (!withinCap(at.getTime())) return;

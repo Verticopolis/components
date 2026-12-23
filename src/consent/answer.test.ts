@@ -1,80 +1,35 @@
 import { describe, expect, it } from "vitest";
-import {
-  CONSENT_COOKIE,
-  CONSENT_MAX_AGE_S,
-  consentAnswer,
-  consentCookieDomain,
-  privacyControlOn,
-  setConsentAnswer,
-  type CookiePage,
-} from "./answer";
-
-/** A page whose cookie reads return `jar` and whose writes are logged. */
-function cookiePage(jar: string, hostname = "verticopolis.com"): CookiePage & { writes: string[] } {
-  const writes: string[] = [];
-  return {
-    hostname,
-    writes,
-    get cookie() {
-      return jar;
-    },
-    set cookie(value: string) {
-      writes.push(value);
-    },
-  };
-}
+import { consentAnswer, setConsentAnswer } from "./answer";
+import { CONSENT_COOKIE, CONSENT_MAX_AGE_S } from "./cookies";
+import { blockedPage, cookiePage } from "../tests/consentPages";
 
 describe("consentAnswer", () => {
   it("reads yes and no from the vc-consent cookie among others", () => {
-    expect(consentAnswer(cookiePage(`a=1; ${CONSENT_COOKIE}=yes; b=2`), false)).toBe("yes");
-    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=no`), false)).toBe("no");
+    expect(consentAnswer(cookiePage(`a=1; ${CONSENT_COOKIE}=yes; b=2`), "counted")).toBe("yes");
+    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=no`), "counted")).toBe("no");
   });
 
-  it("reads Global Privacy Control as no, whatever the cookie says", () => {
-    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=yes`), true)).toBe("no");
-    expect(consentAnswer(undefined, true)).toBe("no");
+  it("reads a visitor who isn't counted as no, whatever the cookie says", () => {
+    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=yes`), "browser")).toBe("no");
+    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=yes`), "stopped")).toBe("no");
+    expect(consentAnswer(undefined, "browser")).toBe("no");
   });
 
-  it("reads anything else, no page or a throwing page as no answer", () => {
-    expect(consentAnswer(cookiePage(""), false)).toBeNull();
-    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=maybe`), false)).toBeNull();
-    expect(consentAnswer(cookiePage(`x${CONSENT_COOKIE}=yes`), false)).toBeNull();
-    expect(consentAnswer(undefined, false)).toBeNull();
-    const blocked = {
-      hostname: "verticopolis.com",
-      get cookie(): string {
-        throw new Error("SecurityError");
-      },
-    } as CookiePage;
-    expect(consentAnswer(blocked, false)).toBeNull();
-  });
-});
-
-describe("privacyControlOn", () => {
-  it("is on only when the browser says true", () => {
-    expect(privacyControlOn({ globalPrivacyControl: true })).toBe(true);
-    expect(privacyControlOn({ globalPrivacyControl: false })).toBe(false);
-    expect(privacyControlOn({})).toBe(false);
-    expect(privacyControlOn(undefined)).toBe(false);
-  });
-});
-
-describe("consentCookieDomain", () => {
-  it("shares the answer across verticopolis.com and its subdomains", () => {
-    expect(consentCookieDomain("verticopolis.com")).toBe("verticopolis.com");
-    expect(consentCookieDomain("verticopolis.com.")).toBe("verticopolis.com");
-    expect(consentCookieDomain("docs.verticopolis.com")).toBe("verticopolis.com");
+  it("reads Don't count me from the page's own cookie when the caller names no state", () => {
+    expect(consentAnswer(cookiePage(`vc-dont-count=yes; ${CONSENT_COOKIE}=yes`))).toBe("no");
   });
 
-  it("keeps it on the host anywhere else", () => {
-    expect(consentCookieDomain("my-branch.vercel.app")).toBeNull();
-    expect(consentCookieDomain("localhost")).toBeNull();
-    expect(consentCookieDomain("notverticopolis.com")).toBeNull();
+  it("reads anything else, no page or blocked cookies as no answer", () => {
+    expect(consentAnswer(cookiePage(""), "counted")).toBeNull();
+    expect(consentAnswer(cookiePage(`${CONSENT_COOKIE}=maybe`), "counted")).toBeNull();
+    expect(consentAnswer(cookiePage(`x${CONSENT_COOKIE}=yes`), "counted")).toBeNull();
+    expect(consentAnswer(undefined, "counted")).toBeNull();
+    expect(consentAnswer(blockedPage(), "counted")).toBeNull();
   });
 });
 
 describe("setConsentAnswer", () => {
-  it("writes a year-long cookie for every verticopolis.com site", () => {
+  it("keeps OK for a year on every verticopolis.com site", () => {
     const page = cookiePage("", "docs.verticopolis.com");
     setConsentAnswer("yes", page);
     expect(page.writes).toEqual([
@@ -82,23 +37,17 @@ describe("setConsentAnswer", () => {
     ]);
   });
 
-  it("writes a host-only cookie on a preview", () => {
-    const page = cookiePage("", "my-branch.vercel.app");
+  it("removes the recording ID on No thanks", () => {
+    const page = cookiePage("ph_phc_abc_posthog=x", "my-branch.vercel.app");
     setConsentAnswer("no", page);
-    expect(page.writes).toEqual([`${CONSENT_COOKIE}=no; Max-Age=${CONSENT_MAX_AGE_S}; Path=/; SameSite=Lax`]);
+    expect(page.writes).toEqual([
+      `${CONSENT_COOKIE}=no; Max-Age=${CONSENT_MAX_AGE_S}; Path=/; SameSite=Lax`,
+      "ph_phc_abc_posthog=; Max-Age=0; Path=/; SameSite=Lax",
+    ]);
   });
 
-  it("does nothing without a page and swallows a page that refuses the write", () => {
+  it("does nothing without a page and swallows blocked cookies", () => {
     expect(() => setConsentAnswer("no", undefined)).not.toThrow();
-    const refusing = {
-      hostname: "verticopolis.com",
-      get cookie() {
-        return "";
-      },
-      set cookie(_value: string) {
-        throw new Error("SecurityError");
-      },
-    };
-    expect(() => setConsentAnswer("no", refusing)).not.toThrow();
+    expect(() => setConsentAnswer("no", blockedPage())).not.toThrow();
   });
 });

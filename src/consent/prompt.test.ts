@@ -42,13 +42,22 @@ describe("showConsentPrompt", () => {
     }
   });
 
-  it("makes both answers 44px tall on a touch screen", () => {
+  it("draws no row link when the text links the Privacy window instead", () => {
+    const { privacyHref: _left, ...rest } = prompt();
+    showConsentPrompt(rest, document);
+    expect(box()!.querySelector("a")).toBeNull();
+    expect([...box()!.querySelectorAll("[data-act]")].map((b) => b.getAttribute("data-act"))).toEqual(["no", "yes"]);
+  });
+
+  it("makes both answers and the ✕ 44px to tap on a touch screen", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
     try {
       showConsentPrompt(prompt(), document);
       for (const act of ["yes", "no"]) {
         expect(box()!.querySelector<HTMLElement>(`[data-act="${act}"]`)!.style.minHeight).toBe("44px");
       }
+      // The ✕ keeps its small look; window.css gives .tap-reach a 44px halo on a touch screen.
+      expect(box()!.querySelector('[aria-label="Close"]')!.classList.contains("tap-reach")).toBe(true);
     } finally {
       vi.unstubAllGlobals();
     }

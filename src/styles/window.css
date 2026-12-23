@@ -67,6 +67,24 @@
     font-size: 11px;
     line-height: 1;
   }
+  /* .tap-reach: a title-bar ✕ that keeps its small look but takes a 44px tap
+   on a touch screen, through an invisible halo (the consent windows). The
+   window clips the halo at its top and right edges, so it reaches further
+   down and to the left. The game's own centered ✕ halo (media-tablet-touch.css)
+   sits in a later layer, so these few lines are !important to win there. */
+  @media (pointer: coarse) {
+    .win-title > .btn.xs.tap-reach {
+      position: relative;
+    }
+    .win-title > .btn.xs.tap-reach::after {
+      content: "";
+      position: absolute;
+      inset: -13px -13px -25px -19px !important;
+      width: auto !important;
+      height: auto !important;
+      transform: none !important;
+    }
+  }
   /* A window the player can move (src/ui/movableWindow.ts): its title bar
    takes the move cursor, and a press on it moves the window instead of
    selecting the title or scrolling the page. */
