@@ -213,7 +213,7 @@ describe("DeskManager", () => {
     expect(r.store.data.max).toBe("");
   });
 
-  it("keeps a place only for a window the player moved, so the rest open at the layout of the next desk", () => {
+  it("keeps a place only for a window the player moved, so the rest open at the layout of the next desk, and Arrange forgets them all", () => {
     const places = (w: number, h: number): Record<Id, DeskRect> => ({
       tower: { x: 200, y: 40, w: w - 420, h: h - 48 },
       build: { x: 8, y: 8, w: 180, h: 300 },
@@ -233,6 +233,9 @@ describe("DeskManager", () => {
     expect([next.els.tower.style.width, next.els.tower.style.height]).toEqual(["380px", "452px"]);
     expect(next.els.goals.style.left).toBe("590px");
     expect(next.els.build.style.left).toBe("60px");
+    next.manager.get("goals")!.place({ x: 77, y: 30, w: 200, h: 150 });
+    next.manager.get("goals")!.spec.changed("move");
+    next.els.goals.hidden = true;
     next.manager.arrange();
     expect(JSON.parse(next.store.data.places)).toEqual({});
   });
