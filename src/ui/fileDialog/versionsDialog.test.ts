@@ -42,6 +42,13 @@ describe("the Previous Versions window", () => {
     expect(rows[0].getAttribute("aria-selected")).toBe("true");
   });
 
+  it("puts Cancel first and Open last, in the page's order", () => {
+    const { shell, box: live } = makeUi();
+    showVersionsDialog(shell, ctxOf({ versions: V, open: vi.fn() }));
+    const row = [...live().querySelectorAll(".pv-buttons .btn")].map((b) => b.textContent);
+    expect(row).toEqual(["Cancel", "Open"]);
+  });
+
   it("opens the picked version, and shows why when it couldn't", async () => {
     const { shell, box: live } = makeUi();
     const open = vi.fn(async () => ({ text: "That version is gone.", kind: "bad" as const }));

@@ -51,7 +51,8 @@ export interface AlertCardView {
   /** The status line under the text, such as "Packing crash report…".
    *  Leave it out for a card with none; "" keeps the line, empty. */
   readonly status?: string;
-  /** The buttons, in the order they sit. */
+  /** The buttons, in the order they sit: the way out first, the go-ahead
+   *  last. */
   readonly buttons?: readonly AlertCardButton[];
   /** The `act` of the button that takes the focus when the card opens. */
   readonly focus?: string;

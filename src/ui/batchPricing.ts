@@ -150,8 +150,8 @@ export function batchRungTemplate(ctx: BatchRungCtx, state: BatchRungState, h: B
       <label class="bp-only"><input id="bp-only" type="checkbox" ?checked=${state.only} @change=${h.onOnlyChange} /> Only ${ctx.noun} still on Average</label>
       <p id="bp-preview" class="bp-preview" aria-live="polite">${state.previewMsg || nothing}</p>
       <div class="modal-actions modal-footer">
-        <button class="btn primary" id="bp-apply" data-act="apply" ?disabled=${state.applyDisabled} @click=${h.onApply}>${state.noRateArmed ? "Confirm No Rate" : "Apply"}</button>
         <button class="btn" data-act="close" @click=${h.onCancel}>Cancel</button>
+        <button class="btn primary" id="bp-apply" data-act="apply" ?disabled=${state.applyDisabled} @click=${h.onApply}>${state.noRateArmed ? "Confirm No Rate" : "Apply"}</button>
       </div>`,
   };
 }
@@ -176,8 +176,8 @@ export function batchPricingTemplate(
       <label class="bp-only"><input id="bp-only" type="checkbox" ?checked=${state.only} @change=${h.onOnlyChange} /> Only ${noun} still on the default price</label>
       <p id="bp-preview" class="bp-preview" aria-live="polite">${state.previewMsg || nothing}</p>
       <div class="modal-actions modal-footer">
-        <button class="btn primary" id="bp-apply" data-act="apply" ?disabled=${state.applyDisabled} @click=${h.onApply}>${state.resetArmed ? "Confirm reset" : "Apply"}</button>
         <button class="btn" data-act="close" @click=${h.onCancel}>Cancel</button>
+        <button class="btn primary" id="bp-apply" data-act="apply" ?disabled=${state.applyDisabled} @click=${h.onApply}>${state.resetArmed ? "Confirm reset" : "Apply"}</button>
       </div>`,
   };
 }

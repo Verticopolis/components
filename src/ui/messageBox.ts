@@ -11,8 +11,8 @@
  * the dialog as it does for any other modal.
  *
  * The look is `styles/game/dialogs.css` (`.modal-actions`, `.modal-footer`):
- * the buttons sit in the footer strip, right-aligned, primary first where the
- * caller lists it first.
+ * the buttons sit in the footer strip, right-aligned, in the order the caller
+ * lists them: the way out first, the go-ahead last (`docs/ux-standard.md`).
  *
  * Cost: nothing runs until a box opens; it is drawn once.
  */
@@ -46,7 +46,8 @@ export interface MessageBox {
   readonly iconSize?: number;
   /** The text: one paragraph or several. */
   readonly text: MessageParagraph | readonly MessageParagraph[];
-  /** The buttons, in the order they sit. */
+  /** The buttons, in the order they sit: the way out first, the go-ahead
+   *  last. */
   readonly buttons: readonly MessageButton[];
 }
 

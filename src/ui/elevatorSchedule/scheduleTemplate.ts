@@ -342,8 +342,8 @@ export function elevatorScheduleTemplate(ctx: SchedCtx, state: SchedState, h: Sc
               }</span>`
             : nothing
         }
-        <button class="btn primary" data-act="apply" @click=${h.onOk}>OK</button>
         <button class="btn" data-act="close" @click=${h.onCancel}>${state.cancelArmed ? "Discard changes?" : "Cancel"}</button>
+        <button class="btn primary" data-act="apply" @click=${h.onOk}>OK</button>
       </div>`,
   };
 }

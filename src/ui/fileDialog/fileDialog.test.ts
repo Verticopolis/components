@@ -244,6 +244,8 @@ describe("the Open window", () => {
     expect(q(".fd-ask").textContent).toContain("It can't be undone.");
     expect(q("#fd-ask-title").textContent).toBe("Confirm File Delete");
     expect(document.activeElement, "No has the focus").toBe(q('[data-fd-ask="no"]'));
+    const asked = [...q(".fd-ask-buttons").querySelectorAll(".btn")].map((b) => b.textContent);
+    expect(asked, "the way out first, the go-ahead last").toEqual(["No", "Yes"]);
     expect(ctx.asked).toHaveBeenCalledExactlyOnceWith("delete");
     key(q(".fd-ask"), "Escape");
     expect(box!.querySelector(".fd-ask")).toBeNull();
@@ -529,6 +531,12 @@ describe("the Save As window", () => {
     key(name, "Enter");
     const alt = q('[data-fd-ask="alt"]');
     expect(alt.textContent).toBe(`Save as "Alpha (3)"`);
+    const asked = [...q(".fd-ask-buttons").querySelectorAll(".btn")].map((b) => b.textContent);
+    expect(asked, "Cancel first, Replace last, the other choice between").toEqual([
+      "Cancel",
+      `Save as "Alpha (3)"`,
+      "Replace",
+    ]);
     expect(button("Cancel")).toBeTruthy();
     key(alt, "Tab");
     expect(document.activeElement, "Tab walks all three buttons").toBe(q('[data-fd-ask="yes"]'));

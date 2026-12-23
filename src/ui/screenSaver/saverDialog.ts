@@ -114,8 +114,8 @@ export function screenSaverTemplate(p: SaverPrefs, h: SaverDialogHandlers, copy:
     </fieldset>
     <p class="saver-note">${words.note}</p>
     ${messageActionsTemplate([
-      { label: "OK", primary: true, act: "ok", onPress: h.onOk },
       { label: "Cancel", act: "cancel", onPress: h.onCancel },
+      { label: "OK", primary: true, act: "ok", onPress: h.onOk },
     ])}
   `;
 }

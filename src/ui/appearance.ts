@@ -57,8 +57,8 @@ export function appearanceTemplate(
     </fieldset>
     <p class="appearance-note">${note}</p>
     <div class="modal-actions modal-footer">
-      <button type="button" class="btn primary" data-appearance="ok" @click=${h.onOk}>OK</button>
       <button type="button" class="btn" data-appearance="cancel" @click=${h.onCancel}>Cancel</button>
+      <button type="button" class="btn primary" data-appearance="ok" @click=${h.onOk}>OK</button>
     </div>
   `;
 }

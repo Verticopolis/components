@@ -115,6 +115,15 @@ describe("elevatorScheduleTemplate: Classic vs Modern shape", () => {
     expect(frag.querySelector(".es-strip")).toBeNull(); // rendered only once opened
   });
 
+  it("puts Cancel first and OK last, in the page's order", () => {
+    const row = (s: SchedState) =>
+      [...renderToFragment(elevatorScheduleTemplate(ctx(), s, noop)).querySelectorAll(".modal-footer .btn")].map(
+        (b) => b.textContent,
+      );
+    expect(row(state())).toEqual(["Cancel", "OK"]);
+    expect(row(state({ dirty: true, cancelArmed: true }))).toEqual(["Discard changes?", "OK"]);
+  });
+
   it("Modern renders the strip once Advanced is open, and shows the advice line", () => {
     const frag = renderToFragment(
       elevatorScheduleTemplate(

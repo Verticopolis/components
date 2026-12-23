@@ -164,10 +164,10 @@ export function newScenarioView(state: NewScenario, on: NewScenarioActions): Mod
         <div class="scn-pane">${details}</div>
       </div>
       <div class="modal-actions modal-footer">
+        <button type="button" class="btn" data-act="cancel" @click=${on.cancel}>Cancel</button>
         <button type="button" class="btn primary" data-act="play" ?disabled=${!canPlay} @click=${on.play}>
           Play
         </button>
-        <button type="button" class="btn" data-act="cancel" @click=${on.cancel}>Cancel</button>
       </div>`,
   };
 }
