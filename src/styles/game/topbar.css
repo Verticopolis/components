@@ -69,8 +69,12 @@
     padding: 2px 8px;
     color: var(--r-ink);
   }
+  /* The 11px desktop label keeps the 9px label's line (9px x 1.1), so the
+   bar is no taller than before; a taller bar can push a desktop Tools window
+   from one column into two. The caps-only labels fit it. */
   .stat .label {
     font-size: 11px;
+    line-height: 9.9px;
     letter-spacing: 1px;
     color: var(--r-title);
     font-weight: 700;
