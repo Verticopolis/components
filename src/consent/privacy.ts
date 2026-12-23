@@ -71,14 +71,17 @@ function touch(): boolean {
 /** A button drawn as a link, in the window's text color so it reads in every
  *  color scheme. */
 function linkStyle(): string {
-  const tall = touch() ? "min-height:44px;" : "";
+  const tall = touch() ? "min-height:44px;display:inline-flex;align-items:center;" : "";
   return `${tall}background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer`;
 }
 
 /** The one-word Privacy link a site's text holds, such as in the recording
- *  question: a button drawn as a link that opens the Privacy window. */
+ *  question: a button drawn as a link that opens the Privacy window. On a
+ *  touch screen its tap area reaches 44px without moving the line. */
 export function privacyLink(open: (e: Event) => void, words = "Privacy"): TemplateResult {
-  return html`<button type="button" data-act="privacy" style=${linkStyle()} @click=${open}>${words}</button>`;
+  const reach = touch() ? "padding:12px 4px;margin:-12px -4px;" : "padding:0;margin:0;";
+  const style = `${reach}background:none;border:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer`;
+  return html`<button type="button" data-act="privacy" style=${style} @click=${open}>${words}</button>`;
 }
 
 function answerLine(view: PrivacyView): string {
@@ -110,7 +113,7 @@ export function privacyWindowTemplate(view: PrivacyView, acts: PrivacyActs, open
     @click=${(e: Event) => {
       if (e.target === e.currentTarget) acts.close();
     }}
-    style="position:fixed;inset:auto 8px ${view.bottom ?? 8}px auto;margin:0;padding:0;width:min(440px, calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;z-index:61;font-size:12.5px"
+    style="position:fixed;inset:auto 8px ${view.bottom ?? 8}px auto;margin:0;padding:0;width:min(440px, calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;z-index:61;font-size:12.5px"
   >
     <div class="win-title">
       <span id=${titleId}>${asking ? PRIVACY_TEXT.askTitle : PRIVACY_TEXT.notCountedTitle}</span
@@ -123,7 +126,7 @@ export function privacyWindowTemplate(view: PrivacyView, acts: PrivacyActs, open
             <p style=${p}>${PRIVACY_TEXT.counted}</p>`
           : nothing
       }
-      <p style=${p}>
+      <p style=${answerLine(view) === "" ? "margin:0" : p}>
         <span role="status">${answerLine(view)}</span>${
           view.state === "stopped"
             ? html` <button type="button" data-act="again" style=${link} @click=${acts.again}>${PRIVACY_TEXT.again}</button>`
@@ -136,7 +139,7 @@ export function privacyWindowTemplate(view: PrivacyView, acts: PrivacyActs, open
               ${
                 view.policyHref === undefined
                   ? nothing
-                  : html`<a href=${view.policyHref} target="_blank" rel="noopener noreferrer" style="color:inherit"
+                  : html`<a href=${view.policyHref} target="_blank" rel="noopener noreferrer" style=${link}
                     >${PRIVACY_TEXT.policy}<span class="visually-hidden"> (opens in a new tab)</span></a
                   >`
               }<button type="button" data-act="stop" style=${link} @click=${acts.stop}>${PRIVACY_TEXT.stop}</button>
