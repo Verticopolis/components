@@ -32,6 +32,7 @@ flowchart TD
         Render["render/<br/>geometry, sprites, overview map, atlas"]
         Pres["presentation/<br/>what each kind of room shows"]
         Windows["windows/* (src/ui/)<br/>menu bar, windows, message boxes, the desk,<br/>title screen, bars, Tools, Map, dialogs<br/>(stable)"]
+        Consent["consent/*<br/>one shared answer, the question window,<br/>cookieless counts (stable)"]
         Styles["styles.css · styles/*<br/>(stable)"]
         Astro["astro/<br/>docs title bar and title screen"]
         Audio["audio/<br/>Tone.js music and ambience"]
@@ -50,7 +51,16 @@ flowchart TD
     Scene -->|"ViewFocus"| Audio
     Ctl -->|"sfx(name)"| Audio
     Ctl --> InModel
+    Ctl --> Consent
+    Consent --> Styles
 ```
+
+`consent/` is the one piece every Verticopolis site shares, the game and
+the docs sites alike: the answer to the analytics question lives in one
+`vc-consent` cookie on verticopolis.com, the window asks it the way the
+game does, and `counts` sends cookieless events through `e.gumlark.com`
+with no person profile and no location lookup, borrowing the recording
+client's ids only after a yes.
 
 Excalibur, Tone.js and lit-html are peer dependencies. Only the sprite atlas
 bake uses the one direct dependency, fflate. The Astro components are the one

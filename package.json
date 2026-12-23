@@ -37,6 +37,10 @@
       "types": "./lib/ui/*.d.ts",
       "default": "./lib/ui/*.js"
     },
+    "./consent/*": {
+      "types": "./lib/consent/*.d.ts",
+      "default": "./lib/consent/*.js"
+    },
     "./styles/*": "./lib/styles/*",
     "./astro/*": "./lib/astro/*",
     "./styles.css": "./lib/styles.css",

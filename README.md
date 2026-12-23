@@ -66,6 +66,7 @@ Each folder is a subpath export, and each subpath is either **stable** or
 | Import | Folder | What it is | Promise |
 | --- | --- | --- | --- |
 | `@verticopolis/components/windows/*` | `src/ui/` | The Win95 windows, menus and message boxes | Stable |
+| `@verticopolis/components/consent/*` | `src/consent/` | The analytics question every Verticopolis site asks: the one answer in the `vc-consent` cookie shared across verticopolis.com (`answer`), the bottom-right window that asks it (`prompt`), and the cookieless counts sender to `e.gumlark.com` (`counts`), which ignores the recordings answer, sends only while the caller's `may` says yes, and caps each page at 120 counts a minute | Stable |
 | `@verticopolis/components/styles.css` | `src/styles.css` | The styles the windows use | Stable |
 | `@verticopolis/components/styles/*` | `src/styles/` | The stylesheets `styles.css` imports, one by one | Stable |
 | `@verticopolis/components/model/*` | `src/model/` | Input events, the vacate reasons' wording and `wellFormed` (a string with a lone surrogate repaired) | Stable |
