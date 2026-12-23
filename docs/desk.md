@@ -205,8 +205,11 @@ comes up:
 | Tower Info | Under Info, left of the column |
 | Control Panel | The middle of the desk |
 
-Windows of one size take their own size, so only their corner counts. A
-saved place goes through `fitRect` when the desk opens: a window bigger than
+Windows of one size take their own size, so only their corner counts. Only
+a window the player moved or sized keeps a saved place; a window still where
+the desk's own layout put it keeps none, so the next visit lays it out for
+that desk's size, and Arrange Windows clears them all. A saved place goes
+through `fitRect` when the desk opens: a window bigger than
 the desk shrinks to fit (never below its limits), and its title bar stays on
 the screen so it can always be dragged back.
 

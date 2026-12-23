@@ -202,7 +202,7 @@ describe("DeskManager", () => {
   it("keeps the places a move leaves, beside the ones already kept, and the maximize", () => {
     const r = rig({}, { places: JSON.stringify({ goals: { x: 1, y: 2, w: 3, h: 4 } }) });
     r.manager.start();
-    r.els.build.style.left = "60px";
+    r.manager.get("build")!.place({ x: 60, y: 8, w: 180, h: 300 });
     r.manager.get("build")!.spec.changed("move");
     const kept = JSON.parse(r.store.data.places);
     expect(kept.build).toEqual({ x: 60, y: 8, w: 180, h: 300 });
@@ -211,6 +211,33 @@ describe("DeskManager", () => {
     expect(r.store.data.max).toBe("tower");
     r.manager.get("tower")!.toggleMax();
     expect(r.store.data.max).toBe("");
+  });
+
+  it("keeps a place only for a window the player moved, so the rest open at the layout of the next desk, and Arrange forgets them all", () => {
+    const places = (w: number, h: number): Record<Id, DeskRect> => ({
+      tower: { x: 200, y: 40, w: w - 420, h: h - 48 },
+      build: { x: 8, y: 8, w: 180, h: 300 },
+      goals: { x: w - 210, y: 8, w: 200, h: 150 },
+    });
+    const r = rig({ places });
+    r.manager.start();
+    r.manager.get("build")!.place({ x: 60, y: 8, w: 180, h: 300 });
+    r.manager.get("build")!.spec.changed("move");
+    expect(Object.keys(JSON.parse(r.store.data.places))).toEqual(["build"]);
+    const next = rig({ places }, { places: r.store.data.places });
+    Object.defineProperties(next.desk, {
+      clientWidth: { value: 800, configurable: true },
+      clientHeight: { value: 500, configurable: true },
+    });
+    next.manager.start();
+    expect([next.els.tower.style.width, next.els.tower.style.height]).toEqual(["380px", "452px"]);
+    expect(next.els.goals.style.left).toBe("590px");
+    expect(next.els.build.style.left).toBe("60px");
+    next.manager.get("goals")!.place({ x: 77, y: 30, w: 200, h: 150 });
+    next.manager.get("goals")!.spec.changed("move");
+    next.els.goals.hidden = true;
+    next.manager.arrange();
+    expect(JSON.parse(next.store.data.places)).toEqual({});
   });
 
   it("keeps nothing without a memory, and a store that throws keeps nothing quietly", () => {

@@ -157,7 +157,8 @@ export class DeskManager<Id extends string = DeskWindowId> {
       this.laid.set(id, fitted);
     }
     this.stepped.clear();
-    this.save();
+    // Closed windows are laid out too, so none keeps a place it was moved to.
+    this.save(this.laid.keys());
     this.focus(this.current);
   }
 
@@ -332,13 +333,21 @@ export class DeskManager<Id extends string = DeskWindowId> {
     }
   }
 
-  private save(): void {
+  /** Keep the places of the open windows the player moved, and forget
+   *  those still at the desk's own layout and any named in `forget`. */
+  private save(forget: Iterable<Id> = []): void {
     const memory = this.opts.memory;
     if (!memory) return;
-    const out: Partial<Record<Id, DeskRect>> = {};
-    for (const [id, win] of this.wins) if (win.spec.isOpen() && !win.minimized) out[id] = win.rect();
-    const old = parseLayout(read(memory.store, memory.layoutKey), this.opts.order);
-    write(memory.store, memory.layoutKey, JSON.stringify({ ...old, ...out }));
+    const kept = parseLayout(read(memory.store, memory.layoutKey), this.opts.order);
+    for (const id of forget) delete kept[id];
+    for (const [id, win] of this.wins) {
+      if (!win.spec.isOpen() || win.minimized) continue;
+      // A window still at the desk's own place keeps none, so it takes the layout of the desk it opens on next.
+      const laid = this.laid.get(id);
+      if (laid && sameHome(win, laid)) delete kept[id];
+      else kept[id] = win.rect();
+    }
+    write(memory.store, memory.layoutKey, JSON.stringify(kept));
   }
 
   /** The topmost window still showing gets the focus. */
