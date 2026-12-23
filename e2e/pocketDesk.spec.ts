@@ -108,3 +108,33 @@ test("without a tray Update the Information bar keeps its own", async ({ page },
   await expect(page.locator(".desk-tray-update")).toHaveCount(0);
   await expect(page.locator("#btn-update")).toBeVisible();
 });
+
+test("a finger on a window's title-bar button presses that button, never its neighbor or one from above the bar", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "the tap halo is a touch screen's");
+  await page.goto(FRAME);
+  await expect(page.locator("#stat-pop")).toHaveText("2,418");
+  await page.getByRole("button", { name: "Window" }).click();
+  await page.getByRole("menuitem", { name: "Bulletin" }).click();
+  await expect(page.locator("#bulletin-win")).toBeVisible();
+  const hits = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll<HTMLElement>(".desk-win > .win-title > button")].filter(
+      (b) => b.getClientRects().length > 0,
+    );
+    const at = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("button") ?? null;
+    return buttons.map((b) => {
+      const r = b.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      return {
+        label: b.getAttribute("aria-label") ?? b.textContent,
+        center: at(x, r.top + r.height / 2) === b,
+        topEdge: at(x, r.top + 2) === b,
+        // 20px above the bar is the menu or the desk, never this button.
+        above: at(x, r.top - 20) !== b,
+      };
+    });
+  });
+  expect(hits.length).toBeGreaterThan(0);
+  for (const hit of hits) expect(hit, String(hit.label)).toEqual({ ...hit, center: true, topEdge: true, above: true });
+});

@@ -102,6 +102,11 @@
     content: "";
     position: absolute;
     inset: -12px -10px;
+    /* The window halo (media-tablet-touch.css) centers itself with a size
+       and a shift; on the desk the inset alone places it. */
+    width: auto;
+    height: auto;
+    transform: none;
   }
   /* The title of a window without the focus, readable on the gray bar. */
   body.desk-touch .desk-win:not(.desk-active) > .win-title {
