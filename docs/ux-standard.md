@@ -10,8 +10,7 @@ gray face) stays as the [design system](design-system.md) describes it.
 - **The way out goes first, on the left. The go-ahead goes last, on the
   right.** "No thanks, OK", "Later, Update now", "Cancel, Delete",
   "Cancel, OK". The way out is the button that changes nothing.
-- Any other choice sits between the two: "Cancel, Save as "Sky (2)",
-  Replace".
+- Any other choice sits between the two: "Cancel, Keep Both, Replace".
 - The row stays right-aligned. The bold default ring goes on the button the
   window starts on: the go-ahead, or the way out when the window starts
   there (section 6).
@@ -27,6 +26,9 @@ gray face) stays as the [design system](design-system.md) describes it.
 ## 2. Words on buttons
 
 - A button says what it does: Delete, Save, Update now, Play, Apply.
+- A label is a word or two on one line. A name, which can be any length,
+  goes in the message above the buttons: "Keep Both", never
+  "Save as "Harbor Point (2)"".
 - OK only when nothing better fits, or for a question with no other verb
   (such as whether to record usage counts).
 - The way out is:

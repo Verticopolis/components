@@ -305,8 +305,10 @@
     gap: 8px;
     padding: 8px 14px 12px;
   }
+  /* One line each: a wrapped label would stretch every button in the row. */
   .fd-ask-buttons .btn {
-    min-width: 6.5em;
+    min-width: min(6.5em, 30%);
+    white-space: nowrap;
   }
 
   /* The right-click menu, placed at the pointer inside the window. */

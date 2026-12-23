@@ -326,7 +326,9 @@ function askBox(ask: FileAsk, words: FileWords, h: FileDialogHandlers): Template
     ? [
         "Save As",
         `"${ask.name}" already exists.`,
-        ask.alt ? `Save this ${words.one} as "${ask.alt}", or replace it?` : "Do you want to replace it?",
+        ask.alt
+          ? `Keep both by saving this ${words.one} as "${ask.alt}", or replace it?`
+          : "Do you want to replace it?",
       ]
     : ["Confirm File Delete", `Are you sure you want to delete "${ask.name}"?`, "It can't be undone."];
   const button = (choice: FileAnswer, label: string) =>
@@ -341,7 +343,7 @@ function askBox(ask: FileAsk, words: FileWords, h: FileDialogHandlers): Template
       <div class="fd-ask-buttons">
         ${
           replacing && ask.alt
-            ? html`${button("no", "Cancel")}${button("alt", `Save as "${ask.alt}"`)}${button("yes", "Replace")}`
+            ? html`${button("no", "Cancel")}${button("alt", "Keep Both")}${button("yes", "Replace")}`
             : html`${button("no", "No")}${button("yes", "Yes")}`
         }
       </div>
