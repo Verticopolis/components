@@ -114,7 +114,7 @@ jobs:
 
       # The image ships an older Node; install the repo's pinned one over it.
       - name: Use Node.js (from .nvmrc)
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".nvmrc"
 
