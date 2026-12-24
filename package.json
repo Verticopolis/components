@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/gumlark/verticopolis-components.git"
   },
-  "homepage": "https://github.com/gumlark/verticopolis-components#readme",
+  "homepage": "https://components.verticopolis.com",
   "bugs": "https://github.com/gumlark/verticopolis-components/issues",
   "engines": {
     "node": "26.x"
