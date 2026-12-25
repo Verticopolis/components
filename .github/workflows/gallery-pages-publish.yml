@@ -111,6 +111,15 @@ jobs:
               [ -d "$dir" ] || continue
               case "$open" in *" ${dir#pr-preview/pr-} "*) ;; *) echo "Dropping $dir: its pull request is closed."; rm -rf "$dir" ;; esac
             done
+            # Every preview page asks search engines not to list it. A build does
+            # that itself (site/head.mjs), except one from a branch cut before it
+            # did, so a page without the tag gets it here.
+            if [ -d pr-preview ]; then
+              while IFS= read -r -d '' page; do
+                grep -q '<meta name="robots" content="noindex' "$page" ||
+                  sed -i -E '0,/<head(\s[^>]*)?>/s//&<meta name="robots" content="noindex">/' "$page"
+              done < <(find pr-preview -type f -name '*.html' -print0)
+            fi
             rmdir pr-preview 2>/dev/null || true
             # Deploying a tree without the live gallery would take the site down.
             # The first push to main after this workflow lands stores it.
