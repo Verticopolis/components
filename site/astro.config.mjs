@@ -8,6 +8,7 @@
 // /pr-preview/pr-<number>/ (gallery-preview.yml), and the live site sits at
 // the root.
 import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { SCHEME_BOOT, SITE_ORIGIN, sidebar } from "./site.mjs";
 import { DESCRIPTION, SHARE_HEAD, STRUCTURED_DATA, previewHead } from "./head.mjs";
@@ -20,6 +21,9 @@ export default defineConfig({
   // The demos import ../lib and ../gallery, outside the site's own folder.
   vite: { server: { fs: { allow: [".."] } } },
   integrations: [
+    // Starlight adds its own site map when the config has none. This one leaves
+    // out the pages the demos show in a frame, which carry a noindex.
+    sitemap({ filter: (page) => !new URL(page).pathname.startsWith(`${base}frames/`) }),
     starlight({
       title: "Verticopolis components",
       description: DESCRIPTION,
